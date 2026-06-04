@@ -1259,7 +1259,16 @@
                 return '-';
             }
 
+            if( type == 'spacing' ){
+                if( data.state == 'fluid' ){
+                    return 'Fluid';
+                }
+
+                return data.width || '-';
+            }
+
             var typeKeys = {
+                'radius': 'radius',
                 'font-size': 'width',
                 'font-weight': 'font-weight',
                 'letter-spacing': 'letter-spacing',
@@ -1683,7 +1692,7 @@
         // edit typo panel
         content.on('click', '.pixe-combobox-bottom-settings', function(){
             if( $.pixeTypoSettings ){
-                $.pixeTypoSettings.init();
+                $.pixeTypoSettings.init({type: 'preset'});
                 popup.close();
             }else{
                 $.pixeEditor.setParentStatus({

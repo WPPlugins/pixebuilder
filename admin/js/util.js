@@ -208,7 +208,9 @@
         });
     }
     $.pixeProNotice = function(type = 'content-restrict', subtype = ''){
-        var html = '<div class="pixe-pro-notice pixe-type-' + $.pixeEscAttr(type) + '" >';
+        var html = '<div class="pixe-pro-notice pixe-type-' + $.pixeEscAttr(type);
+            html += subtype? ' pixe-subtype-' + subtype: '';
+            html += '" >';
         switch(type){
             case 'content-restrict':
                 html += $.pixeGetAdminIcon('lock');
@@ -218,28 +220,64 @@
                 html += '<div class="pixe-foot" >' + $.pixeGetAdminIcon('guard') + '30-day refund guarantee</div>';
                 break;
             case 'feature':
-                html += '<div class="pixe-title">' + $.pixeGetAdminIcon('bolt') + pixei18n.upgrade.title + '</div>';
-                html += '<div class="pixe-caption">' + pixei18n.upgrade.caption + '</div>';
-                if( subtype == 'variables' || subtype == 'buttons' ){ 
+                html += '<div class="pixe-admin-icon pixe-icon pixe-type-svg">';
+                html += '<svg width="28" height="31" viewBox="0 0 28 31" fill="none" ><path d="M2.4215 18.0037C2.15341 18.0046 1.89058 17.9294 1.66352 17.7869C1.43646 17.6444 1.2545 17.4404 1.13878 17.1985C1.02306 16.9567 0.97833 16.687 1.00979 16.4208C1.04125 16.1546 1.1476 15.9027 1.3165 15.6945L15.3415 1.24452C15.4467 1.12309 15.5901 1.04103 15.7481 1.01181C15.906 0.982594 16.0693 1.00796 16.2109 1.08374C16.3526 1.15952 16.4643 1.28121 16.5277 1.42884C16.5911 1.57647 16.6024 1.74127 16.5598 1.89619L13.8398 10.4245C13.7596 10.6392 13.7327 10.8701 13.7613 11.0974C13.79 11.3248 13.8733 11.5418 14.0043 11.7299C14.1352 11.9179 14.3098 12.0714 14.5131 12.1772C14.7164 12.2829 14.9423 12.3378 15.1715 12.337H25.0882C25.3562 12.3361 25.6191 12.4113 25.8461 12.5538C26.0732 12.6963 26.2552 12.9004 26.3709 13.1422C26.4866 13.384 26.5313 13.6537 26.4999 13.9199C26.4684 14.1862 26.3621 14.438 26.1932 14.6462L12.1682 29.0962C12.063 29.2176 11.9196 29.2997 11.7616 29.3289C11.6036 29.3581 11.4404 29.3328 11.2987 29.257C11.157 29.1812 11.0453 29.0595 10.9819 28.9119C10.9185 28.7642 10.9072 28.5994 10.9498 28.4445L13.6698 19.9162C13.75 19.7015 13.777 19.4706 13.7483 19.2433C13.7197 19.0159 13.6363 18.7989 13.5054 18.6108C13.3744 18.4228 13.1998 18.2693 12.9965 18.1635C12.7932 18.0578 12.5673 18.0029 12.3382 18.0037H2.4215Z" stroke="#0487FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                html += '</div>';
+                if( subtype == 'variables' ){
 
-                }else{
-                    html += '<div class="pixe-message" >';
-                    if( subtype == 'block' ){
-                        var source = pixeData.pageType? pixeData.pageType: 'page_builder';
-                        html += pixei18n.upgrade.block;
-                        html += $.pixeProUpgradeButton('', '?utm_source=' + source + '&utm_medium=custom_blocks&utm_campaign=upgrade');
-                    }else if( subtype == 'template' ){
-                        html += pixei18n.upgrade.template;
-                        var source = pixeData.pageType? pixeData.pageType: 'page_builder';
-                        html += $.pixeProUpgradeButton('', '?utm_source=' + source + '&utm_medium=upgrade_button&utm_campaign=upgrade');
-                    }else if( subtype == 'control' ){
-                        html += pixei18n.upgrade.control;
-                        html += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=nav_presets&utm_campaign=upgrade');
-                    }else if( subtype == 'icon' ){
-                        html += pixei18n.upgrade.icon;
-                        html += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=icon_presets&utm_campaign=upgrade');
-                    }
-                    html += '</div>'; // settings message
+                }else if( subtype == 'buttons' ){ 
+                    html += '<div class="pixe-caption">' + pixei18n.upgrade.buttonCaption + '</div>';
+                    html += '<div class="pixe-title">' + pixei18n.upgrade.title + '</div>';
+                    html += '<div class="pixe-description">' + pixei18n.upgrade.buttonDescription + '</div>';
+                    html += '<ul class="pixe-slim" >' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Reusable presets</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Brand consistency</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Advanced controls</li>' +
+                    '</ul>';
+                    html += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=button_preset&utm_campaign=upgrade', 'upgrade');
+                }else if( subtype == 'block' ){
+                    html += '<div class="pixe-caption">' + pixei18n.upgrade.blockCaption + '</div>';
+                    html += '<div class="pixe-title">' + pixei18n.upgrade.title + '</div>';
+                    html += '<div class="pixe-description">' + pixei18n.upgrade.blockDescription + '</div>';
+                    html += '<ul class="pixe-slim" >' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Save custom blocks & pages</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Reuse across projects</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Sync updates everywhere</li>' +
+                    '</ul>';
+                    var source = pixeData.pageType? pixeData.pageType: 'page_builder';
+                    html += $.pixeProUpgradeButton('', '?utm_source=' + source + '&utm_medium=custom_blocks&utm_campaign=upgrade', 'upgrade');
+                }else if( subtype == 'template' ){
+                    html += '<div class="pixe-caption">' + pixei18n.upgrade.templateCaption + '</div>';
+                    html += '<div class="pixe-title">' + pixei18n.upgrade.title + '</div>';
+                    html += '<div class="pixe-description">' + pixei18n.upgrade.templateDescription + '</div>';
+                    html += '<ul class="pixe-slim" >' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Header, Footer & Popup Builders</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Post & Taxonomy Template</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Custom Template Builder</li>' +
+                    '</ul>';
+                    var source = pixeData.pageType? pixeData.pageType: 'page_builder';
+                    html += $.pixeProUpgradeButton('', '?utm_source=' + source + '&utm_medium=upgrade_button&utm_campaign=upgrade', 'upgrade');
+                }else if( subtype == 'control' ){
+                    html += '<div class="pixe-caption">' + pixei18n.upgrade.controlCaption + '</div>';
+                    html += '<div class="pixe-title">' + pixei18n.upgrade.title + '</div>';
+                    html += '<div class="pixe-description">' + pixei18n.upgrade.controlDescription + '</div>';
+                    html += '<ul>' +
+                    '<li>Bullet</li>' +
+                    '<li>Navigation</li>' +
+                    '<li>Touch Nav</li>' +
+                    '<li>Pagination</li>' +
+                    '</ul>';
+                    html += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=nav_presets&utm_campaign=upgrade', 'upgrade');
+                }else if( subtype == 'icon' ){
+                    html += '<div class="pixe-caption">' + pixei18n.upgrade.controlCaption + '</div>';
+                    html += '<div class="pixe-title">' + pixei18n.upgrade.title + '</div>';
+                    html += '<div class="pixe-description">' + pixei18n.upgrade.controlDescription + '</div>';
+                    html += '<ul class="pixe-slim" >' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Saved icon styles</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Sitewide icon consistency</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'One-click style sync</li>' +
+                    '</ul>';
+                    html += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=icon_presets&utm_campaign=upgrade', 'upgrade');
                 }
                 
                 break;

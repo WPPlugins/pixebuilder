@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, blocks, visual editor
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -214,6 +214,9 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 5. Typography Presets — define reusable Primary, Secondary, and heading styles across your whole site.
 
 == Changelog ==
+
+= 1.0.1 =
+* Bug fixes
 
 = 1.0.0 =
 * Initial release

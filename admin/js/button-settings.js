@@ -22,7 +22,7 @@
             // init header area
             t.tabHead = $('<div class="pixe-settings-tab-head" ></div>');
             t.tabHead.append(pixei18n.preset.button);
-            t.tabHead.append('<div class="pixe-close pixe-svg-preset pixe-svg-x" ></div>');
+            t.tabHead.append($.pixeGetAdminIcon('cancel', { class: 'pixe-close' }));
             tab.append(t.tabHead);
             
             // init content area

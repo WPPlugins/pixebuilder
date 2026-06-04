@@ -27,7 +27,7 @@
             t.tabHead.append('<span data-tab="navigation" >Navigation</span>');
             t.tabHead.append('<span data-tab="touch" >Touch Navigation</span>');
             t.tabHead.append('<span data-tab="pagination" >Pagination</span>');
-            t.tabHead.append('<div class="pixe-close pixe-svg-preset pixe-svg-x" ></div>');
+            t.tabHead.append($.pixeGetAdminIcon('cancel', { class: 'pixe-close' }));
             tab.append(t.tabHead);
             
             // init content area

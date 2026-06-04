@@ -21,7 +21,7 @@
 
             // init header area
             t.tabHead = $('<div class="pixe-settings-tab-head" ></div>');
-            t.tabHead.append('<div data-tab="preset" >' + pixei18n.preset.color + '</div>');
+            t.tabHead.append(pixei18n.preset.color);
             tab.append(t.tabHead);
             
             // init content area
@@ -46,7 +46,7 @@
                     }
                 });
                 
-                t.tabHead.append('<div class="pixe-close pixe-svg-preset pixe-svg-x" ></div>');
+                t.tabHead.append($.pixeGetAdminIcon('cancel', { class: 'pixe-close' }));
                 t.tabHead.on('click', '.pixe-close', function(){
                     lb.close();
                 });
@@ -58,14 +58,14 @@
             function getTitle(slug, title = '', active = false){
                 var html  = '<div class="' + (active? 'pixe-active': '') + '" data-preset-id="' + slug + '" >';
                     html += '<span class="pixe-text" >' + title + '</span>';
-                    html += '<div class="pixe-set-live pixe-svg-preset pixe-svg-check pixe-svg-hover" ></div>';
+                    html += $.pixeGetAdminIcon('check', { class: 'pixe-set-live' });
                     html += '</div>';
                 return html;
             }
             function getCustomTitle(slug, title = '', active = false){
                 var html  = '<div class="' + (active? 'pixe-active': '') + '" data-preset-id="' + slug + '" >';
                     html += '<span class="pixe-text" >' + title + '</span>';
-                    html += '<div class="pixe-set-live pixe-svg-preset pixe-svg-check pixe-svg-hover" ></div>';
+                    html += $.pixeGetAdminIcon('check', { class: 'pixe-set-live' });
                     html += '</div>';
                 return html;
             }

@@ -2008,45 +2008,24 @@
             });
         },
         getFavouriteElements: function(header, container){
-            
+            var t = this;
+
             // header
             var type = 'blocks';
             var types  = '<div class="pixe-element-type">';
                 types += '<div data-type="blocks" class="pixe-active" >' + pixei18n.template.blocks + '</div>';
                 types += '<div data-type="sites" >' + pixei18n.template.sites + '</div>';
                 types += '</div>';
+                types = $(types);
             header.append(types);
 
             // elements
             var elements = $('<div class="pixe-elements" ></div>');
             elements.appendTo(container);
             
-            function addBlock(id, settings){
-                var imageSize = settings.s? settings.s.split(':'): [];
-                var image  = '<img src="' + $.pixeEscAttr($.pixeBlockSettings.getUrl(settings.i)) + '" ';
-                    image += (imageSize[0])? 'width="' + $.pixeEscAttr(imageSize[0]) + '" ': '';
-                    image += (imageSize[1])? 'height="' + $.pixeEscAttr(imageSize[1]) + '" ': '';
-                    image += ' />';
-
-                var element = $('<div class="pixe-element pixe-style-block pixe-no-click" ></div>');
-                element.attr('data-id', id);
-                element.data('value', [{ _type: 'block-dragging', type: 'wrapper', ID: id, _source: 'pixe' }]);
-                element.append(image);
-                element.append($.pixeBlockSettings.getPrebuiltTemplateOverlay(type, id, settings));
-                elements.append(element);
-
-                if( type == 'sites' ){
-                    element.addClass('pixe-disabled');
-                }
-                if( !settings.f && (typeof(pixePP) === 'undefined' || !pixePP.active) ){
-                    element.addClass('pixe-locked');
-                }
-
-                elements.append(element);
-            }
-
             function getElements(){
                 var blockIds, blocks;
+                
                 switch(type){
                     case 'blocks':
                         blockIds = pixeData.favouriteBlock.blocks;
@@ -2058,30 +2037,39 @@
                         break;
                 }
 
+                elements.empty();
+
                 if( blockIds && blockIds.length ){
                     for( var i in blockIds ){
                         var blockId = blockIds[i];
-                        addBlock(blockId, blocks[blockId]);
+                        elements.append(t.getItem(blockId, type, blocks[blockId]));
                     }
                 }else{
                     elements.append($.pixePreviewText(pixei18n.template.emptyFavouriteBlocks, pixei18n.template.emptyFavouriteBlocksTitle));
                 }
             }
+
+            function bindElements(){
+                elements.off();
+                $.pixeBlockSettings.bindPrebuiltActions(elements, type, {
+                    onRemoveFavourite: function(){
+                        getElements();
+                    }
+                });
+            }
             
             // get elements list
             getElements();
-            $.pixeBlockSettings.bindPrebuiltActions(elements, type);
-            header.on('click', '[data-type]', function(){
+            bindElements();
+            
+            types.on('click', '[data-type]', function(){
                 if( $(this).hasClass('pixe-active') ) return;
                 $(this).addClass('pixe-active').siblings().removeClass('pixe-active');
 
                 type = $(this).attr('data-type');
-
-                elements.off().empty();
                 getElements();
-                $.pixeBlockSettings.bindPrebuiltActions(elements, type);
+                bindElements();
             });
-
         },
         getFullscreenButton: function(container, type){
             var fullScreen = $('<div class="pixe-admin-settings-block-expand" >' + $.pixeGetAdminIcon('expand') + 'Full Window Mode' + '</div>');
@@ -2095,6 +2083,7 @@
             container.append(fullScreen);
         },
         getBlocksElements: function(header, container, type){
+            var t = this;
 
             // elements
             var elements = $('<div class="pixe-elements" ></div>');
@@ -2106,25 +2095,7 @@
                 display: 20, 
                 category: '',
                 onAdd: function(id, settings){
-                    var imageSize = settings.s? settings.s.split(':'): [];
-                    var image  = '<img src="' + $.pixeEscAttr($.pixeBlockSettings.getUrl(settings.i)) + '" ';
-                        image += (imageSize[0])? 'width="' + $.pixeEscAttr(imageSize[0]) + '" ': '';
-                        image += (imageSize[1])? 'height="' + $.pixeEscAttr(imageSize[1]) + '" ': '';
-                        image += ' />';
-
-                    var element = $('<div class="pixe-element pixe-style-block pixe-no-click" ></div>');
-                    element.attr('data-id', id);
-                    element.data('value', [{ _type: 'block-dragging', type: 'wrapper', ID: id, _source: 'pixe' }]);
-                    element.append(image);
-                    element.append($.pixeBlockSettings.getPrebuiltTemplateOverlay(type, id, settings));
-                    elements.append(element);
-
-                    if( type == 'sites' ){
-                        element.addClass('pixe-disabled');
-                    }
-                    if( !settings.f && (typeof(pixePP) === 'undefined' || !pixePP.active) ){
-                        element.addClass('pixe-locked');
-                    }
+                    elements.append(t.getItem(id, type, settings));
                 }
             };
             if( type == 'blocks' ){
@@ -2164,6 +2135,33 @@
             // button action
             $.pixeBlockSettings.bindPrebuiltActions(container, type);
         },
+        getItem: function(id, type, settings){
+            if( !settings || !settings.i ) return '';
+
+            var imageSize = settings.s? settings.s.split(':'): [];
+            var image  = '<img src="' + $.pixeEscAttr($.pixeBlockSettings.getUrl(settings.i)) + '" ';
+                image += (imageSize[0])? 'width="' + $.pixeEscAttr(imageSize[0]) + '" ': '';
+                image += (imageSize[1])? 'height="' + $.pixeEscAttr(imageSize[1]) + '" ': '';
+                image += ' />';
+
+            var element = $('<div class="pixe-element pixe-template-thumbnail-item pixe-style-block pixe-no-click" ></div>');
+            element.attr('data-id', id);
+            element.data('value', [{ _type: 'block-dragging', type: 'wrapper', ID: id, _source: 'pixe' }]);
+
+            if( type == 'sites' ){
+                element.addClass('pixe-disabled');
+            }
+            if( !settings.f && (typeof(pixePP) === 'undefined' || !pixePP.active) ){
+                element.addClass('pixe-locked');
+            }
+
+            var thumbnail = $('<div class="pixe-thumbnail" ></div>');
+            thumbnail.append(image);
+            thumbnail.append($.pixeBlockSettings.getPrebuiltTemplateOverlay(type, id, settings));
+            thumbnail.appendTo(element);
+
+            return element;
+        },
 
         getCustomBlocksElements: function(container, type){
             var blocks;
@@ -2192,7 +2190,7 @@
             }else{
                 switch(type){
                     case 'custom-blocks': elements.append($.pixePreviewText(pixei18n.template.emptyCustomBlocks, 'No custom blocks yet')); break;
-                    case 'synced-blocks': elements.append($.pixePreviewText(pixei18n.template.emptySyncedBlocks2, 'No sycnced blocks yet')); break;
+                    case 'synced-blocks': elements.append($.pixePreviewText(pixei18n.template.emptySyncedBlocks2, 'No synced blocks yet')); break;
                     case 'custom-pages': elements.append($.pixePreviewText(pixei18n.template.emptyCustomPages, 'No custom pages yet')); break;
                 }
             }

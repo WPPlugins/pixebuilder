@@ -2342,12 +2342,14 @@
             html += $.pixeRangeInput({
                 slugInner: 'top-bottom',
                 range: (settings.tbType)? settings.tbType: settings.type,
+                variableType: 'spacing',
                 value: (settings.value.top == settings.value.bottom)? settings.value.top: ''
             });
             html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#DCE4EC"/><rect y="3" width="3" height="15" transform="rotate(-90 0 3)" fill="#DCE4EC"/><rect x="13" width="3" height="16" fill="#92A2B1"/><rect width="3" height="16" fill="#92A2B1"/></svg>';
             html += $.pixeRangeInput({
                 slugInner: 'left-right',
                 range: settings.type,
+                variableType: 'spacing',
                 value: (settings.value.left == settings.value.right)? settings.value.left: ''
             });
             html += '<div class="pixe-action-unsync" >';
@@ -2361,12 +2363,14 @@
             html += $.pixeRangeInput({
                 slugInner: 'top',
                 range: (settings.tbType)? settings.tbType: settings.type,
+                variableType: 'spacing',
                 value: settings.value.top
             });
             html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#DCE4EC"/><rect y="3" width="3" height="15" transform="rotate(-90 0 3)" fill="#DCE4EC"/><rect x="13" width="3" height="16" fill="#DCE4EC"/><rect width="3" height="16" fill="#92A2B1"/></svg>';
             html += $.pixeRangeInput({
                 slugInner: 'left',
                 range: settings.type,
+                variableType: 'spacing',
                 value: settings.value.left
             });
             html += '<div class="pixe-action-sync" >';
@@ -2378,12 +2382,14 @@
             html += $.pixeRangeInput({
                 slugInner: 'bottom',
                 range: (settings.tbType)? settings.tbType: settings.type,
+                variableType: 'spacing',
                 value: settings.value.bottom
             });
             html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#DCE4EC"/><rect y="3" width="3" height="15" transform="rotate(-90 0 3)" fill="#DCE4EC"/><rect x="13" width="3" height="16" fill="#92A2B1"/><path d="M0 0H3V16H0V0Z" fill="#DCE4EC"/></svg>';
             html += $.pixeRangeInput({
                 slugInner: 'right',
                 range: settings.type,
+                variableType: 'spacing',
                 value: settings.value.right
             });
             html += '</div>';

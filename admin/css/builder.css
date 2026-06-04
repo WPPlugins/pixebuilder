@@ -236,16 +236,7 @@ body.pixe-settings-active .pixe-admin-settings-handle > div:hover{ opacity: 1; }
     width: 100%; padding: 9px; margin-bottom: 15px; background: #ffffff; border: 1px solid #ececec; color: #4F525A; 
     box-shadow: 0 0 18px rgba(0, 0, 0, 0.07); border-radius: 12px; transition: color 150ms, border 150ms; cursor: pointer; }
 .pixe-admin-settings-block-expand:hover{ color: #0487ff; border-color: #0487ff; }
-.pixe-element.pixe-style-block{ position: relative; width: 100%; overflow: hidden; cursor: pointer; border-radius: 5px; box-shadow: 0 2px 7px rgba(0, 0, 0, 0.06); }
-.pixe-element.pixe-style-block img{ max-width: 100%; height: auto; display: block; }
-.pixe-element.pixe-style-block .pixe-full-screen{ position: absolute; bottom: 8px; left: 8px; z-index: 1; cursor: pointer; }
-.pixe-element.pixe-style-block .pixe-favourite{ position: absolute; bottom: 8px; right: 8px; z-index: 1; cursor: pointer; }
-.pixe-element.pixe-style-block .pixe-pro-badge{ position: absolute; right: 5px; top: 5px; }
-.pixe-element.pixe-style-block .pixe-overlay{ position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; 
-    background: rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 150ms; }
-.pixe-element.pixe-style-block:hover .pixe-overlay{ opacity: 1; }
 .pixe-element.pixe-style-block.pixe-locked{ opacity: 1; }
-.pixe-element.pixe-style-block.pixe-locked:before, 
 .pixe-element.pixe-style-block.pixe-locked:after{ display: none; }
 .pixe-element.pixe-style-block.pixe-locked .pixe-pro-upgrade-now{ margin-top: 0; }
 .pixe-element.pixe-style-custom-block{ display: flex; flex-direction: column; text-align: center; justify-content: center; gap: 5px; width: calc((100% - 6px) / 2 ); height: 90px; 

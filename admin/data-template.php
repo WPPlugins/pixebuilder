@@ -52,6 +52,9 @@
         if( !empty($args['order']) ){
             $key .= '|' . trim($args['order']);
         }
+        if( !empty($args['output']) ){
+            $key .= '|' . $args['output'];
+        }
 
         return $key;
     }
@@ -860,7 +863,7 @@
             }
 
             // get result from cache first
-            $cache_key = pixe_template_get_cache_key(array('ids' => $ids, 'type' => (empty($type)? '': 'template_part'), 'subtype' => $type));
+            $cache_key = pixe_template_get_cache_key(array('ids' => $ids, 'type' => (empty($type)? '': 'template_part'), 'subtype' => $type, 'output' => $output));
             $result = wp_cache_get($cache_key, 'pixebuilder');
             if( !empty($result) ) return $result;
 
@@ -881,7 +884,7 @@
             }
             
             // get result from cache first
-            $cache_key = pixe_template_get_cache_key(array('id' => $id, 'type' => (empty($type)? '': 'template_part'), 'subtype' => $type));
+            $cache_key = pixe_template_get_cache_key(array('id' => $id, 'type' => (empty($type)? '': 'template_part'), 'subtype' => $type, 'output' => $output));
             $result = wp_cache_get($cache_key, 'pixebuilder');
             if( !empty($result) ) return $result;
 

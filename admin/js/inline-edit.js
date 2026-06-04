@@ -343,7 +343,7 @@
                 variableType: 'font-size'
             });
             toolbar += '</div>'; // font size
-            toolbar += '<div class="pixe-input-wrap" style="width: 70px"><label>Lt.Sp.</label>';
+            toolbar += '<div class="pixe-input-wrap" style="width: 75px"><label>Lt.Sp.</label>';
             toolbar += $.pixeRangeInput({
                 slug: 'letter-spacing',
                 min: -50,
@@ -353,7 +353,7 @@
                 variableType: 'letter-spacing'
             });
             toolbar += '</div>'; // Lt.Sp.
-            toolbar += '<div class="pixe-input-wrap" style="width: 70px" ><label>Ln.Ht.</label>';
+            toolbar += '<div class="pixe-input-wrap" style="width: 75px" ><label>Ln.Ht.</label>';
             toolbar += $.pixeRangeInput({
                 slug: 'line-height',
                 min: 10, 
@@ -362,7 +362,7 @@
                 variableType: 'line-height'
             });
             toolbar += '</div>'; // Lt.Sp.
-            toolbar += '<div class="pixe-input-wrap" style="width: 91px" ><label>Weight</label>';
+            toolbar += '<div class="pixe-input-wrap" style="width: 107px" ><label>Weight</label>';
             toolbar += $.pixeCombobox({
                 slug: 'font-weight',
                 class: 'pixe-font-weight-combobox',
@@ -399,7 +399,7 @@
             toolbar += $.pixeCombobox({
                 class: 'pixe-action-transform',
                 options: $.pixeComboboxOption.textTransform(),
-                width: 97
+                width: 107
             });
             toolbar += '<div class="pixe-divider pixe-editor-divider" ></div>';
             toolbar += '<div class="pixe-action" data-action="editor" ><svg width="12" height="14" viewBox="0 0 12 14" ><path d="M5.32961 13.6667C5.15148 13.6667 5.00339 13.6068 4.88533 13.487C4.76728 13.3672 4.70825 13.2188 4.70825 13.0417V8.25004H4.29158C3.19645 8.25004 2.26294 7.86389 1.49106 7.09158C0.719189 6.31928 0.333252 5.38525 0.333252 4.2895C0.333252 3.19375 0.719189 2.26046 1.49106 1.48962C2.26294 0.718791 3.19645 0.333374 4.29158 0.333374H11.3749C11.552 0.333374 11.7004 0.393617 11.8202 0.514103C11.94 0.634603 11.9999 0.783909 11.9999 0.96202C11.9999 1.14014 11.94 1.28824 11.8202 1.40629C11.7004 1.52435 11.552 1.58337 11.3749 1.58337H10.1249V13.0417C10.1249 13.2188 10.0647 13.3672 9.94419 13.487C9.82369 13.6068 9.67438 13.6667 9.49627 13.6667C9.31815 13.6667 9.17006 13.6068 9.052 13.487C8.93394 13.3672 8.87492 13.2188 8.87492 13.0417V1.58337H5.95825V13.0417C5.95825 13.2188 5.89801 13.3672 5.77752 13.487C5.65702 13.6068 5.50772 13.6667 5.32961 13.6667Z" /></svg></div>';

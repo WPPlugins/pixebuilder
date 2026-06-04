@@ -4295,14 +4295,13 @@
                     'title': 'Shadow Size',
                     'type': 'div',
                     'reset': true,
-                    'class': 'pixe-sselector-options-group',
+                    'class': 'pixe-sselector-options-group pixe-style-text-shadow',
                     'options': {
                         'x': {
                             'title': 'X-Axis',
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -4311,7 +4310,6 @@
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -4320,7 +4318,6 @@
                             'type': 'range-input',
                             'min': 0,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -4864,14 +4861,13 @@
                     'title': 'Shadow Size',
                     'type': 'div',
                     'reset': true,
-                    'class': 'pixe-sselector-options-group',
+                    'class': 'pixe-sselector-options-group pixe-style-text-shadow',
                     'options': {
                         'x': {
                             'title': 'X-Axis',
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -4880,7 +4876,6 @@
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -4889,7 +4884,6 @@
                             'type': 'range-input',
                             'min': 0,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -5002,7 +4996,7 @@
                 'area1': {
                     'title': 'Shadow Size',
                     'type': 'div',
-                    'class': 'pixe-sselector-options-group',
+                    'class': 'pixe-sselector-options-group pixe-style-text-shadow',
                     'reset': true,
                     'options': {
                         'x': {
@@ -5010,7 +5004,6 @@
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -5019,7 +5012,6 @@
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -5028,7 +5020,6 @@
                             'type': 'range-input',
                             'min': 0,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -5342,7 +5333,7 @@
                 'area1': {
                     'title': 'Shadow Size',
                     'type': 'div',
-                    'class': 'pixe-sselector-options-group',
+                    'class': 'pixe-sselector-options-group pixe-style-text-shadow',
                     'reset': true,
                     'options': {
                         'x': {
@@ -5350,7 +5341,6 @@
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -5359,7 +5349,6 @@
                             'type': 'range-input',
                             'min': -100,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },
@@ -5368,7 +5357,6 @@
                             'type': 'range-input',
                             'min': 0,
                             'max': 100,
-                            'input-width': 40,
                             'suffix': 'px',
                             'hide-reset': true
                         },

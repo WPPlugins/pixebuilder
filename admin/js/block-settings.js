@@ -176,7 +176,11 @@
             } 
 
             // bind overlay
-            t.bindPrebuiltActions(container, type);
+            t.bindPrebuiltActions(container, type, {
+                onRemoveFavourite: function(){
+                    t.getFavouriteSection(t.tabContent);
+                }
+            });
         },
 
         // get template items
@@ -389,7 +393,7 @@
                 if( !settings.f && (typeof(pixePP) === 'undefined' || !pixePP.active) ){
                     var source = pixeData.pageType? pixeData.pageType: 'page_builder';
                     var medium = (type == 'pages')? 'thumbnail_button': 'blocks';
-                    overlay += $.pixeProUpgradeButton('upgrade', '?utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=upgrade', 'lock');
+                    overlay += $.pixeProUpgradeButton('upgrade', '?utm_source=' + source + '&utm_medium=' + medium + '&utm_campaign=upgrade', 'upgrade');
                 }else if( !t.hideInsertButton ){
                     overlay += '<div class="pixe-add-block-button pixe-insert pixe-action" >';
                     overlay += '<div class="pixe-svg-preset pixe-svg-insert" ></div>';
@@ -532,12 +536,16 @@
         },
 
         // overlay action
-        bindPrebuiltActions: function(container, type){
+        bindPrebuiltActions: function(container, type, settings){
+            settings = $.extend({
+                onRemoveFavourite: function(){}
+            }, settings);
+
             var t = this;
 
             // actions
             container.on('click', '.pixe-action, .pixe-insert', function(){
-                var item = $(this).closest('.pixe-template-thumbnail-item, .pixe-element');
+                var item = $(this).closest('.pixe-template-thumbnail-item');
 
                 if( $(this).hasClass('pixe-full-screen') ){
                     var url = t.getUrl($(this).attr('data-preview'));
@@ -574,6 +582,13 @@
                         $(this).removeClass('pixe-active')
                     }
                     t.addFavourite(type, id, added);
+                    if( !added ){
+                        settings.onRemoveFavourite({
+                            type: type,
+                            id: id,
+                            item: item
+                        });
+                    }
 
                 }else if( $(this).hasClass('pixe-import-website') ){
 
@@ -647,7 +662,7 @@
                 tabFoot.append('<div class="pixe-import-button pixe-import-website" >' + $.pixeGetAdminIcon('download') + pixei18n.template.importFullSite + '</div>');
             }else{
                 var source = pixeData.pageType? pixeData.pageType: 'page_builder';
-                tabFoot.append('<a class="pixe-import-button" href="https://pixebuilder.com/pricing?utm_source=' + source + '&utm_medium=bottom_button&utm_campaign=upgrade" target="_blank" >' + $.pixeGetAdminIcon('bolt') + pixei18n.upgrade.upgradeImport + '</a>');
+                tabFoot.append('<a class="pixe-import-button" href="https://pixebuilder.com/pricing?utm_source=' + source + '&utm_medium=bottom_button&utm_campaign=upgrade" target="_blank" >' + $.pixeGetAdminIcon('upgrade') + pixei18n.upgrade.upgradeImport + '</a>');
             }
             tabFoot.appendTo(tab);
 

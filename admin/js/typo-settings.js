@@ -68,7 +68,7 @@
                     }
                 });
 
-                t.tabHead.append('<div class="pixe-close pixe-svg-preset pixe-svg-x" ></div>');
+                t.tabHead.append($.pixeGetAdminIcon('cancel', { class: 'pixe-close' }));
                 t.tabHead.on('click', '.pixe-close', function(){
                     lb.close();
                 });

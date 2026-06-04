@@ -75,11 +75,11 @@ const pixei18n = {
         prebuiltFooters: __('Prebuilt Footers', 'pixebuilder'),
         prebuiltPopups: __('Prebuilt Popups', 'pixebuilder'),
         emptyFavouriteBlocksTitle: __('No favourites yet', 'pixebuilder'),
-        emptyFavouriteBlocks: __('You haven\'t marked any blocks or websites as favorites. To save one here, hover over an item and click the heart icon to add it to your list.', 'pixebuilder'),
-        emptyCustomBlocks: __('You haven\'t saved any custom blocks. To create and save a new block, look for the Export & Save Block option within the Advanced tab of any item, column, or container in the editor.', 'pixebuilder'),
-        emptyCustomPages: __('You haven\'t saved any custom page templates. To save your current page as a template, click the arrow icon next to the Update button in the top right, then select "Save Template."', 'pixebuilder'),
+        emptyFavouriteBlocks: __('To save one here, hover over an item and click the heart icon to add it to your list.', 'pixebuilder'),
+        emptyCustomBlocks: __('Select any item, column, or container in the editor, then go to its <strong>Advanced</strong> tab and choose <strong>Export & Save Block</strong>.', 'pixebuilder'),
+        emptyCustomPages: __('To save your current page as a template, click the arrow next to the Update button in the top right, then select <strong>Save Template</strong>.', 'pixebuilder'),
         emptySyncedBlocks: __('You haven\'t created any Synced Blocks. Click the \'Create Synced Block\' button to start building reusable global content.', 'pixebuilder'),
-        emptySyncedBlocks2: __('You haven\'t created any Synced Blocks. Click the \'Full Window Mode\' button to access the Synced Block settings.', 'pixebuilder'),
+        emptySyncedBlocks2: __('Open <strong>Full Window</strong> mode above, then click <strong>Create Synced Block</strong> button to start building reusable global content.', 'pixebuilder'),
         emptyHeaders: __('You haven\'t created a header. Click the \'Create\' button in the top right corner to design your first custom header.', 'pixebuilder'),
         emptyFooters: __('You haven\'t created a footer. Click the \'Create\' button in the top right corner to design your first custom footer.', 'pixebuilder'),
         emptyPopups: __('You haven\'t created any popups. Click the \'Create\' button in the top right corner to design your first custom popup.', 'pixebuilder'),
@@ -96,25 +96,12 @@ const pixei18n = {
         titleSmall: __('Upgrade Your Plan', 'pixebuilder'),
         caption: __('Unlock your full design potential today!', 'pixebuilder'),
         builderCaption: __('Upgrading your plan gives you access to even more powerful features, ensuring your WordPress site is intuitive, efficient, and fast.', 'pixebuilder'),
-        template: __('Upgrading gives you instant access to all advanced template builders:', 'pixebuilder') + 
-            '<ul>' +
-            '<li>' + __('Header, Footer, & Popup Builders', 'pixebuilder') + '</li>' +
-            '<li>' + __('Post & Taxonomy Template Builders', 'pixebuilder') + '</li>' +
-            '<li>' + __('Custom Template Builder', 'pixebuilder') + '</li>' +
-            '</ul>',
         block: __('Upgrade your plan to gain essential tools for design reuse:', 'pixebuilder') + 
             '<ul>' +
             '<li>' + __('Save Custom Blocks', 'pixebuilder') + '</li>' +
             '<li>' + __('Save Custom Pages', 'pixebuilder') + '</li>' +
             '<li>' + __('Synced Blocks (Update once, change everywhere!)', 'pixebuilder') + '</li>' +
             '</ul>',
-        control: __('Upgrade your plan to edit and manage essential style presets:', 'pixebuilder') + 
-            '<ul>' +
-            '<li>' + __('Bullet', 'pixebuilder') + '</li>' +
-            '<li>' + __('Navigation', 'pixebuilder') + '</li>' +
-            '<li>' + __('Pagination', 'pixebuilder') + '</li>' +
-            '</ul>',
-        icon: __('You need to upgrade to access the Icon Preset Manager. Create and save your own custom icon styles today.', 'pixebuilder'),
         renewNow: __('Renew Now', 'pixebuilder'),
         renewLicense: __('Renew License', 'pixebuilder'),
         renewTitle: __('License Renewal Required', 'pixebuilder'),
@@ -128,7 +115,17 @@ const pixei18n = {
         stockImageTitle: __('Browse Stock Images', 'pixebuilder'),
         stockImageContent: __('Upgrade to PixeBuilder Pro to instantly search and insert high-resolution stock photos.', 'pixebuilder'),
         upgradeImport: __('Upgrade to Import Website', 'pixebuilder'),
-        seeProPlans: __('See Pro Plans', 'pixebuilder')
+        seeProPlans: __('See Pro Plans', 'pixebuilder'),
+        controlCaption: __('Navigation Controls locked', 'pixebuilder'),
+        controlDescription: __('Style and control every navigation element across your sliders and carousels, sitewide.', 'pixebuilder'),
+        buttonCaption: __('Button presets locked', 'pixebuilder'),
+        buttonDescription: __('Apply consistent button styles across every block with one click.', 'pixebuilder'),
+        iconCaption: __('Icon Presets Locked', 'pixebuilder'),
+        iconDescription: __('Save icon styles once and reuse them across every block. Keep your iconography sharp and consistent, sitewide.', 'pixebuilder'),
+        templateCaption: __('Template builders locked', 'pixebuilder'),
+        templateDescription: __('Build and reuse headers, footers, and custom templates across your entire site, all from one place.', 'pixebuilder'),
+        blockCaption: __('Custom Library Locked', 'pixebuilder'),
+        blockDescription: __('Save your own blocks and pages once, then reuse them across every project and site.', 'pixebuilder'),
     },
     description: {
     }

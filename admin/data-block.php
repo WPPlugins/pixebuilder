@@ -108,15 +108,9 @@
         }
 
         // data
-        if( empty($_POST['ids']) ){
-            die(json_encode(array(
-                'status' => 'failed',
-                'head' => pixe_get_error_message('invalid-format-head'),
-                'message'=> pixe_get_error_message('invalid-format-message')
-            )));
+        if( !empty($_POST['ids']) ){
+            $post_ids = map_deep(wp_unslash($_POST['ids']), 'absint');
         }
-
-        $post_ids = map_deep(wp_unslash($_POST['ids']), 'absint');
         
         if( empty($post_ids) ){
             delete_option('pixe_favourite_blocks');

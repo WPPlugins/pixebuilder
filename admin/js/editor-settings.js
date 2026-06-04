@@ -2044,7 +2044,7 @@
         container.append(header);
         
         // close button
-        header.append('<div class="pixe-close pixe-svg-preset pixe-svg-x" ></div>');
+        header.append($.pixeGetAdminIcon('cancel', { class: 'pixe-close' }));
         header.on('click', '.pixe-close', function(){
             t.lb.close();
         });
