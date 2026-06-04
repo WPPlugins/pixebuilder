@@ -1,0 +1,160 @@
+<wpml-config>
+    <admin-texts>
+        <key name="pixe_ml_template"><key name="*" ><key name="*" /></key></key>
+        <key name="pixe_ml_header"><key name="*" ><key name="*" /></key></key>
+        <key name="pixe_ml_footer"><key name="*" ><key name="*" /></key></key>
+        <key name="pixe_ml_popup"><key name="*" ><key name="*" /></key></key>
+        <key name="pixe_ml_post_template"><key name="*" ><key name="*" /></key></key>
+        <key name="pixe_ml_taxonomy_template"><key name="*" ><key name="*" /></key></key>
+        <key name="pixe_ml_synced_block"><key name="*" ><key name="*" /></key></key>
+    </admin-texts>
+    <custom-fields>
+        <custom-field action="translate">pixe-builder-main</custom-field>
+        <custom-field action="copy">pixe-builder-settings</custom-field>
+        <custom-field action="copy">pixe-builder-styles</custom-field>
+        <custom-field action="copy">pixe-builder-dependency</custom-field>
+    </custom-fields>
+    <custom-fields-texts>
+        <key name="pixe-builder-main">
+            <key name="*">
+                <key name="title"/>
+                <key name="content"/>
+                <key name="text"/>
+                <key name="left-text"/>
+                <key name="right-text"/>
+                <key name="scroll"><key name="text"/></key>
+
+                <!-- table -->
+                <key name="_table">
+                    <key name="*">
+                        <key name="*">
+                            <key name="*">
+                                <key name="title"/>
+                                <key name="content"/>
+                                <key name="text"/>
+                            </key>
+                        </key>
+                    </key>
+                </key>
+
+                <!-- tab -->
+                <key name="_tab">
+                    <key name="*">
+                        <key name="title"/>
+                        <key name="content">
+                            <key name="*">
+                                <key name="title"/>
+                                <key name="content"/>
+                                <key name="text"/>
+                                <key name="left-text"/>
+                                <key name="right-text"/>
+                                <key name="scroll"><key name="text"/></key>
+                                
+                                <!-- tab - column -->
+                                <key name="_elements">
+                                    <key name="*">
+                                        <key name="title"/>
+                                        <key name="content"/>
+                                        <key name="text"/>
+                                        <key name="left-text"/>
+                                        <key name="right-text"/>
+                                        <key name="scroll"><key name="text"/></key>
+
+                                        <!-- tab - column 2 -->
+                                        <key name="_elements">
+                                            <key name="*">
+                                                <key name="title"/>
+                                                <key name="content"/>
+                                                <key name="text"/>
+                                                <key name="left-text"/>
+                                                <key name="right-text"/>
+                                                <key name="scroll"><key name="text"/></key>
+                                            </key>
+                                        </key>
+                                    </key>
+                                </key>
+                            </key>
+                        </key>
+                    </key>
+                </key>
+
+                <!-- nested elements 1 -->
+                <key name="_elements">
+                    <key name="*">
+                        <key name="title"/>
+                        <key name="content"/>
+                        <key name="text"/>
+                        <key name="left-text"/>
+                        <key name="right-text"/>
+                        <key name="scroll"><key name="text"/></key>
+
+                        <!-- tab elements -->
+                        <key name="_tab"><key name="*"><key name="title"/><key name="content"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key></key></key></key></key></key></key></key></key>
+
+                        <!-- nested elements 2 -->
+                        <key name="_elements">
+                            <key name="*">
+                                <key name="title"/>
+                                <key name="content"/>
+                                <key name="text"/>
+                                <key name="left-text"/>
+                                <key name="right-text"/>
+                                <key name="scroll"><key name="text"/></key>
+
+                                <!-- tab elements -->
+                                <key name="_tab"><key name="*"><key name="title"/><key name="content"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key></key></key></key></key></key></key></key></key>
+
+                                <!-- nested elements 3 -->
+                                <key name="_elements">
+                                    <key name="*">
+                                        <key name="title"/>
+                                        <key name="content"/>
+                                        <key name="text"/>
+                                        <key name="left-text"/>
+                                        <key name="right-text"/>
+                                        <key name="scroll"><key name="text"/></key>
+
+                                        <!-- tab elements -->
+                                        <key name="_tab"><key name="*"><key name="title"/><key name="content"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key></key></key></key></key></key></key></key></key>
+
+                                        <!-- nested elements 4 -->
+                                        <key name="_elements">
+                                            <key name="*">
+                                                <key name="title"/>
+                                                <key name="content"/>
+                                                <key name="text"/>
+                                                <key name="left-text"/>
+                                                <key name="right-text"/>
+                                                <key name="scroll"><key name="text"/></key>
+
+                                                <!-- tab elements -->
+                                                <key name="_tab"><key name="*"><key name="title"/><key name="content"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key></key></key></key></key></key></key></key></key>
+
+                                                <!-- nested elements 5 -->
+                                                <key name="_elements">
+                                                    <key name="*">
+                                                        <key name="title"/>
+                                                        <key name="content"/>
+                                                        <key name="text"/>
+                                                        <key name="left-text"/>
+                                                        <key name="right-text"/>
+                                                        <key name="scroll"><key name="text"/></key>
+
+                                                        <!-- tab elements -->
+                                                        <key name="_tab"><key name="*"><key name="title"/><key name="content"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key><key name="_elements"><key name="*"><key name="title"/><key name="content"/><key name="text"/><key name="left-text"/><key name="right-text"/><key name="scroll"><key name="text"/></key></key></key></key></key></key></key></key></key>
+                                                    </key>
+                                                </key>
+                                            </key>
+                                        </key>
+                                    </key>
+                                </key>
+
+                            </key>
+                        </key>
+                    </key>
+                </key>
+
+            </key> <!-- array -->
+        </key>
+    </custom-fields-texts>
+</wpml-config>

@@ -1,0 +1,269 @@
+{
+    "bullet": {
+        "circle": {
+            "core": "1",
+            "label": "Circle",
+            "value": {
+                "color-hover": "rgb(0, 49, 174)",
+                "color-active": "rgb(142, 142, 142)"
+            },
+            "style": {
+                "desktop": "[data-bullet-preset=\"circle\"].pixe-bullet span:hover{background-color: #0031ae;}[data-bullet-preset=\"circle\"].pixe-bullet span.pixe-active{background-color: #8e8e8e;}",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "small-circle": {
+            "core": "1",
+            "label": "Small Circle",
+            "value": {
+                "width": "10px",
+                "height": "10px",
+                "space": "15px",
+                "color": "rgb(213, 213, 213)",
+                "color-active": "rgb(87, 87, 87)",
+                "color-hover": "rgb(87, 87, 87)"
+            },
+            "style": {
+                "desktop": "[data-bullet-preset=\"small-circle\"].pixe-bullet{gap: 15px;}[data-bullet-preset=\"small-circle\"].pixe-bullet span{width: 10px;height: 10px;background-color: rgb(213, 213, 213);}[data-bullet-preset=\"small-circle\"].pixe-bullet span:hover{background-color: rgb(87, 87, 87);}[data-bullet-preset=\"small-circle\"].pixe-bullet span.pixe-active{background-color: rgb(87, 87, 87);}",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "circle-line": {
+            "core": "1",
+            "label": "Circle Line",
+            "value": {
+                "border-width": {
+                    "top": "2px",
+                    "right": "2px",
+                    "bottom": "2px",
+                    "left": "2px"
+                },
+                "color": "rgba(0, 0, 0, 0)",
+                "border-color": "rgb(199, 199, 199)",
+                "border-color-hover": "rgb(42, 42, 42)",
+                "border-color-active": "rgb(42, 42, 42)"
+            },
+            "style": {
+                "desktop": "[data-bullet-preset=\"circle-line\"].pixe-bullet span{background-color: rgba(0, 0, 0, 0);border-color: rgb(199, 199, 199);border-width: 2px 2px 2px 2px;}[data-bullet-preset=\"circle-line\"].pixe-bullet span:hover{border-color: rgb(42, 42, 42);}[data-bullet-preset=\"circle-line\"].pixe-bullet span.pixe-active{border-color: rgb(42, 42, 42);}",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "cylinder": {
+            "core": "1",
+            "label": "Cylinder",
+            "value": {
+                "width": "22px",
+                "height": "7px",
+                "color-hover": "rgb(107, 107, 107)",
+                "color-active": "rgb(107, 107, 107)"
+            },
+            "style": {
+                "desktop": "[data-bullet-preset=\"cylinder\"].pixe-bullet span{width: 22px;height: 7px;}[data-bullet-preset=\"cylinder\"].pixe-bullet span:hover{background-color: rgb(107, 107, 107);}[data-bullet-preset=\"cylinder\"].pixe-bullet span.pixe-active{background-color: rgb(107, 107, 107);}",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "line": {
+            "core": "1",
+            "label": "Line",
+            "value": {
+                "width": "20px",
+                "height": "5px",
+                "border-radius": {
+                    "top-left": "0px",
+                    "top-right": "0px",
+                    "bottom-left": "0px",
+                    "bottom-right": "0px"
+                },
+                "color-hover": "rgb(67, 67, 67)",
+                "color-active": "rgb(67, 67, 67)"
+            },
+            "style": {
+                "desktop": "[data-bullet-preset=\"line\"].pixe-bullet span{width: 20px;height: 5px;border-radius: 0px 0px 0px 0px;}[data-bullet-preset=\"line\"].pixe-bullet span:hover{background-color: rgb(67, 67, 67);}[data-bullet-preset=\"line\"].pixe-bullet span.pixe-active{background-color: rgb(67, 67, 67);}",
+                "tablet": "",
+                "mobile": ""
+            }
+        }
+    },
+    "bulletOrder": [
+        "circle",
+        "small-circle",
+        "circle-line",
+        "cylinder",
+        "line"
+    ],
+    "navigation": {
+        "bg-arrow": {
+            "core": "1",
+            "label": "Bg Arrow"
+        },
+        "plain-arrow": {
+            "core": "1",
+            "label": "Plain Arrow",
+            "value": {
+                "background-color": "rgba(0, 0, 0, 0)",
+                "icon-color": "rgb(27, 27, 27)",
+                "icon-size": "33px",
+                "right-icon": {
+                    "type": "material-symbols",
+                    "value": "chevron_right"
+                },
+                "left-icon": {
+                    "type": "material-symbols",
+                    "value": "chevron_left"
+                },
+                "icon-color-hover": "rgb(207, 207, 207)",
+                "nav-space": "9px"
+            },
+            "style": {
+                "desktop": "[data-navigation-preset=\"plain-arrow\"].pixe-navigation{gap: 9px;}[data-navigation-preset=\"plain-arrow\"].pixe-navigation span{color: rgb(27, 27, 27);fill: rgb(27, 27, 27);background-color: rgba(0, 0, 0, 0);}[data-navigation-preset=\"plain-arrow\"].pixe-navigation span i{font-size: 33px;}[data-navigation-preset=\"plain-arrow\"].pixe-navigation span svg, [data-navigation-preset=\"plain-arrow\"].pixe-navigation span img{width: 33px;height: auto;}[data-navigation-preset=\"plain-arrow\"].pixe-navigation span:hover{color: rgb(207, 207, 207);fill: rgb(207, 207, 207);}",
+                "tablet": "",
+                "mobile": ""
+            },
+            "dependency": [
+                "material-symbols"
+            ]
+        }
+    },
+    "navigationOrder": [
+        "bg-arrow",
+        "plain-arrow"
+    ],
+    "pagination": {
+        "bg-pagination": {
+            "core": "1",
+            "label": "Bg Pagination",
+            "value": {
+                "number-width": "38px",
+                "number-height": "38px",
+                "number-typo": {
+                    "font-size": "13px"
+                },
+                "number-gap": "5px",
+                "number-background-color-hover": "rgb(46, 46, 46)",
+                "number-color-hover": "rgb(255, 255, 255)",
+                "number-background-color-active": "rgb(46, 46, 46)",
+                "number-color-active": "rgb(255, 255, 255)",
+                "fl-size": "23px"
+            },
+            "style": {
+                "desktop": "[data-pagination-preset=\"bg-pagination\"].pixe-pagination{gap: 5px;font-size: 13px;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination .pixe-number{width: 38px;height: 38px;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination a.pixe-number:hover{color: #ffffff;background-color: #2e2e2e;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: #ffffff;background-color: #2e2e2e;}",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "plain-pagination": {
+            "core": "1",
+            "label": "Plain Pagination",
+            "value": {
+                "number-background-color": "rgba(0, 0, 0, 0)",
+                "number-gap": "0px",
+                "number-width": "35px",
+                "number-color-active": "rgb(38, 38, 38)",
+                "number-color-hover": "rgb(38, 38, 38)",
+                "enable-divider": "yes",
+                "divider-width": "1px",
+                "np-width": "38px",
+                "divider-height": "22px",
+                "divider-color": "rgb(207, 207, 207)",
+                "wrapper-bg-border-radius": {
+                    "top-left": "15px",
+                    "top-right": "15px",
+                    "bottom-left": "15px",
+                    "bottom-right": "15px"
+                }
+            },
+            "style": {
+                "desktop": "[data-pagination-preset=\"plain-pagination\"].pixe-pagination{gap: 0px;}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-number{width: 35px;background-color: rgba(0, 0, 0, 0);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(38, 38, 38);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: rgb(38, 38, 38);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-nav-np{width: 38px;}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-sep{width: 1px;height: 22px;background: rgb(207, 207, 207);}",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "circle-pagination": {
+            "core": "1",
+            "label": "Circle Pagination",
+            "value": {
+                "number-border-radius": {
+                    "top-left": "19px",
+                    "top-right": "19px",
+                    "bottom-left": "19px",
+                    "bottom-right": "19px"
+                },
+                "number-width": "38px",
+                "number-height": "38px",
+                "number-background-color-hover": "rgb(38, 38, 38)",
+                "number-color-hover": "rgb(255, 255, 255)",
+                "number-background-color-active": "rgb(38, 38, 38)",
+                "number-color-active": "rgb(255, 255, 255)",
+                "np-color-active": "rgb(61, 61, 61)",
+                "np-color-hover": "rgb(61, 61, 61)"
+            },
+            "style": {
+                "desktop": "[data-pagination-preset=\"circle-pagination\"].pixe-pagination .pixe-number{width: 38px;height: 38px;border-radius: 19px 19px 19px 19px;}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(255, 255, 255);background-color: rgb(38, 38, 38);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: rgb(255, 255, 255);background-color: rgb(38, 38, 38);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-nav-np:hover{color: rgb(61, 61, 61);fill: rgb(61, 61, 61);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-nav-np.pixe-active{color: rgb(61, 61, 61);fill: rgb(61, 61, 61);}",
+                "tablet": "",
+                "mobile": ""
+            }
+        },
+        "dotted-pagination": {
+            "core": "1",
+            "label": "Dotted Pagination",
+            "value": {
+                "number-background-color": "rgba(0, 0, 0, 0)",
+                "enable-divider": "yes",
+                "divider-width": "5px",
+                "divider-height": "5px",
+                "divider-radius": {
+                    "top-left": "5px",
+                    "top-right": "5px",
+                    "bottom-left": "5px",
+                    "bottom-right": "5px"
+                },
+                "divider-color": "rgb(203, 203, 203)",
+                "number-color-active": "rgb(44, 44, 44)",
+                "number-color-hover": "rgb(44, 44, 44)",
+                "np-color-hover": "rgb(44, 44, 44)"
+            },
+            "style": {
+                "desktop": "[data-pagination-preset=\"dotted-pagination\"].pixe-pagination .pixe-number{background-color: rgba(0, 0, 0, 0);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-nav-np:hover{color: rgb(44, 44, 44);fill: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination .pixe-sep{width: 5px;height: 5px;border-radius: 5px 5px 5px 5px;background: rgb(203, 203, 203);}",
+                "tablet": "",
+                "mobile": ""
+            }
+        }
+    },
+    "paginationOrder": [
+        "bg-pagination",
+        "plain-pagination",
+        "circle-pagination",
+        "dotted-pagination"
+    ],
+    "touch": {
+        "plain-arrow": {
+            "core": "1",
+            "label": "Plain Arrow",
+            "value": {
+                "border-width": {
+                    "top": "0px",
+                    "right": "0px",
+                    "bottom": "0px",
+                    "left": "0px"
+                },
+                "bg-color": {
+                    "type": "preset",
+                    "name": "white"
+                },
+                "icon-color": "rgb(155, 155, 155)"
+            },
+            "style": {
+                "desktop": "[data-touch-preset=\"plain-arrow\"].pixe-touch-navigation{background-color: var(--pixe--color--white);border-width: 0px 0px 0px 0px;}[data-touch-preset=\"plain-arrow\"].pixe-touch-navigation .pixe-icon{color: #9b9b9b;fill: #9b9b9b;}",
+                "tablet": "",
+                "mobile": ""
+            }
+        }
+    },
+    "touchOrder": [
+        "plain-arrow"
+    ]
+}

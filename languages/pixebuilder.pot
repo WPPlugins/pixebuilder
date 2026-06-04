@@ -1,0 +1,527 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Pixebuilder\n"
+"POT-Creation-Date: 2025-01-02 19:34+0700\n"
+"PO-Revision-Date: 2016-06-25 00:04+0700\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.3.2\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;esc_html__;esc_html_e\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#: admin/builder.php:216 admin/builder.php:238
+msgid "Sorry, you are not allowed to edit this item."
+msgstr ""
+
+#: admin/builder.php:244
+msgid ""
+"You attempted to edit an item that does not exist. Perhaps it was deleted?"
+msgstr ""
+
+#: admin/data-preset.php:12 admin/data-preset.php:56 admin/data-preset.php:100
+#: admin/data-preset.php:144 admin/data-template.php:76
+#: admin/data-template.php:137 admin/data.php:72 admin/editor.php:226
+msgid "Invalid Nonce"
+msgstr ""
+
+#: admin/data-preset.php:13 admin/data-preset.php:57 admin/data-preset.php:101
+#: admin/data-preset.php:145 admin/data-template.php:77
+#: admin/data-template.php:86 admin/data-template.php:138
+#: admin/data-template.php:164 admin/data-template.php:190
+#: admin/data-template.php:245 admin/data-template.php:339 admin/data.php:73
+#: admin/data.php:82 admin/editor.php:227 admin/editor.php:236
+msgid "Please refresh the page and try again."
+msgstr ""
+
+#: admin/data-preset.php:21 admin/data-preset.php:65 admin/data-preset.php:109
+#: admin/data-preset.php:153 admin/data-template.php:94
+#: admin/data-template.php:146 admin/data.php:108
+msgid "Permission Denied"
+msgstr ""
+
+#: admin/data-preset.php:22
+msgid "You are not allowed to edit custom colors."
+msgstr ""
+
+#: admin/data-preset.php:35
+msgid "Color Saved"
+msgstr ""
+
+#: admin/data-preset.php:66
+msgid "You are not allowed to edit custom icons."
+msgstr ""
+
+#: admin/data-preset.php:79
+msgid "Icon Saved"
+msgstr ""
+
+#: admin/data-preset.php:110 admin/data-preset.php:154
+msgid "You are not allowed to edit custom fonts."
+msgstr ""
+
+#: admin/data-preset.php:123
+msgid "Preset Saved"
+msgstr ""
+
+#: admin/data-preset.php:167
+msgid "Typography Saved"
+msgstr ""
+
+#: admin/data-template.php:85 admin/data-template.php:163
+#: admin/data-template.php:189 admin/data-template.php:244
+#: admin/data-template.php:338 admin/data.php:81 admin/editor.php:235
+msgid "Invalid Data"
+msgstr ""
+
+#: admin/data-template.php:95
+msgid "You are not allowed to edit template."
+msgstr ""
+
+#: admin/data-template.php:147
+msgid "You are not allowed to remove this template."
+msgstr ""
+
+#: admin/data-template.php:200
+msgid "Template Error"
+msgstr ""
+
+#: admin/data-template.php:201
+msgid "Cannot find the template you selected. Please try again."
+msgstr ""
+
+#: admin/data-template.php:206
+msgid "Copy"
+msgstr ""
+
+#: admin/data-template.php:292
+msgid "Cannot Create Template"
+msgstr ""
+
+#: admin/data-template.php:293
+msgid "An error occurs, please try again."
+msgstr ""
+
+#: admin/data-template.php:300
+#, php-format
+msgid "Header %d"
+msgstr ""
+
+#: admin/data-template.php:301
+#, php-format
+msgid "Footer %d"
+msgstr ""
+
+#: admin/data-template.php:302
+#, php-format
+msgid "Popup %d"
+msgstr ""
+
+#: admin/data-template.php:303
+#, php-format
+msgid "Post Template %d"
+msgstr ""
+
+#: admin/data-template.php:306
+#, php-format
+msgid "Template %d"
+msgstr ""
+
+#: admin/data-template.php:309
+msgid "Template"
+msgstr ""
+
+#: admin/data-template.php:348
+msgid "Template Not Found"
+msgstr ""
+
+#: admin/data-template.php:349
+msgid "Cannot find the template you're selected."
+msgstr ""
+
+#: admin/data-template.php:377
+msgid "Template Area Saved"
+msgstr ""
+
+#: admin/data.php:109
+msgid "You are not allowed to edit this post/page."
+msgstr ""
+
+#: admin/elements/item.php:25
+msgid "Default Element"
+msgstr ""
+
+#: admin/js/style-selector.js:4340
+msgid "Background Styling"
+msgstr ""
+
+#: admin/js/style-selector.js:4345
+msgid "Text Color Settings"
+msgstr ""
+
+#: admin/settings.php:18 admin/settings.php:19
+msgid "Pixe Settings"
+msgstr ""
+
+#: admin/switch-editor.php:34
+msgid "Pixe Builder"
+msgstr ""
+
+#: include/element/accordion.php:13
+msgid "Accordion"
+msgstr ""
+
+#: include/element/animated-heading.php:14
+msgid "Hello,"
+msgstr ""
+
+#: include/element/animated-heading.php:15
+msgid "This is Highlighted"
+msgstr ""
+
+#: include/element/animated-heading.php:16
+msgid "Highlight"
+msgstr ""
+
+#: include/element/animated-heading.php:16
+msgid "Beautiful"
+msgstr ""
+
+#: include/element/animated-heading.php:17
+msgid "Heading Item"
+msgstr ""
+
+#: include/element/animated-heading.php:23
+msgid "Animated Heading"
+msgstr ""
+
+#: include/element/button.php:16
+msgid "Button"
+msgstr ""
+
+#: include/element/button.php:53
+msgid "Read More"
+msgstr ""
+
+#: include/element/code-display.php:12
+msgid "Code Display"
+msgstr ""
+
+#: include/element/countdown.php:21
+msgid "Countdown"
+msgstr ""
+
+#: include/element/countdown.php:65
+msgid "Days"
+msgstr ""
+
+#: include/element/countdown.php:78
+msgid "Hours"
+msgstr ""
+
+#: include/element/countdown.php:91
+msgid "Minutes"
+msgstr ""
+
+#: include/element/countdown.php:101
+msgid "Seconds"
+msgstr ""
+
+#: include/element/countdown.php:107
+msgid "Please select date & time to start countdown."
+msgstr ""
+
+#: include/element/counter.php:12
+msgid "Counter"
+msgstr ""
+
+#: include/element/current-date.php:13
+msgid "Current Date"
+msgstr ""
+
+#: include/element/current-time.php:13
+msgid "Current Time"
+msgstr ""
+
+#: include/element/divider.php:20
+msgid "Divider"
+msgstr ""
+
+#: include/element/flipbox.php:17
+msgid "Flipbox"
+msgstr ""
+
+#: include/element/gallery-carousel.php:12
+msgid "Gallery Carousel"
+msgstr ""
+
+#: include/element/gallery-featured.php:12
+msgid "Gallery Featured"
+msgstr ""
+
+#: include/element/gallery.php:13
+msgid "Gallery"
+msgstr ""
+
+#: include/element/gallery.php:181
+msgid "All"
+msgstr ""
+
+#: include/element/google-map.php:20
+msgid "Google Map"
+msgstr ""
+
+#: include/element/hamburger-button.php:16
+msgid "Hamburger Button"
+msgstr ""
+
+#: include/element/html-code.php:12
+msgid "HTML Code"
+msgstr ""
+
+#: include/element/icon.php:25
+msgid "Icon"
+msgstr ""
+
+#: include/element/image.php:12
+msgid "Image"
+msgstr ""
+
+#: include/element/login-form.php:13
+msgid "Login Form"
+msgstr ""
+
+#: include/element/login-form.php:64
+msgid "Lost your password?"
+msgstr ""
+
+#: include/element/login-form.php:104
+msgid "Username or Email Address"
+msgstr ""
+
+#: include/element/login-form.php:105
+msgid "Password"
+msgstr ""
+
+#: include/element/login-form.php:106
+msgid "Remember Me"
+msgstr ""
+
+#: include/element/login-form.php:107
+msgid "Log In"
+msgstr ""
+
+#: include/element/paypal-button.php:29
+msgid "Paypal Button"
+msgstr ""
+
+#: include/element/paypal-button.php:137
+msgid "Paypal"
+msgstr ""
+
+#: include/element/progress-bar.php:14 include/element/progress-circle.php:14
+msgid "Progress Title"
+msgstr ""
+
+#: include/element/progress-bar.php:20
+msgid "Progress Bar"
+msgstr ""
+
+#: include/element/progress-circle.php:15
+msgid "Progress"
+msgstr ""
+
+#: include/element/progress-circle.php:21
+msgid "Progress Circle"
+msgstr ""
+
+#: include/element/query/archive-description.php:17
+msgid "Archive Description"
+msgstr ""
+
+#: include/element/query/author-image.php:17
+msgid "Author Image"
+msgstr ""
+
+#: include/element/query/author-info.php:17
+msgid "Author Info"
+msgstr ""
+
+#: include/element/query/comment-form.php:17
+msgid "Comment Form"
+msgstr ""
+
+#: include/element/query/comment-form.php:48
+msgid "Leave a Reply"
+msgstr ""
+
+#: include/element/query/comment-form.php:49
+#, php-format
+msgid "Leave a Reply to %s"
+msgstr ""
+
+#: include/element/query/comment-form.php:50
+msgid "Cancel Reply"
+msgstr ""
+
+#: include/element/query/comment-form.php:51
+msgid "Post Comment"
+msgstr ""
+
+#: include/element/query/comment-form.php:56
+#, php-format
+msgid "You must be <a href=\"%s\">logged in</a> to post a comment."
+msgstr ""
+
+#: include/element/query/comment-form.php:61
+#, php-format
+msgid ""
+"Logged in as %1$s. <a href=\"%2$s\">Edit your profile</a>. <a "
+"href=\"%3$s\">Log out?</a>"
+msgstr ""
+
+#: include/element/query/comment-form.php:80
+msgid ""
+"Save my name, email, and website in this browser for the next time I comment."
+msgstr ""
+
+#: include/element/query/comment-number.php:17
+msgid "Comment Number"
+msgstr ""
+
+#: include/element/query/post-categories.php:17
+msgid "Post Categories"
+msgstr ""
+
+#: include/element/query/post-comments.php:17
+msgid "Post Comments"
+msgstr ""
+
+#: include/element/query/post-comments.php:116
+#: include/element/query/post-comments.php:178
+msgid "at"
+msgstr ""
+
+#: include/element/query/post-comments.php:185
+msgid "Your comment is awaiting moderation."
+msgstr ""
+
+#: include/element/query/post-comments.php:191
+msgid "Edit"
+msgstr ""
+
+#: include/element/query/post-comments.php:194
+msgid "Reply"
+msgstr ""
+
+#: include/element/query/post-content.php:17
+msgid "Post Content"
+msgstr ""
+
+#: include/element/query/post-date.php:17
+msgid "Post Date"
+msgstr ""
+
+#: include/element/query/post-excerpt.php:17
+msgid "Post Excerpt"
+msgstr ""
+
+#: include/element/query/post-featured-image.php:17
+msgid "Featured Image"
+msgstr ""
+
+#: include/element/query/post-id.php:17
+msgid "Post ID"
+msgstr ""
+
+#: include/element/query/post-navigation.php:17
+msgid "Post Navigation"
+msgstr ""
+
+#: include/element/query/post-navigation.php:76
+msgid "Previous Post"
+msgstr ""
+
+#: include/element/query/post-navigation.php:88
+msgid "Next Post"
+msgstr ""
+
+#: include/element/query/post-time.php:17
+msgid "Post Time"
+msgstr ""
+
+#: include/element/query/post-title.php:17
+msgid "Post Title"
+msgstr ""
+
+#: include/element/query/post-title.php:30
+msgid "Home"
+msgstr ""
+
+#: include/element/query/post-title.php:36
+msgid "404"
+msgstr ""
+
+#: include/element/shortcode.php:12
+msgid "Shortcode"
+msgstr ""
+
+#: include/element/social-share.php:12
+msgid "Social Share"
+msgstr ""
+
+#: include/element/spacer.php:20
+msgid "Spacer"
+msgstr ""
+
+#: include/element/tab.php:13
+msgid "Tab"
+msgstr ""
+
+#: include/element/table-of-content.php:12
+#: include/element/table-of-content.php:21
+msgid "Table Of Contents"
+msgstr ""
+
+#: include/element/text-box.php:12
+msgid "Text Box"
+msgstr ""
+
+#: include/element/timeline.php:17
+msgid "Timeline"
+msgstr ""
+
+#: include/element/title-pro.php:16
+msgid "Title Pro"
+msgstr ""
+
+#: include/element/title.php:12
+msgid "Heading"
+msgstr ""
+
+#: include/element/video.php:20
+msgid "Video"
+msgstr ""
+
+#: include/element/widget.php:16
+msgid "Widget"
+msgstr ""
+
+#: include/js/ss-option.js:8
+msgid "Table of Content Settings"
+msgstr ""
+
+#: include/js/ss-option.js:20
+msgid "Open"
+msgstr ""
+
+#: include/js/ss-option.js:21
+msgid "Close"
+msgstr ""
