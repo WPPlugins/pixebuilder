@@ -127,7 +127,8 @@
             }
 
             if( !hasContent ){
-                container.append($.pixePreviewText(pixei18n.template.emptyFavouriteBlocks));
+                container.addClass('pixe-type-notice pixe-l');
+                container.append($.pixeEmptyNotice('favourite-block'));
             }
         },
         getFavouriteSubSection: function(tabContent, type){

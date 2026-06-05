@@ -398,29 +398,37 @@
 
             // handler
             var topHandler = column.children('.pixe-column-padding-resize.pixe-top');
+            topHandler.css({'margin-top': getSpace('top', 'margin')});
             var topPadding = getSpace('top', 'padding');
-            topHandler.css({
-                'padding-top': topPadding,
-                'margin-top': getSpace('top', 'margin')
-            });
-            topHandler.find('input').val(topPadding + 'px');
-            if( topPadding < t.minimizeSize ){
-                topHandler.addClass('pixe-minimize');
+            if( topPadding ){
+                topHandler.css({'padding-top': topPadding});
+                topHandler.find('input').val(topPadding + 'px');
+                if( topPadding < t.minimizeSize ){
+                    topHandler.addClass('pixe-minimize');
+                }else{
+                    topHandler.removeClass('pixe-minimize');
+                }
             }else{
-                topHandler.removeClass('pixe-minimize');
+                topHandler.css({'padding-top': 0});
+                topHandler.find('input').val('-');
+                topHandler.addClass('pixe-minimize');
             }
 
             var bottomHandler = column.children('.pixe-column-padding-resize.pixe-bottom');
+            bottomHandler.css({'margin-bottom': getSpace('bottom', 'margin')});
             var bottomPadding = getSpace('bottom', 'padding');
-            bottomHandler.css({
-                'padding-bottom': bottomPadding,
-                'margin-bottom': getSpace('bottom', 'margin')
-            });
-            bottomHandler.find('input').val(bottomPadding + 'px');
-            if( bottomPadding < t.minimizeSize ){
-                bottomHandler.addClass('pixe-minimize');
+            if( bottomPadding ){
+                bottomHandler.css({'padding-bottom': bottomPadding});
+                bottomHandler.find('input').val(bottomPadding + 'px');
+                if( bottomPadding < t.minimizeSize ){
+                    bottomHandler.addClass('pixe-minimize');
+                }else{
+                    bottomHandler.removeClass('pixe-minimize');
+                }
             }else{
-                bottomHandler.removeClass('pixe-minimize');
+                bottomHandler.css({'padding-bottom': 0});
+                bottomHandler.find('input').val('-');
+                bottomHandler.addClass('pixe-minimize');
             }
         },
 

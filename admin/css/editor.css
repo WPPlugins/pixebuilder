@@ -672,9 +672,6 @@ body[data-device] .pixe-inline-toolbar{ display: none !important; }
 .pixe-inline-toolbar[data-type="title"] .pixe-editor-divider,
 .pixe-inline-toolbar[data-type="title"] .pixe-editor,
 .pixe-inline-toolbar[data-type="title"] .pixe-action-transform{ display: none; }
-.pixe-inline-toolbar[data-type="title"] input[data-slug="letter-spacing"],
-.pixe-inline-toolbar[data-type="title"] input[data-slug="line-height"],
-.pixe-inline-toolbar[data-type="title"] input[data-range="font-size"]{ width: 40px !important; }
 /* fix wp upload area */
 .media-modal .media-frame-title h1{ font-family: inherit; font-weight: 500; padding: 0 16px; font-size: 22px; line-height: 2.27272727; margin: 0; }
 .media-modal .media-router .media-menu-item{ font-family: inherit; }

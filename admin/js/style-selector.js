@@ -1085,6 +1085,9 @@
                 if( settings['save-state'] && t.style['state'] ){
                     currentPointer = t.style['state']
                 }
+                if( currentPointer == 'fluid' ){
+                    currentDevice = 'desktop';
+                }
 
                 var state = $('<div class="pixe-sselector-state" ></div>');
                 if( settings['pointer-state'] ){
@@ -1098,6 +1101,7 @@
                     state.append($.pixeDeviceSelector(currentDevice));
                 }
                 state.appendTo(content);
+                state.attr('data-state', currentPointer);
 
                 // container
                 var container = $('<div class="pixe-sselector-inner" ></div>');
@@ -1110,6 +1114,7 @@
                     $(this).addClass('pixe-active').siblings().removeClass('pixe-active');
 
                     currentPointer = $(this).attr('data-state');
+                    state.attr('data-state', currentPointer);
 
                     // save state as value
                     if( settings['save-state'] ){
@@ -1117,8 +1122,13 @@
                         t.updateVal('state', stateVal);
                     }
 
-                    container.empty();
-                    t.tabOptionCustom(container, settings, currentDevice, currentPointer);
+                    // only for fluid state, reset device
+                    if( currentPointer == 'fluid' ){
+                        state.find('[data-device="desktop"]').trigger('click');
+                    }else{
+                        container.empty();
+                        t.tabOptionCustom(container, settings, currentDevice, currentPointer);
+                    }
                 });
                 if( $.pixeBuilder && !t.settings.ignoreViewport ){
                     state.on('click', '[data-device]', function(){

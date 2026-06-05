@@ -490,7 +490,7 @@
                 container.append(input);
                 
                 var ssValue;
-                if( colorType == 'color' || colorType == 'plain-color' ){
+                if( colorType == 'color' || colorType == 'plain-color' || colorType == 'edit-color' ){
                     ssValue = { color: value }
                 }else{
                     ssValue = value;
@@ -504,7 +504,7 @@
                         target: $(this),
                         type: colorType,
                         onChange: function(v){
-                            if( colorType == 'color' || colorType == 'plain-color' ){
+                            if( colorType == 'color' || colorType == 'plain-color' || colorType == 'edit-color' ){
                                 if( v && v.color ){
                                     colorDisplay.data('value', v.color).trigger('change');
                                 }else{
@@ -1792,24 +1792,27 @@
         var typeInput = input.siblings('.pixe-combobox');
         var hiddenInput = input.siblings('input[type="hidden"]');
         var variableType = rangeInput.attr('data-variable-type') || 'number';
+        var hasVariable = variableType != 'none';
         
         var value = hiddenInput.val() || '';
         var variable = $.pixeGetVariable(value);
-        var variableTab;
+        var variableTab = $();
         var rangeSettings;
 
-        // popup tab header
-        var tabHead = $($.pixeComboboxTab({
-            custom: 'Custom Value',
-            variable: 'Variables'
-        }));
-        popupContent.append(tabHead);
+        if( hasVariable ){
+            // popup tab header
+            var tabHead = $($.pixeComboboxTab({
+                custom: 'Custom Value',
+                variable: 'Variables'
+            }));
+            popupContent.append(tabHead);
 
-        tabHead.on('click', '[data-tab]', function(){
-            var tabSlug = $(this).attr('data-tab');
-            popupContent.find('[data-tab="' + tabSlug + '"]').addClass('pixe-active').siblings().removeClass('pixe-active');
-            $.pixeSetPopupPosition(popup.settings, popup.popupBox);
-        });
+            tabHead.on('click', '[data-tab]', function(){
+                var tabSlug = $(this).attr('data-tab');
+                popupContent.find('[data-tab="' + tabSlug + '"]').addClass('pixe-active').siblings().removeClass('pixe-active');
+                $.pixeSetPopupPosition(popup.settings, popup.popupBox);
+            });
+        }
 
         // custom tab content
         var customTab = $('<div class="pixe-options pixe-active" data-tab="custom" ></div>');
@@ -1914,41 +1917,43 @@
         });
 
         // variable tab content
-        var variableTab = $('<div class="pixe-options" data-tab="variable" ></div>');
-        variableTab.append($.pixeComboboxOption.rangeVariable(variableType));
-        popupContent.append(variableTab);
+        if( hasVariable ){
+            variableTab = $('<div class="pixe-options" data-tab="variable" ></div>');
+            variableTab.append($.pixeComboboxOption.rangeVariable(variableType));
+            popupContent.append(variableTab);
 
-        // variable events
-        variableTab.on('click', '.pixe-option', function(){
-            var variableName = $(this).data('value');
-            input.val(variableName).trigger('slidechange');
-            popup.close();
-        });
+            // variable events
+            variableTab.on('click', '.pixe-option', function(){
+                var variableName = $(this).data('value');
+                input.val(variableName).trigger('slidechange');
+                popup.close();
+            });
 
-        // bottom section
-        var bottom = $('<div class="pixe-combobox-tab-bottom pixe-no-user-select" ></div>');
-        bottom.append('<span data-tab="custom" style="display:none;" ></span>');
-        bottom.append($.pixeComboboxBottom('Variable Manager', undefined, undefined, 'variable'));
-        popupContent.append(bottom);
+            // bottom section
+            var bottom = $('<div class="pixe-combobox-tab-bottom pixe-no-user-select" ></div>');
+            bottom.append('<span data-tab="custom" style="display:none;" ></span>');
+            bottom.append($.pixeComboboxBottom('Variable Manager', undefined, undefined, 'variable'));
+            popupContent.append(bottom);
 
-        bottom.on('click', '[data-tab="variable"]', function(e){
-            e.stopPropagation();
-            if( $.pixeBuilder && $.pixeVariableSettings ){
-                $.pixeVariableSettings.init({
-                    activeTab: variableType
-                });
-            }else if( $.pixeEditor ){
-                $.pixeEditor.setParentStatus({
-                    event: 'variables',
-                    action: 'edit',
-                    activeTab: variableType
-                });
-            }
-            popup.close();
-        });
+            bottom.on('click', '[data-tab="variable"]', function(e){
+                e.stopPropagation();
+                if( $.pixeBuilder && $.pixeVariableSettings ){
+                    $.pixeVariableSettings.init({
+                        activeTab: variableType
+                    });
+                }else if( $.pixeEditor ){
+                    $.pixeEditor.setParentStatus({
+                        event: 'variables',
+                        action: 'edit',
+                        activeTab: variableType
+                    });
+                }
+                popup.close();
+            });
+        }
 
         // initial state
-        if( variable ){
+        if( hasVariable && variable ){
             popupContent.find('[data-tab="variable"]').addClass('pixe-active').siblings().removeClass('pixe-active');
             variableTab.find('.pixe-option[data-value="' + variable + '"]').addClass('pixe-active').siblings().removeClass('pixe-active');
         }

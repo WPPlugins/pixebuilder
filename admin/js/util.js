@@ -224,7 +224,15 @@
                 html += '<svg width="28" height="31" viewBox="0 0 28 31" fill="none" ><path d="M2.4215 18.0037C2.15341 18.0046 1.89058 17.9294 1.66352 17.7869C1.43646 17.6444 1.2545 17.4404 1.13878 17.1985C1.02306 16.9567 0.97833 16.687 1.00979 16.4208C1.04125 16.1546 1.1476 15.9027 1.3165 15.6945L15.3415 1.24452C15.4467 1.12309 15.5901 1.04103 15.7481 1.01181C15.906 0.982594 16.0693 1.00796 16.2109 1.08374C16.3526 1.15952 16.4643 1.28121 16.5277 1.42884C16.5911 1.57647 16.6024 1.74127 16.5598 1.89619L13.8398 10.4245C13.7596 10.6392 13.7327 10.8701 13.7613 11.0974C13.79 11.3248 13.8733 11.5418 14.0043 11.7299C14.1352 11.9179 14.3098 12.0714 14.5131 12.1772C14.7164 12.2829 14.9423 12.3378 15.1715 12.337H25.0882C25.3562 12.3361 25.6191 12.4113 25.8461 12.5538C26.0732 12.6963 26.2552 12.9004 26.3709 13.1422C26.4866 13.384 26.5313 13.6537 26.4999 13.9199C26.4684 14.1862 26.3621 14.438 26.1932 14.6462L12.1682 29.0962C12.063 29.2176 11.9196 29.2997 11.7616 29.3289C11.6036 29.3581 11.4404 29.3328 11.2987 29.257C11.157 29.1812 11.0453 29.0595 10.9819 28.9119C10.9185 28.7642 10.9072 28.5994 10.9498 28.4445L13.6698 19.9162C13.75 19.7015 13.777 19.4706 13.7483 19.2433C13.7197 19.0159 13.6363 18.7989 13.5054 18.6108C13.3744 18.4228 13.1998 18.2693 12.9965 18.1635C12.7932 18.0578 12.5673 18.0029 12.3382 18.0037H2.4215Z" stroke="#0487FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
                 html += '</div>';
                 if( subtype == 'variables' ){
-
+                    html += '<div class="pixe-caption">' + pixei18n.upgrade.variableCaption + '</div>';
+                    html += '<div class="pixe-title">' + pixei18n.upgrade.title + '</div>';
+                    html += '<div class="pixe-description">' + pixei18n.upgrade.variableDescription + '</div>';
+                    html += '<ul class="pixe-slim" >' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Reusable variables</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Project-wide control</li>' +
+                    '<li>' + $.pixeGetAdminIcon('check') + 'Auto-sync sitewide</li>' +
+                    '</ul>';
+                    html += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=variable_manager&utm_campaign=upgrade', 'upgrade');
                 }else if( subtype == 'buttons' ){ 
                     html += '<div class="pixe-caption">' + pixei18n.upgrade.buttonCaption + '</div>';
                     html += '<div class="pixe-title">' + pixei18n.upgrade.title + '</div>';
@@ -1725,6 +1733,41 @@
         }
 
         return '<span class="' + extraClass + '" ' + data + ' >' + icon + '</span>';
+    }
+    $.pixeEmptyNotice = function(type){
+        var icon, caption, title, description;
+
+        switch(type){
+            case 'google-font':
+                icon = '<svg width="37" height="37" viewBox="0 0 37 37" fill="none" ><path d="M14.8918 24.1669C14.743 23.5901 14.4424 23.0638 14.0212 22.6426C13.6 22.2214 13.0736 21.9207 12.4968 21.7719L2.27181 19.1353C2.09736 19.0857 1.94382 18.9807 1.83449 18.836C1.72517 18.6913 1.66602 18.5149 1.66602 18.3336C1.66602 18.1522 1.72517 17.9759 1.83449 17.8312C1.94382 17.6865 2.09736 17.5814 2.27181 17.5319L12.4968 14.8936C13.0734 14.7449 13.5996 14.4445 14.0208 14.0236C14.442 13.6028 14.7427 13.0767 14.8918 12.5003L17.5285 2.27525C17.5775 2.10012 17.6824 1.94582 17.8273 1.83591C17.9722 1.726 18.1491 1.6665 18.331 1.6665C18.5128 1.6665 18.6897 1.726 18.8346 1.83591C18.9795 1.94582 19.0845 2.10012 19.1335 2.27525L21.7685 12.5003C21.9173 13.077 22.2179 13.6034 22.6391 14.0246C23.0603 14.4458 23.5867 14.7465 24.1635 14.8953L34.3885 17.5302C34.5643 17.5788 34.7194 17.6836 34.8299 17.8287C34.9404 17.9738 35.0002 18.1512 35.0002 18.3336C35.0002 18.516 34.9404 18.6933 34.8299 18.8385C34.7194 18.9836 34.5643 19.0884 34.3885 19.1369L24.1635 21.7719C23.5867 21.9207 23.0603 22.2214 22.6391 22.6426C22.2179 23.0638 21.9173 23.5901 21.7685 24.1669L19.1318 34.3919C19.0828 34.5671 18.9778 34.7213 18.8329 34.8313C18.688 34.9412 18.5112 35.0007 18.3293 35.0007C18.1474 35.0007 17.9706 34.9412 17.8257 34.8313C17.6808 34.7213 17.5758 34.5671 17.5268 34.3919L14.8918 24.1669Z" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                caption = 'Find a Typeface';
+                title = 'Search Google Fonts';
+                description = 'Use the search panel below to browse font families and add them to this project.';
+                break;
+            case 'custom-font':
+                icon = '<svg width="37" height="34" viewBox="0 0 37 34" fill="none" ><path d="M18.3281 18.3286V31.6619" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.99503 21.4937C3.75677 20.2286 2.82264 18.6982 2.26342 17.0186C1.7042 15.339 1.53454 13.5541 1.7673 11.7992C2.00006 10.0443 2.62912 8.3654 3.60686 6.88962C4.58459 5.41384 5.88534 4.17992 7.41059 3.28131C8.93583 2.38271 10.6456 1.84298 12.4103 1.70302C14.175 1.56307 15.9485 1.82654 17.5963 2.47349C19.2441 3.12045 20.7231 4.13391 21.9213 5.43712C23.1194 6.74033 24.0052 8.29911 24.5117 9.99539H27.495C29.1042 9.99521 30.6708 10.5126 31.9633 11.4711C33.2559 12.4297 34.2059 13.7785 34.673 15.3184C35.1401 16.8583 35.0995 18.5076 34.5572 20.0227C34.015 21.5378 32.9998 22.8383 31.6617 23.7321" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.6621 24.9953L18.3288 18.3286L24.9954 24.9953" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                caption = 'start your font library';
+                title = 'Add your first custom font';
+                description = 'Upload a font file or create a named font entry so it appears in your design controls.';
+                break;
+            case 'favourite-block':
+                icon = '<svg width="33" height="34" viewBox="0 0 33 34" fill="none" ><path d="M14.25 5.96004C14.8541 6.36301 15.4043 6.84554 15.8865 7.39533C15.9651 7.48169 16.0601 7.55053 16.1656 7.5976C16.2711 7.64467 16.385 7.66895 16.5 7.66895C16.615 7.66895 16.7289 7.64467 16.8344 7.5976C16.9399 7.55053 17.0349 7.48169 17.1135 7.39533C18.2257 6.11097 19.692 5.20519 21.3175 4.79855C22.9429 4.39191 24.6502 4.5037 26.2123 5.11904C27.7744 5.73437 29.1171 6.82407 30.0617 8.2431C31.0063 9.66212 31.508 11.3432 31.5 13.0625C31.5 15.9485 29.997 18.2363 28.2195 20.239M23.9505 24.5741L18.762 29.7325C18.4825 30.0625 18.1379 30.3275 17.7511 30.51C17.3642 30.6925 16.9441 30.7883 16.5184 30.7911C16.0928 30.7939 15.6715 30.7035 15.2824 30.5261C14.8934 30.3486 14.5455 30.0881 14.262 29.7618L6 21.5417C3.75 19.2292 1.5 16.6083 1.5 13.0625C1.50011 11.5751 1.8809 10.1139 2.60414 8.82559C3.32739 7.53726 4.36765 6.46713 5.6205 5.72262M1.5 1.5L31.5 32.3333" stroke="#0487FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                caption = 'Favourites';
+                title = pixei18n.template.emptyFavouriteBlocksTitle;
+                description = 'Hover over any block and click the heart icon to save it here. Or browse your saved items across Blocks, Websites, and Pages.';
+                break;
+            default:
+                return '';
+        }
+
+        var html  = '<div class="pixe-message-content-empty" >';
+            html += '<span class="pixe-admin-icon pixe-icon pixe-type-svg" >' + icon + '</span>';
+            html += '<div class="pixe-caption" >' + $.pixeEscHtml(caption) + '</div>';
+            html += '<div class="pixe-title" >' + $.pixeEscHtml(title) + '</div>';
+            html += '<div class="pixe-description" >' + $.pixeEscHtml(description) + '</div>';
+            html += '</div>';
+
+        return html;
     }
     $.pixeShowAdminIcon = function(){
         var iconTypes = [];

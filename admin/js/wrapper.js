@@ -377,23 +377,37 @@
             // handler
             var topHandler = wrapper.children('.pixe-padding-resize.pixe-top');
             var topPadding = getPadding('top');
-            topHandler.css('padding-top', topPadding);
-            topHandler.find('input').val(topPadding + 'px');
-            if( topPadding < t.minimizeSize ){
-                topHandler.addClass('pixe-minimize');
+            if( topPadding ){
+                topHandler.css('padding-top', topPadding);
+                topHandler.find('input').val(topPadding + 'px');
+                if( topPadding < t.minimizeSize ){
+                    topHandler.addClass('pixe-minimize');
+                }else{
+                    topHandler.removeClass('pixe-minimize');
+                }
             }else{
-                topHandler.removeClass('pixe-minimize');
+                topHandler.css('padding-top', 0);
+                topHandler.find('input').val('-');
+                topHandler.addClass('pixe-minimize');
             }
+            
 
             var bottomHandler = wrapper.children('.pixe-padding-resize.pixe-bottom');
             var bottomPadding = getPadding('bottom');
-            bottomHandler.css('padding-top', bottomPadding);
-            bottomHandler.find('input').val(bottomPadding + 'px');
-            if( bottomPadding < t.minimizeSize ){
-                bottomHandler.addClass('pixe-minimize');
+            if( bottomPadding){ 
+                bottomHandler.css('padding-top', bottomPadding);
+                bottomHandler.find('input').val(bottomPadding + 'px');
+                if( bottomPadding < t.minimizeSize ){
+                    bottomHandler.addClass('pixe-minimize');
+                }else{
+                    bottomHandler.removeClass('pixe-minimize');
+                }
             }else{
-                bottomHandler.removeClass('pixe-minimize');
+                bottomHandler.css('padding-top', 0);
+                bottomHandler.find('input').val('-');
+                bottomHandler.addClass('pixe-minimize');
             }
+            
         },
 
         getToolbar(wrapper){

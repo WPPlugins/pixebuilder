@@ -1,14 +1,14 @@
-=== PixeBuilder ===
+=== PixeBuilder – Drag & Drop Page Builder & Website Builder ===
 Contributors: pixebuilder
-Tags: page builder, drag and drop, website builder, blocks, visual editor
+Tags: page builder, drag and drop, website builder, gutenberg, landing page
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
-The fast, lightweight WordPress page builder with dual editing modes, AI tools, 400+ blocks, and 80+ prebuilt pages. Built for agencies.
+The fast, lightweight drag-and-drop WordPress page builder. Design pages and full websites with a clean visual editor — no code, no bloat.
 
 == Description ==
 
@@ -215,6 +215,9 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.0.2 =
+* UI improvement
+
 = 1.0.1 =
 * Bug fixes
 
@@ -222,6 +225,9 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 * Initial release
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+UI improvement.
 
 = 1.0.0 =
 Initial release of PixeBuilder.

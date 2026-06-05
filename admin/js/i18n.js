@@ -126,6 +126,8 @@ const pixei18n = {
         templateDescription: __('Build and reuse headers, footers, and custom templates across your entire site, all from one place.', 'pixebuilder'),
         blockCaption: __('Custom Library Locked', 'pixebuilder'),
         blockDescription: __('Save your own blocks and pages once, then reuse them across every project and site.', 'pixebuilder'),
+        variableCaption: __('Variable Manger Locked', 'pixebuilder'),
+        variableDescription: __('Define colors, spacing, and typography once as reusable variables, then update your entire site from a single source of truth..', 'pixebuilder'),
     },
     description: {
     }

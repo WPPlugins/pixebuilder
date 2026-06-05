@@ -113,20 +113,9 @@
                 }else{
                     container.addClass('pixe-empty');
                     if( !container.children('.pixe-message-content-empty').length ){
-                        container.prepend(getEmptyMessage());
+                        container.prepend($.pixeEmptyNotice('custom-font'));
                     }
                 }
-            }
-            function getEmptyMessage(){
-                var html  = '<div class="pixe-message-content-empty" >';
-                    html += '<div class="pixe-admin-icon pixe-icon pixe-type-svg" >';
-                    html += '<svg width="37" height="34" viewBox="0 0 37 34" fill="none" ><path d="M18.3281 18.3286V31.6619" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.99503 21.4937C3.75677 20.2286 2.82264 18.6982 2.26342 17.0186C1.7042 15.339 1.53454 13.5541 1.7673 11.7992C2.00006 10.0443 2.62912 8.3654 3.60686 6.88962C4.58459 5.41384 5.88534 4.17992 7.41059 3.28131C8.93583 2.38271 10.6456 1.84298 12.4103 1.70302C14.175 1.56307 15.9485 1.82654 17.5963 2.47349C19.2441 3.12045 20.7231 4.13391 21.9213 5.43712C23.1194 6.74033 24.0052 8.29911 24.5117 9.99539H27.495C29.1042 9.99521 30.6708 10.5126 31.9633 11.4711C33.2559 12.4297 34.2059 13.7785 34.673 15.3184C35.1401 16.8583 35.0995 18.5076 34.5572 20.0227C34.015 21.5378 32.9998 22.8383 31.6617 23.7321" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.6621 24.9953L18.3288 18.3286L24.9954 24.9953" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-                    html += '</div>';
-                    html += '<div class="pixe-caption" >start your font library</div>';
-                    html += '<div class="pixe-title" >Add your first custom font</div>';
-                    html += '<div class="pixe-description" >Upload a font file or create a named font entry so it appears in your design controls.</div>';
-                    html += '</div>';
-                return html;
             }
 
             var t = this;
@@ -581,20 +570,9 @@
                 }else{
                     content.addClass('pixe-empty');
                     if( !content.children('.pixe-message-content-empty').length ){
-                        content.append(getEmptyMessage());
+                        content.append($.pixeEmptyNotice('google-font'));
                     }
                 }
-            }
-            function getEmptyMessage(){
-                var html  = '<div class="pixe-message-content-empty" >';
-                    html += '<span class="pixe-admin-icon pixe-icon pixe-type-svg" >';
-                    html += '<svg width="37" height="37" viewBox="0 0 37 37" fill="none" ><path d="M14.8918 24.1669C14.743 23.5901 14.4424 23.0638 14.0212 22.6426C13.6 22.2214 13.0736 21.9207 12.4968 21.7719L2.27181 19.1353C2.09736 19.0857 1.94382 18.9807 1.83449 18.836C1.72517 18.6913 1.66602 18.5149 1.66602 18.3336C1.66602 18.1522 1.72517 17.9759 1.83449 17.8312C1.94382 17.6865 2.09736 17.5814 2.27181 17.5319L12.4968 14.8936C13.0734 14.7449 13.5996 14.4445 14.0208 14.0236C14.442 13.6028 14.7427 13.0767 14.8918 12.5003L17.5285 2.27525C17.5775 2.10012 17.6824 1.94582 17.8273 1.83591C17.9722 1.726 18.1491 1.6665 18.331 1.6665C18.5128 1.6665 18.6897 1.726 18.8346 1.83591C18.9795 1.94582 19.0845 2.10012 19.1335 2.27525L21.7685 12.5003C21.9173 13.077 22.2179 13.6034 22.6391 14.0246C23.0603 14.4458 23.5867 14.7465 24.1635 14.8953L34.3885 17.5302C34.5643 17.5788 34.7194 17.6836 34.8299 17.8287C34.9404 17.9738 35.0002 18.1512 35.0002 18.3336C35.0002 18.516 34.9404 18.6933 34.8299 18.8385C34.7194 18.9836 34.5643 19.0884 34.3885 19.1369L24.1635 21.7719C23.5867 21.9207 23.0603 22.2214 22.6391 22.6426C22.2179 23.0638 21.9173 23.5901 21.7685 24.1669L19.1318 34.3919C19.0828 34.5671 18.9778 34.7213 18.8329 34.8313C18.688 34.9412 18.5112 35.0007 18.3293 35.0007C18.1474 35.0007 17.9706 34.9412 17.8257 34.8313C17.6808 34.7213 17.5758 34.5671 17.5268 34.3919L14.8918 24.1669Z" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-                    html += '</span>';
-                    html += '<div class="pixe-caption" >Find a Typeface</div>';
-                    html += '<div class="pixe-title" >Search Google Fonts</div>';
-                    html += '<div class="pixe-description" >Use the search panel below to browse font families and add them to this project.</div>';
-                    html += '</div>';
-                return html;
             }
 
             var t = this;
