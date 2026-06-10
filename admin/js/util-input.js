@@ -2960,7 +2960,7 @@
             setMedia(uploadArea);
 
             uploadArea.on('click', function(e){
-                if( $(e.target).is('.pixe-upload-remove') ) return;
+                if( $(e.target).closest('.pixe-upload-remove').length ) return;
 
                 // get media type if exists
                 var library = {};
@@ -3020,7 +3020,8 @@
             class: '',
             slug: '',
             value: '',
-            title: 'Click to choose or upload files',
+            title: 'Select from Media Library',
+            caption: 'Choose or upload your media',
             multiple: false,
             mediaType: '',
             convertSvg: false
@@ -3033,8 +3034,11 @@
             html += settings.mediaType? ' data-media-type="' + $.pixeEscAttr(settings.mediaType) + '" ': '';
             html += settings.convertSvg? ' data-convert-svg="1" ': '';
             html += ' >';
-            html += '<svg width="25" height="25" viewBox="0 0 25 25" fill="none" ><path d="M5.75763 9.51146C6.67933 9.42367 7.42028 8.71474 7.54867 7.79781C7.88869 5.36953 9.97771 3.5 12.5 3.5C14.5101 3.5 16.2474 4.68626 17.042 6.40556C17.3225 7.01241 17.8877 7.43898 18.5482 7.54239C20.2203 7.80417 21.5 9.2545 21.5 11C21.5 12.3067 20.7839 13.4461 19.7228 14.0473C19.3165 14.2775 19 14.6752 19 15.1422C19 15.8015 19.6051 16.3035 20.2089 16.0385C22.1466 15.1878 23.5 13.2519 23.5 11C23.5 8.25413 21.4878 5.97824 18.8575 5.56645C17.7479 3.16574 15.3185 1.5 12.5 1.5C8.96644 1.5 6.04439 4.1182 5.56799 7.52047C3.28538 7.73788 1.5 9.66044 1.5 12C1.5 14.1444 2.9999 15.9384 5.00781 16.3903C5.54662 16.5115 6 16.0523 6.00001 15.5C6.00001 14.9477 5.53487 14.5186 5.02627 14.3033C4.12931 13.9236 3.5 13.0353 3.5 12C3.5 10.7014 4.49164 9.63204 5.75763 9.51146Z" fill="#0487FF"/><path d="M15.086 17.5001L13.5001 15.9142V21.5C13.5001 22.0523 13.0524 22.5 12.5001 22.5C11.9478 22.5 11.5001 22.0523 11.5001 21.5V15.9142L9.91438 17.4999C9.52386 17.8904 8.89069 17.8904 8.50017 17.4999C8.10964 17.1094 8.10964 16.4762 8.50017 16.0857L11.793 12.7929C12.1835 12.4024 12.8167 12.4024 13.2072 12.7929L16.5002 16.0859C16.8907 16.4764 16.8907 17.1096 16.5002 17.5001C16.1097 17.8906 15.4765 17.8906 15.086 17.5001Z" fill="#0487FF"/></svg>';  
+            html += $.pixeGetAdminIcon('upload', {class: 'pixe-upload-icon'});
+            html += '<div class="pixe-head" >';
             html += '<label>' + settings.title + '</label>';
+            html += '<div class="pixe-caption">' + settings.caption + '</div>';
+            html += '</div>';
             html += '<div class="pixe-upload-background" >';
             html += '<div class="pixe-upload-edit" >';
             html += '<svg width="16" height="15" viewBox="0 0 16 15" fill="none" ><path fill-rule="evenodd" clip-rule="evenodd" d="M5.30256 7.44774C5.07335 7.67691 4.94458 7.98778 4.94458 8.31198V9.94462C4.94458 10.2821 5.21819 10.5557 5.55569 10.5557H7.18834C7.51247 10.5557 7.82334 10.4269 8.05257 10.1977L13.8581 4.39216C14.3354 3.91485 14.3354 3.14098 13.8581 2.66368L12.8366 1.64216C12.3593 1.16485 11.5854 1.16485 11.1081 1.64216L5.30256 7.44774ZM7.18834 9.33351H6.1668V8.31198L11.9724 2.5064L12.9939 3.52792L7.18834 9.33351Z" fill="#383C49"/><path d="M6.77781 2.61111C6.77781 2.94862 6.5042 3.22223 6.16669 3.22223H3.11114V12.3889H12.2778V9.33337C12.2778 8.99585 12.5514 8.72226 12.8889 8.72226C13.2264 8.72226 13.5 8.99585 13.5 9.33337V12.3889C13.5 13.0639 12.9528 13.6111 12.2778 13.6111H3.11114C2.43612 13.6111 1.88892 13.0639 1.88892 12.3889V3.22223C1.88892 2.54721 2.43612 2 3.11114 2H6.16669C6.5042 2 6.77781 2.27361 6.77781 2.61111Z" fill="#383C49"/></svg>';
@@ -3595,9 +3599,9 @@
         });
 
     }
-    $.pixeComboboxTab = function(options, position = ''){
+    $.pixeComboboxTab = function(options){
         var active = false;
-        var html = '<div class="pixe-combobox-tab' + (position? '-' + position: '') + ' pixe-no-user-select" >';
+        var html = '<div class="pixe-combobox-tab pixe-no-user-select" >';
             for( var i in options ){
                 html += '<span ';
                 html += !active? 'class="pixe-active" ': '';

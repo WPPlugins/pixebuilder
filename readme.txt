@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, gutenberg, landing page
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -215,6 +215,9 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.0.3 =
+* UI improvement
+
 = 1.0.2 =
 * UI improvement
 
@@ -226,11 +229,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.0.2 =
+= 1.0.3 =
 UI improvement.
-
-= 1.0.0 =
-Initial release of PixeBuilder.
 
 == Third Party / External Services ==
 

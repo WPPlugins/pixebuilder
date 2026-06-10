@@ -102,7 +102,7 @@
 .pixe-plugin-license-notice a:focus{ outline: none; }
 /* prevent scrollbar */
 .pixe-plugin-settings-content .pixe-template-settings .pixe-template-sidebar,
-.pixe-plugin-settings-content .pixe-template-settings .pixe-template-settings-wrap{ height: auto; }
+.pixe-plugin-settings-content .pixe-template-settings .pixe-template-settings-wrap{ height: auto; min-height: 630px; }
 .pixe-plugin-settings-content .pixe-template-section.pixe-fixed-height, 
 .pixe-plugin-settings-content .pixe-template-sections.pixe-fixed-height{ height: auto; }
 /* getting started */

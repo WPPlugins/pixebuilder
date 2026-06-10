@@ -73,24 +73,25 @@
             // register handle for inline style & script
             wp_register_style('pixe-inline', false, array(), PIXE_VERSION);
             wp_register_script('pixe-inline', false, array('jquery'), PIXE_VERSION, true);
-            
-            if( !Pixe_Editor::is_editor() ){
 
-                // get inner template ( post template, popup )
-                $this->template_parts = array();
-                $templates = $this->dependency->get_template_dependency();
-                foreach($templates as $template_id){
-                    $template = pixe_get_template($template_id);
-                    if( !empty($template) ){
-                        $this->template_parts[] = $template;
+            // get inner template ( post template, popup )
+            $this->template_parts = array();
+            $templates = $this->dependency->get_template_dependency();
 
-                        // merge dependency
-                        if( !empty($template->dependency) ){
-                            $template_dependency = json_decode($template->dependency, true);
-                            $this->dependency->set($template_dependency);
-                        }
+            foreach($templates as $template_id){
+                $template = pixe_get_template($template_id);
+                if( !empty($template) ){
+                    $this->template_parts[] = $template;
+
+                    // merge dependency
+                    if( !empty($template->dependency) ){
+                        $template_dependency = json_decode($template->dependency, true);
+                        $this->dependency->set($template_dependency);
                     }
                 }
+            }
+
+            if( !Pixe_Editor::is_editor() ){
 
                 // always include these typo dependency
                 $this->dependency->set(array(
@@ -147,8 +148,9 @@
             }
 
             // content
-            if( is_single() || is_page() ){
-                $content = pixe_get_post_dependency(get_the_ID(), Pixe_Editor::get_instance()->is_preview);
+            $is_editor = Pixe_Editor::is_editor();
+            if( !$is_editor && (is_single() || is_page()) ){
+                $content = pixe_get_post_dependency(get_the_ID(), $is_editor);
                 $this->dependency->set($content);
             }
 
@@ -178,13 +180,11 @@
             // get template style
             $styles = $this->get_styles();
 
-            // merge template part style on front end
-            if( !Pixe_Editor::is_editor() && !empty($this->template_parts) ){
-                foreach($this->template_parts as $template){
-                    if( !empty($template->style) ){
-                        $template_style = json_decode($template->style, true);
-                        $styles = pixe_union_styles($styles, $template_style);
-                    }
+            // merge template part style
+            foreach($this->template_parts as $template){
+                if( !empty($template->style) ){
+                    $template_style = json_decode($template->style, true);
+                    $styles = pixe_union_styles($styles, $template_style);
                 }
             }
 
@@ -576,7 +576,7 @@
                     $result = pixe_get_revision_data($revision, $editor->id);
                     $editor_settings = json_decode($result->settings, true);
                 }else{
-                    $editor_settings = pixe_get_builder_settings(get_the_ID(), Pixe_Editor::get_instance()->is_preview);
+                    $editor_settings = pixe_get_builder_settings(get_the_ID(), $is_editor);
                 }
 
                 // check of overrides template

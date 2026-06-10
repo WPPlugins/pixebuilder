@@ -346,7 +346,7 @@
                     }else if( controls['navigation-position'] == 'outer' ){
                         ret += $.pixeSetCss(id + ' .pixe-navigation', {
                             'align-items': controls[device + 'navigation-valignment'],
-                            'custom': 'width: 100%; top: 0; bottom: 0;'
+                            'custom': 'width: 100%; top: 0; bottom: 0; left: 0'
                         });
                         ret += $.pixeSetCss(id + ' .pixe-navigation .pixe-prev', {'margin-left': controls[device + 'navigation-side-margin']});
                         ret += $.pixeSetCss(id + ' .pixe-navigation .pixe-next', {'margin-right': controls[device + 'navigation-side-margin']});

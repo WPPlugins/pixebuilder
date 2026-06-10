@@ -729,6 +729,8 @@
         if( !empty($_POST['template-area']) ){
             $template_area = map_deep(wp_unslash($_POST['template-area']), 'absint');
             update_option('pixe_template_area', $template_area, true);
+        }else{
+            delete_option('pixe_template_area');
         }
 
         die(json_encode(array(

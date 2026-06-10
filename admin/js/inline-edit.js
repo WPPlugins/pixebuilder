@@ -334,9 +334,9 @@
             });
             toolbar += '</div>'; // typo preset
             toolbar += '<div class="pixe-divider" ></div>';
-            toolbar += '<div class="pixe-action pixe-svg-preset pixe-svg-typo" data-action="family" ></div>';
-            toolbar += '<div class="pixe-action pixe-svg-preset pixe-svg-tag" data-action="title-tag" ></div>';
-            toolbar += '<div class="pixe-input-wrap" style="width: 105px" ><label>Size</label>';
+            toolbar += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="family"' });
+            toolbar += $.pixeGetAdminIcon('option-tag', { class: 'pixe-action', data: 'data-action="title-tag"' });
+            toolbar += '<div class="pixe-input-wrap" style="width: 114px" ><label>Size</label>';
             toolbar += $.pixeRangeInput({
                 slug: 'font-size',
                 range: 'font-size',
@@ -496,7 +496,6 @@
                         if( !typo ){ typo = {}; }
 
                         var inlinePopup = new $.pixeInlinePopup({
-                            popupPosition: 'top-center',
                             target: button,
                             width: 340,
                             options: {
@@ -922,7 +921,6 @@
 
                         // popup
                         new $.pixeStyleSelector({
-                            popupPosition: 'top-center',
                             type: 'inline-color',
                             target: button,
                             obj: {'': style},

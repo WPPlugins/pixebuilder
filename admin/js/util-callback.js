@@ -154,7 +154,7 @@
         });
 
         // close popup
-        container.append('<div class="pixe-close pixe-svg-preset pixe-svg-close"></div>');
+        container.append($.pixeGetAdminIcon('cancel', { class: 'pixe-close' }));
         container.on('click', '.pixe-close', function () {
             popup.close();
             delete $.pixeCallback.preloadContent;

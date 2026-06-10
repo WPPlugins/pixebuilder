@@ -46,7 +46,7 @@ const pixei18n = {
         importingContent: __('Please allow 20 seconds to 2 minutes for the background import to complete. Your site performance may be briefly affected. You can find the new content under Pages, Posts, or Templates.', 'pixebuilder'),
         importingComplete: __('Import Complete!', 'pixebuilder'),
         importingCompleteContent: __('The process has finished successfully. All content is now available in your dashboard. You can start editing your new pages immediately.', 'pixebuilder'),
-        uploadJson: __('Select and upload your .json file, but please note that images are not automatically downloaded and must be assigned manually after the import.', 'pixebuilder'),
+        uploadJson: __('Select and upload your <span>.json file</span>.<br> <strong>Images are not imported automatically</strong> and must be assigned manually.', 'pixebuilder'),
         aiKeyRequired: __('Generate and enter an API key in the <a href="%s" class="pixe-link" target="_blank" >AI Integration Settings</a> to activate the AI Assistant.', 'pixebuilder'),
         stockImageKeyRequired: __('Generate and enter an API key in the <a href="%s" class="pixe-link" target="_blank" >Stock Image Settings</a> to browse stock images.', 'pixebuilder')
     },
@@ -78,13 +78,7 @@ const pixei18n = {
         emptyFavouriteBlocks: __('To save one here, hover over an item and click the heart icon to add it to your list.', 'pixebuilder'),
         emptyCustomBlocks: __('Select any item, column, or container in the editor, then go to its <strong>Advanced</strong> tab and choose <strong>Export & Save Block</strong>.', 'pixebuilder'),
         emptyCustomPages: __('To save your current page as a template, click the arrow next to the Update button in the top right, then select <strong>Save Template</strong>.', 'pixebuilder'),
-        emptySyncedBlocks: __('You haven\'t created any Synced Blocks. Click the \'Create Synced Block\' button to start building reusable global content.', 'pixebuilder'),
-        emptySyncedBlocks2: __('Open <strong>Full Window</strong> mode above, then click <strong>Create Synced Block</strong> button to start building reusable global content.', 'pixebuilder'),
-        emptyHeaders: __('You haven\'t created a header. Click the \'Create\' button in the top right corner to design your first custom header.', 'pixebuilder'),
-        emptyFooters: __('You haven\'t created a footer. Click the \'Create\' button in the top right corner to design your first custom footer.', 'pixebuilder'),
-        emptyPopups: __('You haven\'t created any popups. Click the \'Create\' button in the top right corner to design your first custom popup.', 'pixebuilder'),
-        emptyPostTemplates: __('You haven\'t created a Post Item Template. Click the \'Create\' button in the top right corner to design your first template for displaying post loops.', 'pixebuilder'),
-        emptyTaxonomyTemplates: __('You haven\'t created a Taxonomy Item Template. Click the \'Create\' button in the top right corner to design your first template for displaying taxonomy items (like categories or tags).', 'pixebuilder'),
+        emptySyncedBlocks: __('Open <strong>Full Window</strong> mode above, then click <strong>Create Synced Block</strong> button to start building reusable global content.', 'pixebuilder'),
         emptyTemplates: __('You haven\'t created a template. Click the \'Create\' button (top right) to design your first one. You can use these templates to assign custom parts like headers and footers.', 'pixebuilder'),
         copyThisTemplate: __('Copy This Template', 'pixebuilder')
     },
@@ -96,12 +90,6 @@ const pixei18n = {
         titleSmall: __('Upgrade Your Plan', 'pixebuilder'),
         caption: __('Unlock your full design potential today!', 'pixebuilder'),
         builderCaption: __('Upgrading your plan gives you access to even more powerful features, ensuring your WordPress site is intuitive, efficient, and fast.', 'pixebuilder'),
-        block: __('Upgrade your plan to gain essential tools for design reuse:', 'pixebuilder') + 
-            '<ul>' +
-            '<li>' + __('Save Custom Blocks', 'pixebuilder') + '</li>' +
-            '<li>' + __('Save Custom Pages', 'pixebuilder') + '</li>' +
-            '<li>' + __('Synced Blocks (Update once, change everywhere!)', 'pixebuilder') + '</li>' +
-            '</ul>',
         renewNow: __('Renew Now', 'pixebuilder'),
         renewLicense: __('Renew License', 'pixebuilder'),
         renewTitle: __('License Renewal Required', 'pixebuilder'),

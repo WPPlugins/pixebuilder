@@ -379,13 +379,13 @@
         var settings = item.data('settings');
 
         var html = '';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-filter" data-action="filter" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-bar" data-action="bar" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-spaces" data-action="spaces" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-color" data-action="style" ></div>';
+        html += $.pixeGetAdminIcon('option-filter', { class: 'pixe-action', data: 'data-action="filter"' });
+        html += $.pixeGetAdminIcon('option-bar', { class: 'pixe-action', data: 'data-action="bar"' });
+        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="style"' });
         html += '<div class="pixe-divider" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-typo" data-action="typo" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-tag" data-action="tag" ></div>';
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
+        html += $.pixeGetAdminIcon('option-tag', { class: 'pixe-action', data: 'data-action="tag"' });
         html += '<div class="pixe-action" data-action="color" ><div class="pixe-color-display" ></div></div>';
         html += '<div class="pixe-divider" ></div>';
         html += '<div class="pixe-action pixe-svg-preset pixe-svg-settings" data-action="settings" ></div>';
@@ -527,14 +527,14 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-crop" data-action="layout" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-overlay" data-action="overlay" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-typo" data-action="typo" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-color" data-action="color" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-link" data-action="link" ></div>';
+        html += $.pixeGetAdminIcon('option-crop', { class: 'pixe-action', data: 'data-action="layout"' });
+        html += $.pixeGetAdminIcon('option-overlay', { class: 'pixe-action', data: 'data-action="overlay"' });
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="color"' });
+        html += $.pixeGetAdminIcon('option-link', { class: 'pixe-action', data: 'data-action="link"' });
         html += '<div class="pixe-divider" ></div>';
-        html += '<div class="pixe-settings pixe-svg-preset pixe-svg-settings" ></div>';
-        html += '<div class="pixe-remove pixe-svg-preset pixe-svg-trash" ></div>'; 
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
         content.append(html);
 
         // bind
@@ -676,11 +676,11 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-location" data-action="map" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-image" data-action="style" ></div>';
+        html += $.pixeGetAdminIcon('option-location', { class: 'pixe-action', data: 'data-action="map"' });
+        html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="style"' });
         html += '<div class="pixe-divider" ></div>';
-        html += '<div class="pixe-settings pixe-svg-preset pixe-svg-settings" ></div>';
-        html += '<div class="pixe-remove pixe-svg-preset pixe-svg-trash" ></div>'; 
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
         content.append(html);
 
         // bind
@@ -810,12 +810,12 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-video" data-action="video" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-image" data-action="image" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-color" data-action="color" ></div>';
+        html += $.pixeGetAdminIcon('option-video', { class: 'pixe-action', data: 'data-action="video"' });
+        html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="image"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="color"' });
         html += '<div class="pixe-divider" ></div>';
-        html += '<div class="pixe-settings pixe-svg-preset pixe-svg-settings" ></div>';
-        html += '<div class="pixe-remove pixe-svg-preset pixe-svg-trash" ></div>'; 
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
         content.append(html);
 
         // bind
@@ -1021,15 +1021,15 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += '<div class="pixe-action" data-action="image" ><svg width="19" height="18" viewBox="0 0 19 18" fill="none" ><path d="M4.25 15.75C3.8375 15.75 3.48438 15.6031 3.19063 15.3094C2.89688 15.0156 2.75 14.6625 2.75 14.25V3.75C2.75 3.3375 2.89688 2.98438 3.19063 2.69063C3.48438 2.39688 3.8375 2.25 4.25 2.25H11V3.75H4.25V14.25H14.75V7.5H16.25V14.25C16.25 14.6625 16.1031 15.0156 15.8094 15.3094C15.5156 15.6031 15.1625 15.75 14.75 15.75H4.25ZM13.25 6.75V5.25H11.75V3.75H13.25V2.25H14.75V3.75H16.25V5.25H14.75V6.75H13.25ZM5 12.75H14L11.1875 9L8.9375 12L7.25 9.75L5 12.75Z" fill="#383C49"/></svg></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-crop" data-action="layout" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-overlay" data-action="overlay" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-typo" data-action="typo" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-color" data-action="color" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-link" data-action="link" ></div>';
+        html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="image"' });
+        html += $.pixeGetAdminIcon('option-crop', { class: 'pixe-action', data: 'data-action="layout"' });
+        html += $.pixeGetAdminIcon('option-overlay', { class: 'pixe-action', data: 'data-action="overlay"' });
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="color"' });
+        html += $.pixeGetAdminIcon('option-link', { class: 'pixe-action', data: 'data-action="link"' });
         html += '<div class="pixe-divider" ></div>';
-        html += '<div class="pixe-settings pixe-svg-preset pixe-svg-settings" ></div>';
-        html += '<div class="pixe-remove pixe-svg-preset pixe-svg-trash" ></div>'; 
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
         content.append(html);
 
         // bind
@@ -1226,16 +1226,16 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-gallery" data-action="gallery" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-layout" data-action="layout" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-controls" data-action="controls" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-overlay" data-action="overlay" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-typo" data-action="typo" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-color" data-action="color" ></div>';
-        html += '<div class="pixe-action pixe-svg-preset pixe-svg-link" data-action="link" ></div>';
+        html += $.pixeGetAdminIcon('option-gallery', { class: 'pixe-action', data: 'data-action="gallery"' });
+        html += $.pixeGetAdminIcon('option-layout', { class: 'pixe-action', data: 'data-action="layout"' });
+        html += $.pixeGetAdminIcon('option-controls', { class: 'pixe-action', data: 'data-action="controls"' });
+        html += $.pixeGetAdminIcon('option-overlay', { class: 'pixe-action', data: 'data-action="overlay"' });
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="color"' });
+        html += $.pixeGetAdminIcon('option-link', { class: 'pixe-action', data: 'data-action="link"' });
         html += '<div class="pixe-divider" ></div>';
-        html += '<div class="pixe-settings pixe-svg-preset pixe-svg-settings" ></div>';
-        html += '<div class="pixe-remove pixe-svg-preset pixe-svg-trash" ></div>'; 
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
         content.append(html);
 
         // bind

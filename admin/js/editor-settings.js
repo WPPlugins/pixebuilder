@@ -46,12 +46,15 @@
                 html += '</div>';
             }
             html += '<div class="pixe-editor-empty-action" >';
-            html += '<div class="pixe-action pixe-new-element" ><svg width="19" height="18" viewBox="0 0 19 18" fill="none" ><path d="M8.49997 17C8.49997 17.5523 8.94777 18 9.49997 18C10.0523 18 10.5 17.5523 10.5 17V9.9999H17.5C18.0523 9.9999 18.5 9.5522 18.5 8.9999C18.5 8.4476 18.0523 7.9999 17.5 7.9999H10.5V1C10.5 0.44772 10.0523 0 9.49997 0C8.94777 0 8.49997 0.44772 8.49997 1V7.9999H1.5C0.947721 7.9999 0.5 8.4476 0.5 8.9999C0.5 9.5522 0.947721 9.9999 1.5 9.9999H8.49997V17Z" fill="#464646"/></svg></div>';
-            html += '<div class="pixe-action pixe-new-container" ><svg width="19" height="18" viewBox="0 0 19 18" fill="none" ><path fill-rule="evenodd" clip-rule="evenodd" d="M2.5 0C1.39543 0 0.5 0.89543 0.5 2V16C0.5 17.1046 1.39543 18 2.5 18H16.5C17.6046 18 18.5 17.1046 18.5 16V2C18.5 0.89543 17.6046 0 16.5 0H2.5ZM16.5 6H2.5V2H16.5V6ZM16.5 16H8.5V8H16.5V16ZM6.5 16V8H2.5V16H6.5Z" fill="#464646"/></svg></div>';
+            html += '<div class="pixe-action pixe-new-element" >' + $.pixeGetAdminIcon('plus') + '</div>';
+            html += '<div class="pixe-action pixe-new-container" >' + $.pixeGetAdminIcon('layout') + '</div>';
             html += '</div>';
-            html += '<div class="pixe-editor-empty-text" >Drag items here to start building</div>';
+            html += '<div class="pixe-editor-empty-caption" >' + $.pixeGetAdminIcon('magic') + 'Ready for content</div>';
+            html += '<div class="pixe-editor-empty-text" >Drop items here to start building</div>';
             if( (pixeData.part == 'post_template' || pixeData.part == 'taxonomy_template') && pixeData.templateLayout == 'custom' ){
                 html += '<div class="pixe-editor-empty-description" >With the Custom Layout, you must use \'Query Column\' for each post to cover query items such as Featured Image, Post Title, Post Meta, etc.</div>';
+            }else{
+                html += '<div class="pixe-editor-empty-description" >Use + to add an element or container, or the <strong>library icon</strong> to browse prebuilt blocks and sites.</div>';
             }
             html += '</div>';
 

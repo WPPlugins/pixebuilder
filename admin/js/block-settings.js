@@ -420,6 +420,7 @@
         getPrebuiltTemplateItem: function(id, type, settings){
             var t = this;
             var item = $('<div class="pixe-template-thumbnail-item" ></div>');
+            item.addClass(settings.g && settings.g.indexOf('dark') >= 0? 'pixe-dark': 'pixe-light');
             item.attr('data-id', id);
             item.data('value', [{ _type: 'block-dragging', type: 'wrapper', ID: id, _source: 'pixe' }]);
 

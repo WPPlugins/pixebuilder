@@ -453,7 +453,6 @@
 
             var upload = $.pixeGetInput('', '', {
                 'type': 'upload',
-                'input-title': '<span class="pixe-head">Click to choose or</span> <span class="pixe-tail">upload images</span>',
                 'width': '1-1',
                 'multiple': true
             }, content);
@@ -1021,7 +1020,7 @@
                 var slug = tabs[i];
                 
                 if( slug == 'close' ){
-                    head.append('<div class="pixe-close pixe-svg-preset pixe-svg-close"></div>');
+                    head.append($.pixeGetAdminIcon('cancel', { class: 'pixe-close' }));
                 }else{
 
                     var title;
@@ -3654,7 +3653,7 @@
                         'liquid-glass': 'Liquid Glass',
                         'none': 'None',
                     },
-                    'width': '1-2',
+                    'width': '1-1',
                     'pointer-state': false
                 },
                 'blur': {
@@ -3662,7 +3661,8 @@
                     'type': 'range-input',
                     'min': 0,
                     'max': 50,
-                    'width': '1-2',
+                    'width': '1-1',
+                    'input-width': '100%',
                     'condition': { 'filter': 'blur' },
                     'pointer-state': false
                 },
@@ -5093,14 +5093,15 @@
                         'liquid-glass': 'Liquid Glass',
                         'none': 'None',
                     },
-                    'width': '1-2'
+                    'width': '1-1'
                 },
                 'blur': {
                     'title': 'Blur (px)',
                     'type': 'range-input',
                     'min': 0,
                     'max': 50,
-                    'width': '1-2',
+                    'width': '1-1',
+                    'input-width': '100%',
                     'condition': { 'filter': 'blur' }
                 },
             }
@@ -5272,14 +5273,15 @@
                         'liquid-glass': 'Liquid Glass',
                         'none': 'None',
                     },
-                    'width': '1-2'
+                    'width': '1-1'
                 },
                 'blur': {
                     'title': 'Blur (px)',
                     'type': 'range-input',
                     'min': 0,
                     'max': 50,
-                    'width': '1-2',
+                    'width': '1-1',
+                    'input-width': '100%',
                     'condition': { 'filter': 'blur' }
                 },
             }
@@ -5297,14 +5299,15 @@
                         'blur': 'Blur',
                         'none': 'None',
                     },
-                    'width': '1-2'
+                    'width': '1-1'
                 },
                 'blur': {
                     'title': 'Blur (px)',
                     'type': 'range-input',
                     'min': 0,
                     'max': 50,
-                    'width': '1-2',
+                    'width': '1-1',
+                    'input-width': '100%',
                     'condition': { 'filter': 'blur' }
                 },
             }

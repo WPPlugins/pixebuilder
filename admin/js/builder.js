@@ -138,6 +138,9 @@
                         $.pixeBuilder.topBar.historyDropdown(e.data.value);
                     }
                     break;
+                case 'previewToggle':
+                    $.pixeBuilder.togglePreview();
+                    break;
                 case 'dragElement':
                     if( e.data.action == 'mouseup' ){
                         $(document.body).trigger('iframedragstop');
@@ -405,6 +408,11 @@
 
             var t = this;
             t.iframe.get(0).contentWindow.postMessage(settings, window.location.origin);
+        },
+
+        togglePreview: function(){
+            var action = $(document.body).hasClass('pixe-preview')? '.pixe-close-preview': '.pixe-preview';
+            $('.pixe-preview-action').find(action).trigger('click');
         },
 
         changeViewport: function(device){
@@ -1297,7 +1305,8 @@
         previewButton: function(){
             var t = this;
             var preview = $('<div class="pixe-preview-action" ></div>');
-            preview.append('<a class="pixe-preview" title="Preview" ><svg width="20" height="20" viewBox="0 0 20 20" fill="none" ><path fill-rule="evenodd" clip-rule="evenodd" d="M13.3334 9.99996C13.3334 11.8409 11.841 13.3333 10.0001 13.3333C8.15914 13.3333 6.66675 11.8409 6.66675 9.99996C6.66675 8.15901 8.15914 6.66663 10.0001 6.66663C11.841 6.66663 13.3334 8.15901 13.3334 9.99996ZM11.6667 9.99996C11.6667 10.9205 10.9206 11.6666 10.0001 11.6666C9.07958 11.6666 8.33341 10.9205 8.33341 9.99996C8.33341 9.07946 9.07958 8.33329 10.0001 8.33329C10.9206 8.33329 11.6667 9.07946 11.6667 9.99996Z" fill="white"/><path fill-rule="evenodd" clip-rule="evenodd" d="M18.8382 10.6485C19.062 10.2411 19.062 9.75896 18.8382 9.35162C17.9175 7.67622 15.0445 3.33337 10 3.33337C4.9556 3.33337 2.08259 7.67622 1.16192 9.35162C0.938052 9.75896 0.938052 10.2411 1.16192 10.6485C2.08259 12.3239 4.9556 16.6667 10 16.6667C15.0445 16.6667 17.9175 12.3239 18.8382 10.6485ZM17.2912 10C16.8551 9.23454 16.0448 8.00964 14.8611 6.96248C13.6086 5.85434 12.006 5.00004 10 5.00004C7.99411 5.00004 6.39147 5.85434 5.13893 6.96248C3.95533 8.00964 3.14495 9.23454 2.70888 10C3.14495 10.7655 3.95533 11.9905 5.13893 13.0376C6.39147 14.1457 7.99411 15 10 15C12.006 15 13.6086 14.1457 14.8611 13.0376C16.0448 11.9905 16.8551 10.7655 17.2912 10Z" fill="white"/></svg></a>');
+            var previewTitle = 'Preview (' + (/Mac|iPhone|iPad|iPod/.test(navigator.platform)? 'cmd+E': 'ctrl+E') + ')';
+            preview.append('<a class="pixe-preview" title="' + previewTitle + '" ><svg width="20" height="20" viewBox="0 0 20 20" fill="none" ><path fill-rule="evenodd" clip-rule="evenodd" d="M13.3334 9.99996C13.3334 11.8409 11.841 13.3333 10.0001 13.3333C8.15914 13.3333 6.66675 11.8409 6.66675 9.99996C6.66675 8.15901 8.15914 6.66663 10.0001 6.66663C11.841 6.66663 13.3334 8.15901 13.3334 9.99996ZM11.6667 9.99996C11.6667 10.9205 10.9206 11.6666 10.0001 11.6666C9.07958 11.6666 8.33341 10.9205 8.33341 9.99996C8.33341 9.07946 9.07958 8.33329 10.0001 8.33329C10.9206 8.33329 11.6667 9.07946 11.6667 9.99996Z" fill="white"/><path fill-rule="evenodd" clip-rule="evenodd" d="M18.8382 10.6485C19.062 10.2411 19.062 9.75896 18.8382 9.35162C17.9175 7.67622 15.0445 3.33337 10 3.33337C4.9556 3.33337 2.08259 7.67622 1.16192 9.35162C0.938052 9.75896 0.938052 10.2411 1.16192 10.6485C2.08259 12.3239 4.9556 16.6667 10 16.6667C15.0445 16.6667 17.9175 12.3239 18.8382 10.6485ZM17.2912 10C16.8551 9.23454 16.0448 8.00964 14.8611 6.96248C13.6086 5.85434 12.006 5.00004 10 5.00004C7.99411 5.00004 6.39147 5.85434 5.13893 6.96248C3.95533 8.00964 3.14495 9.23454 2.70888 10C3.14495 10.7655 3.95533 11.9905 5.13893 13.0376C6.39147 14.1457 7.99411 15 10 15C12.006 15 13.6086 14.1457 14.8611 13.0376C16.0448 11.9905 16.8551 10.7655 17.2912 10Z" fill="white"/></svg></a>');
             preview.append('<a class="pixe-close-preview" ><svg width="20" height="20" viewBox="0 0 20 20" fill="none" ><path fill-rule="evenodd" clip-rule="evenodd" d="M2.84522 2.50006C2.51979 2.17462 1.99214 2.17462 1.66671 2.50006C1.34128 2.8255 1.34128 3.35314 1.66671 3.67857L3.86 5.87186C2.49499 7.12962 1.60369 8.54769 1.16192 9.3516C0.938052 9.75902 0.938052 10.2411 1.16192 10.6485C2.08259 12.3239 4.9556 16.6668 10 16.6668C11.4289 16.6668 12.6835 16.3183 13.7689 15.7808L16.3215 18.3334C16.647 18.6589 17.1746 18.6589 17.5 18.3334C17.8255 18.0079 17.8255 17.4804 17.5 17.1549L15.2288 14.8837M2.70889 10C3.13265 9.2561 3.90991 8.0784 5.03966 7.05152L6.86182 8.87369C6.73552 9.22552 6.66671 9.60477 6.66671 10C6.66671 11.841 8.15909 13.3334 10 13.3334C10.3954 13.3334 10.7745 13.2646 11.1265 13.1383L12.508 14.5199C11.7533 14.8208 10.919 15.0001 10 15.0001C7.9941 15.0001 6.39147 14.1458 5.13893 13.0376C3.95533 11.9904 3.14495 10.7656 2.70889 10Z" fill="white"/><path d="M13.283 10.5808L9.41943 6.71715C9.60802 6.68402 9.80202 6.66675 10.0001 6.66675C11.841 6.66675 13.3334 8.15913 13.3334 10C13.3334 10.1981 13.3162 10.3922 13.283 10.5808Z" fill="white"/><path d="M15.3139 12.6116C16.2538 11.6726 16.9132 10.6637 17.2912 10C16.8552 9.23451 16.0448 8.00965 14.8612 6.96249C13.6087 5.85434 12.006 5.00005 10.0001 5.00005C9.28341 5.00005 8.61825 5.10909 8.00209 5.2998L6.70435 4.00205C7.6768 3.58979 8.77433 3.33337 10.0001 3.33337C15.0445 3.33337 17.9175 7.67622 18.8382 9.35159C19.0621 9.75901 19.0621 10.2411 18.8382 10.6485C18.4357 11.3811 17.6598 12.6236 16.4924 13.7901L15.3139 12.6116Z" fill="white"/></svg></div>');
             preview.appendTo(t.rightArea);
             
@@ -1947,9 +1956,21 @@
             content.appendTo(container);
 
             if( type == 'custom-block' ){
-                content.append('<div class="pixe-head" >' + $.pixeGetAdminIcon('bolt') + pixei18n.upgrade.titleSmall + '</div>');
-                content.append('<div class="pixe-content" >' + pixei18n.upgrade.block + '</div>');
-                content.append($.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=synced_blocks&utm_campaign=upgrade'));
+                var html  = '<div class="pixe-head-wrap" >';
+                    html += $.pixeGetAdminIcon('bolt-2');
+                    html += '<div class="pixe-head" >';
+                    html += '<div class="pixe-caption" >Reuse Tools</div>';
+                    html += '<div class="pixe-title" >' + pixei18n.upgrade.titleSmall + '</div>';
+                    html += '</div>';
+                    html += '</div>';
+                    html += '<div class="pixe-description" >Save your own blocks and pages, then reuse them across every project.</div>'
+                    html += '<ul>';
+                    html += '<li>' + $.pixeGetAdminIcon('check') + 'Save Custom Blocks</li>';
+                    html += '<li>' + $.pixeGetAdminIcon('check') + 'Save Custom Pages</li>';
+                    html += '<li>' + $.pixeGetAdminIcon('check') + 'Sync updates everywhere</li>';
+                    html += '</ul>';
+                    html += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=synced_blocks&utm_campaign=upgrade', 'upgrade');
+                content.append(html);
             }
         },
 
@@ -1996,6 +2017,12 @@
             category.append(combobox);
             category.pixeCombobox({
                 tabFilter: function(content, combobox, popup){
+
+                    // init
+                    var currentTag = combobox.data('tag') || 'light';
+                    content.find('.pixe-combobox-tab [data-tab="' + currentTag + '"]').addClass('pixe-active').siblings().removeClass('pixe-active');
+
+                    // change state
                     content.on('click', '.pixe-combobox-tab span', function(){
                         if( $(this).hasClass('pixe-active') ) return;
                         $(this).addClass('pixe-active').siblings().removeClass('pixe-active');
@@ -2145,6 +2172,7 @@
                 image += ' />';
 
             var element = $('<div class="pixe-element pixe-template-thumbnail-item pixe-style-block pixe-no-click" ></div>');
+            element.addClass(settings.g && settings.g.indexOf('dark') >= 0? 'pixe-dark': 'pixe-light');
             element.attr('data-id', id);
             element.data('value', [{ _type: 'block-dragging', type: 'wrapper', ID: id, _source: 'pixe' }]);
 
@@ -2190,7 +2218,7 @@
             }else{
                 switch(type){
                     case 'custom-blocks': elements.append($.pixePreviewText(pixei18n.template.emptyCustomBlocks, 'No custom blocks yet')); break;
-                    case 'synced-blocks': elements.append($.pixePreviewText(pixei18n.template.emptySyncedBlocks2, 'No synced blocks yet')); break;
+                    case 'synced-blocks': elements.append($.pixePreviewText(pixei18n.template.emptySyncedBlocks, 'No synced blocks yet')); break;
                     case 'custom-pages': elements.append($.pixePreviewText(pixei18n.template.emptyCustomPages, 'No custom pages yet')); break;
                 }
             }
@@ -2650,7 +2678,7 @@
 
             var head = $('<div class="pixe-navigator-head" ></div>');
             head.append('<div class="pixe-text" >Navigator</div>');
-            head.append('<div class="pixe-close pixe-svg-preset pixe-svg-close"></div>');
+            head.append($.pixeGetAdminIcon('cancel', {class: 'pixe-close'}));
             head.appendTo(container);
             
             head.on('click', '.pixe-close', function(){
@@ -2681,6 +2709,10 @@
 
             t.navigator = $('<div class="pixe-navigator" ></div>');
             t.getItems(t.navigator, value);
+            if( !t.navigator.children('.pixe-navigator-item').length ){
+                t.navigator.addClass('pixe-empty');
+                t.navigator.append($.pixeEmptyNotice('navigator'));
+            }
 
             // set target
             var targetItem;
@@ -2733,7 +2765,13 @@
                             action: 'remove',
                             id: item.attr('data-id')
                         });
-                        item.slideUp(150, function(){ $(this).remove(); });
+                        item.slideUp(150, function(){
+                            $(this).remove();
+                            if( !t.navigator.children('.pixe-navigator-item').length ){
+                                t.navigator.addClass('pixe-empty');
+                                t.navigator.append($.pixeEmptyNotice('navigator'));
+                            }
+                        });
                     }else if( action.hasClass('pixe-edit') ){
                         $.pixeBuilder.setIframeStatus({
                             event: 'navigator',
@@ -3001,7 +3039,11 @@
         // register keyboard action
         $(document).on('keydown', function(e){
             var keyboardAction = $.pixeGetKeyboardAction(e);
-            if( keyboardAction ){
+            
+            if( keyboardAction == 'preview' ){
+                $.pixeBuilder.togglePreview();
+                e.preventDefault();
+            }else if( keyboardAction ){
                 $.pixeBuilder.setIframeStatus({
                     event: 'keyboardAction',
                     action: keyboardAction

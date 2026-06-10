@@ -376,7 +376,7 @@ body .pixe-display-block.pixe-hide-mobile{ display: none; }
     function pixe_button_controls_style(){
 ?>
 .pixe-bullet{ position: relative; display: none; gap: 10px; justify-content: center; margin-top: 30px; pointer-events: none; }
-.pixe-bullet.pixe-init{ display: flex; }
+.pixe-bullet.pixe-init{ display: flex; width: 100%; }
 .pixe-bullet span{ cursor: pointer; background: #e7e7e7; width: 12px; height: 12px; border-width: 0; border-style: solid; transition: background 300ms, border 300ms, border-radius 300ms; pointer-events: auto; border-radius: 12px; }
 .pixe-bullet span.pixe-active{ background: #a0a0a0; }
 .pixe-bullet-thumbnail{ --pixe--col: 6; margin-top: var(--pixe--gap, 10px); overflow: hidden; opacity: 0; transition: opacity 300ms; }

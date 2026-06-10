@@ -21,7 +21,11 @@
                 column.removeAttr('data-size');
             }
 
-            if( column.offset().left + 325 > window.innerWidth ){
+            var breakpoint = 300;
+            if( $.pixeEditor.viewport != 'desktop' ){
+                breakpoint = 180;
+            }
+            if( column.offset().left + breakpoint > window.innerWidth ){
                 column.addClass('pixe-right-toolbar');
             }else{
                 column.removeClass('pixe-right-toolbar');

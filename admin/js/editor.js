@@ -1285,6 +1285,10 @@
                     $(document.body).trigger('closeinline');
                     break;
 
+                case 'preview':
+                    $.pixeEditor.setParentStatus({ event: 'previewToggle' });
+                    break;
+
                 case 'customBlock':
                     var settings, targetId;
                     if( target ){  
