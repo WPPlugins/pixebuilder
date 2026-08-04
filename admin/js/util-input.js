@@ -187,6 +187,35 @@
                 });
                 container.append(input);
                 break;
+            case 'shadow':
+                var comboboxBottom = '<div class="pixe-combobox-tab-bottom pixe-no-user-select" >';
+                    comboboxBottom += $.pixeComboboxBottom('Variable Manager');
+                    comboboxBottom += '</div>';
+
+                input = $.pixeInputWrap({
+                    title: option.title? option.title + resetButton: '',
+                    width: option.width,
+                    descriptionTop: option['description-top'],
+                    callback: option.callback,
+                    content: $.pixeCombobox({
+                        slug: slug,
+                        value: value,
+                        class: 'pixe-shadow-combobox',
+                        placeholder: 'None',
+                        options: '<div class="pixe-option-vary" data-type="shadow" ></div>',
+                        bottom: comboboxBottom,
+                        popupClass: 'pixe-shadow-combobox-popup',
+                        search: option.search
+                    })
+                });
+                input.pixeResetValue();
+                input.pixeCombobox({
+                    selector: '.pixe-shadow-combobox',
+                    contentFilter: $.pixeShadowComboboxFilter,
+                    defaultFilter: true
+                });
+                container.append(input);
+                break;
             case 'button-preset-combobox':
                 var comboboxBottom;
                 if( option.updatePreset ){
@@ -321,6 +350,7 @@
                 input = $.pixeInputWrap({
                     title: option.title + resetButton,
                     width: option.width,
+                    class: option.class,
                     descriptionTop: option['description-top'],
                     descriptionBottom: option['description-bottom'],
                     callback: option.callback,
@@ -413,6 +443,7 @@
             case 'textarea':
                 input = $.pixeInputWrap({
                     title: option.title? option.title + resetButton: '',
+                    class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],
                     callback: option.callback,
@@ -427,8 +458,9 @@
             case 'upload': 
                 input = $.pixeInputWrap({
                     title: option.title,
+                    class: 'pixe-upload-input-wrap ' + (option.class? option.class: ''),
                     width: option.width,
-                    class: 'pixe-upload-input-wrap',
+                    descriptionTop: option['description-top'],
                     callback: option.callback,
                     content: $.pixeUploadArea({
                         slug: slug,
@@ -450,9 +482,11 @@
 
                 var input = $.pixeInputWrap({
                     title: option.title,
+                    class: option.class,
                     width: option.width,
                     content: ssDisplay,
                     callback: option.callback,
+                    descriptionTop: option['description-top'],
                 });
                 container.append(input);
 
@@ -483,9 +517,11 @@
 
                 var input = $.pixeInputWrap({
                     title: option.title,
+                    class: option.class,
                     width: option.width,
                     content: colorInput,
                     callback: option.callback,
+                    descriptionTop: option['description-top'],
                 });
                 container.append(input);
                 
@@ -569,9 +605,11 @@
                 input = $.pixeSizeInput({
                     slug: slug,
                     title: option.title + resetButton,
+                    class: option.class,
                     type: 'padding',
                     tbType: option.tbType,
-                    value: value
+                    value: value,
+                    enableSync: option['enable-sync']
                 });
                 input.pixeResetValue();
                 input.appendTo(container);
@@ -580,9 +618,11 @@
                 input = $.pixeSizeInput({
                     slug: slug,
                     title: option.title + resetButton,
+                    class: option.class,
                     descriptionTop: option['description-top'],
                     type: 'margin',
-                    value: value
+                    value: value,
+                    enableSync: option['enable-sync']
                 });
                 input.pixeResetValue();
                 input.appendTo(container);
@@ -602,6 +642,7 @@
             case 'checkbox-multiple-raw':
                 input = $.pixeInputWrap({
                     title: option.title? option.title + resetButton: '',
+                    class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],
                     callback: option.callback,
@@ -620,6 +661,7 @@
             case 'checkbox': 
                 input = $.pixeInputWrap({
                     title: option.title? option.title + resetButton: '',
+                    class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],
                     descriptionBottom: option['description-bottom'],
@@ -637,6 +679,7 @@
             case 'radioicon':
                 input = $.pixeInputWrap({
                     title: option.title? option.title + resetButton: '',
+                    class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],
                     callback: option.callback,
@@ -902,11 +945,26 @@
 
     // set colordisplay
     $.pixeSetColorDisplay = function(container, value){
+        var colorDisplay = container.find('.pixe-color-display');
+        var colorText = 'None';
+
         if( value && value.color ){
             var colorBg = $.pixeGetColor(value.color);
-            container.find('.pixe-color-display').css('background', colorBg.css);
+            colorText = colorBg.type == 'color'? colorBg.css: colorBg.type;
+            colorDisplay.css('background', colorBg.css);
         }else{
-            container.find('.pixe-color-display').css('background', '');
+            colorDisplay.css('background', '');
+        }
+
+        if( $.pixeColorDisplayText ){
+            colorDisplay.parent('.pixe-color-display-wrap').addClass('pixe-with-text');
+
+            var textHtml = colorDisplay.siblings('.pixe-text');
+            if( !textHtml.length ){
+                textHtml = $('<span class="pixe-text" ></span>');
+                textHtml.insertAfter(colorDisplay);
+            }
+            textHtml.html(colorText);
         }
     }
 
@@ -1066,6 +1124,7 @@
                 convertSvg: true
             })
         });
+        var uploadArea = imageUpload.find('.pixe-upload-area');
         container.append(imageUpload);
 
         // button
@@ -1090,10 +1149,16 @@
                 imageUpload.hide();
                 selectButton.hide();
                 iconDisplay.hide();
-            }else if( type == 'image' ){
+            }else if( type == 'image' || type == 'image-raw' ){
                 imageUpload.show();
                 selectButton.hide();
                 iconDisplay.hide();
+
+                if( type == 'image' ){
+                    uploadArea.attr('data-convert-svg', 1);
+                }else if( type == 'image-raw' ){
+                    uploadArea.removeAttr('data-convert-svg');
+                }
             }else{
                 imageUpload.hide();
                 selectButton.show();
@@ -1200,7 +1265,14 @@
             html += ' >';
 
         if( options ){
-            if( settings.iconType == 'svg' ){
+            if( settings.style == 'text' ){
+                for( var slug in options ){
+                    html += '<label>';
+                    html += '<input type="radio" name="pixe-radioicon-' + settings.slug + '" value="' + slug + '" ' + (settings.value == slug? 'checked': '') + ' />';
+                    html += '<div class="pixe-text" >' + options[slug] + '</div>';
+                    html += '</label>';
+                }
+            }else if( settings.iconType == 'svg' ){
                 for( var slug in options ){
                     html += '<label>';
                     html += '<input type="radio" name="pixe-radioicon-' + settings.slug + '" value="' + slug + '" ' + (settings.value == slug? 'checked': '') + ' />';
@@ -1484,6 +1556,8 @@
                 wrap.css('width', settings.width);
             }
         }
+
+        var headWrap = $('<div class="pixe-head-wrap" ></div>');
         if( settings.title ){
             var label = $('<label>' + settings.title + '</label>');
             if( settings.tipText ){
@@ -1494,20 +1568,25 @@
             if( settings.isPro ){
                 label.append($.pixeProBadge());
             }
-            wrap.append(label);
+            headWrap.append(label);
         }
         if( settings.isPro && (typeof(pixePP) === 'undefined' || !pixePP.active) ){
-            wrap.addClass('pixe-pro-content-restrict');
+            headWrap.addClass('pixe-pro-content-restrict');
         }
         if( settings.descriptionTop ){
-            wrap.append('<div class="pixe-description pixe-top" >' + settings.descriptionTop + '</div>');
+            headWrap.append('<div class="pixe-description pixe-top" >' + settings.descriptionTop + '</div>');
         }
+        if( headWrap.children().length ){
+            wrap.append(headWrap);
+        }
+
         if( settings.content ){
             wrap.append(settings.content);
         }
         if( settings.descriptionBottom ){
             wrap.append('<div class="pixe-description pixe-bottom" >' + settings.descriptionBottom + '</div>');
         }
+        
         // callback module
         if( settings.callback ){
             wrap.data('callback', settings.callback);
@@ -1819,30 +1898,35 @@
         popupContent.append(customTab);
 
         // sycned range input
-        var syncedRangeInput = rangeInput.clone();
-        var syncedInput = syncedRangeInput.find('input[type="text"]');
-        var syncedTypeInput = syncedRangeInput.find('.pixe-combobox');
+        var syncedInput;
+        if( hasVariable ){
+            var syncedRangeInput = rangeInput.clone();
+            var syncedInput = syncedRangeInput.find('input[type="text"]');
+            var syncedTypeInput = syncedRangeInput.find('.pixe-combobox');
 
-        syncedRangeInput.removeClass('pixe-input-focus');
-        syncedRangeInput.find('input[type="hidden"]').remove();
-        syncedTypeInput.data('value', typeInput.data('value')).removeClass('pixe-init');
-        customTab.append(syncedRangeInput);
+            syncedRangeInput.removeClass('pixe-input-focus');
+            syncedRangeInput.find('input[type="hidden"]').remove();
+            syncedTypeInput.data('value', typeInput.data('value')).removeClass('pixe-init');
+            customTab.append(syncedRangeInput);
 
-        // bind events
-        syncedInput.pixeNumberInput();
-        syncedRangeInput.pixeCombobox();
-        syncedRangeInput.on('input change', 'input[type="text"], .pixe-combobox', function(e){
-            if( $(this).is('input[type="text"]') ){
-                input.val($(this).val()).trigger('slidechange');
-                syncedInput.val(input.val());
-            }else if( $(this).hasClass('pixe-combobox') ){
-                typeInput.data('value', $(this).data('value')).trigger('initvalue');
-                typeInput.trigger('change');
-                updateRangeSettings($(this).data('value'));
-            }
+            // bind events
+            syncedInput.pixeNumberInput();
+            syncedRangeInput.pixeCombobox();
+            syncedRangeInput.on('input change', 'input[type="text"], .pixe-combobox', function(e){
+                if( $(this).is('input[type="text"]') ){
+                    input.val($(this).val()).trigger('slidechange');
+                    if( e.type == 'change' ){
+                        syncedInput.val(input.val());
+                    }
+                }else if( $(this).hasClass('pixe-combobox') ){
+                    typeInput.data('value', $(this).data('value')).trigger('initvalue');
+                    typeInput.trigger('change');
+                    updateRangeSettings($(this).data('value'));
+                }
 
-            variableTab.find('.pixe-option').removeClass('pixe-active');
-        });
+                variableTab.find('.pixe-option').removeClass('pixe-active');
+            });
+        }
 
         var range = $('<input class="pixe-range-selector" type="range" />');
         customTab.append(range);
@@ -1891,11 +1975,14 @@
             range.attr('min', rangeSettings.min);
             range.attr('max', rangeSettings.max);
             range.val(rangeSettings.start);
-            syncedInput.attr({
-                'data-min': rangeSettings.min,
-                'data-max': rangeSettings.max,
-                'data-decimal': rangeSettings.decimal
-            });
+
+            if( syncedInput ){
+                syncedInput.attr({
+                    'data-min': rangeSettings.min,
+                    'data-max': rangeSettings.max,
+                    'data-decimal': rangeSettings.decimal
+                });
+            }
             setRangeStyle(rangeSettings.start);
         }
         updateRangeSettings(typeInput.data('value'));
@@ -1908,9 +1995,11 @@
             input.val(parseFloat($(this).val()) / (10 ** rangeSettings.decimal)).trigger('slidechange');
 
             // synced input
-            syncedInput.val(input.val());
-            if( syncedTypeInput.length && syncedTypeInput.data('value') == 'variable' ){
-                syncedTypeInput.data('value', typeInput.data('value')).trigger('initvalue');
+            if( syncedInput ){
+                syncedInput.val(input.val());
+                if( syncedTypeInput.length && syncedTypeInput.data('value') == 'variable' ){
+                    syncedTypeInput.data('value', typeInput.data('value')).trigger('initvalue');
+                }
             }
 
             variableTab.find('.pixe-option').removeClass('pixe-active');
@@ -1937,7 +2026,7 @@
 
             bottom.on('click', '[data-tab="variable"]', function(e){
                 e.stopPropagation();
-                if( $.pixeBuilder && $.pixeVariableSettings ){
+                if( $.pixeVariableSettings ){
                     $.pixeVariableSettings.init({
                         activeTab: variableType
                     });
@@ -2050,15 +2139,17 @@
             // range input with suffix
             if( input.attr('data-suffix') ){
 
-                rangeInput.on('input change slidechange', 'input[type="text"]', function(){
+                rangeInput.on('input change slidechange', 'input[type="text"]', function(e){
                     var value = $(this).val();
 
                     // auto fill suffix
                     if( value && !isNaN(value) ){
                         
-                        var suffix = $(this).attr('data-suffix');
-                        input.val(value + suffix);
-                        hiddenInput.val(value + suffix).trigger('change');
+                        if( e.type != 'input' ){
+                            var suffix = $(this).attr('data-suffix');
+                            input.val(value + suffix);
+                            hiddenInput.val(value + suffix).trigger('change');
+                        }
 
                     // allow custom value with suffix
                     }else{
@@ -2327,40 +2418,45 @@
             value: {},
             type: '', // padding, margin
             tbType: '', // px or empty string
+            enableSync: true
         }, settings);
         
         // html
-        var html  = '<div class="pixe-size-input pixe-synced" ';
+        var html  = '<div class="pixe-size-input pixe-synced ' + $.pixeEscAttr(settings.class? settings.class: '') + '" ';
             html += (settings.slug? 'data-slug="' + $.pixeEscAttr(settings.slug) + '" ': '');
             html += ' >';
-            html += '<label>' + settings.title + '</label>';
 
+            html += '<div class="pixe-head-wrap" >';
+            html += '<label>' + settings.title + '</label>';
             if( settings.descriptionTop ){
                 html += '<div class="pixe-description pixe-top" >' + settings.descriptionTop + '</div>';
             }
+            html += '</div>';
 
             html += '<div class="pixe-content" >';
 
             // sync
-            html += '<div class="pixe-row pixe-space-sync" >';
-            html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="13" width="3" height="16" fill="#DCE4EC"/><rect width="3" height="16" fill="#DCE4EC"/><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#92A2B1"/><rect y="3" width="3" height="16" transform="rotate(-90 0 3)" fill="#92A2B1"/></svg>';
-            html += $.pixeRangeInput({
-                slugInner: 'top-bottom',
-                range: (settings.tbType)? settings.tbType: settings.type,
-                variableType: 'spacing',
-                value: (settings.value.top == settings.value.bottom)? settings.value.top: ''
-            });
-            html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#DCE4EC"/><rect y="3" width="3" height="15" transform="rotate(-90 0 3)" fill="#DCE4EC"/><rect x="13" width="3" height="16" fill="#92A2B1"/><rect width="3" height="16" fill="#92A2B1"/></svg>';
-            html += $.pixeRangeInput({
-                slugInner: 'left-right',
-                range: settings.type,
-                variableType: 'spacing',
-                value: (settings.value.left == settings.value.right)? settings.value.left: ''
-            });
-            html += '<div class="pixe-action-unsync" >';
-            html += '<svg width="16" height="8" viewBox="0 0 16 8" fill="none" ><path d="M6.66667 0.666667C6.66667 1.03486 6.36819 1.33333 6 1.33333H4C2.52724 1.33333 1.33333 2.52724 1.33333 4C1.33333 5.47273 2.52724 6.66667 4 6.66667H6C6.36819 6.66667 6.66667 6.96513 6.66667 7.33333C6.66667 7.70153 6.36819 8 6 8H4C1.79086 8 0 6.20913 0 4C0 1.79086 1.79086 0 4 0H6C6.36819 0 6.66667 0.29848 6.66667 0.666667Z" fill="#383C49"/><path d="M9.99992 1.33333C9.63172 1.33333 9.33325 1.03486 9.33325 0.666667C9.33325 0.29848 9.63172 0 9.99992 0H11.9999C14.2091 0 15.9999 1.79086 15.9999 4C15.9999 6.20913 14.2091 8 11.9999 8H9.99992C9.63172 8 9.33325 7.70153 9.33325 7.33333C9.33325 6.96513 9.63172 6.66667 9.99992 6.66667H11.9999C13.4727 6.66667 14.6666 5.47273 14.6666 4C14.6666 2.52724 13.4727 1.33333 11.9999 1.33333H9.99992Z" fill="#383C49"/><path d="M12 3.99992C12 4.36812 11.7015 4.66659 11.3333 4.66659H4.66667C4.29848 4.66659 4 4.36812 4 3.99992C4 3.63172 4.29848 3.33325 4.66667 3.33325H11.3333C11.7015 3.33325 12 3.63172 12 3.99992Z" fill="#383C49"/></svg>';
-            html += '</div>';
-            html += '</div>';
+            if( settings.enableSync ){
+                html += '<div class="pixe-row pixe-space-sync" >';
+                html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="13" width="3" height="16" fill="#DCE4EC"/><rect width="3" height="16" fill="#DCE4EC"/><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#92A2B1"/><rect y="3" width="3" height="16" transform="rotate(-90 0 3)" fill="#92A2B1"/></svg>';
+                html += $.pixeRangeInput({
+                    slugInner: 'top-bottom',
+                    range: (settings.tbType)? settings.tbType: settings.type,
+                    variableType: 'spacing',
+                    value: (settings.value.top == settings.value.bottom)? settings.value.top: ''
+                });
+                html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#DCE4EC"/><rect y="3" width="3" height="15" transform="rotate(-90 0 3)" fill="#DCE4EC"/><rect x="13" width="3" height="16" fill="#92A2B1"/><rect width="3" height="16" fill="#92A2B1"/></svg>';
+                html += $.pixeRangeInput({
+                    slugInner: 'left-right',
+                    range: settings.type,
+                    variableType: 'spacing',
+                    value: (settings.value.left == settings.value.right)? settings.value.left: ''
+                });
+                html += '<div class="pixe-action-unsync" >';
+                html += '<svg width="16" height="8" viewBox="0 0 16 8" fill="none" ><path d="M6.66667 0.666667C6.66667 1.03486 6.36819 1.33333 6 1.33333H4C2.52724 1.33333 1.33333 2.52724 1.33333 4C1.33333 5.47273 2.52724 6.66667 4 6.66667H6C6.36819 6.66667 6.66667 6.96513 6.66667 7.33333C6.66667 7.70153 6.36819 8 6 8H4C1.79086 8 0 6.20913 0 4C0 1.79086 1.79086 0 4 0H6C6.36819 0 6.66667 0.29848 6.66667 0.666667Z" fill="#383C49"/><path d="M9.99992 1.33333C9.63172 1.33333 9.33325 1.03486 9.33325 0.666667C9.33325 0.29848 9.63172 0 9.99992 0H11.9999C14.2091 0 15.9999 1.79086 15.9999 4C15.9999 6.20913 14.2091 8 11.9999 8H9.99992C9.63172 8 9.33325 7.70153 9.33325 7.33333C9.33325 6.96513 9.63172 6.66667 9.99992 6.66667H11.9999C13.4727 6.66667 14.6666 5.47273 14.6666 4C14.6666 2.52724 13.4727 1.33333 11.9999 1.33333H9.99992Z" fill="#383C49"/><path d="M12 3.99992C12 4.36812 11.7015 4.66659 11.3333 4.66659H4.66667C4.29848 4.66659 4 4.36812 4 3.99992C4 3.63172 4.29848 3.33325 4.66667 3.33325H11.3333C11.7015 3.33325 12 3.63172 12 3.99992Z" fill="#383C49"/></svg>';
+                html += '</div>';
+                html += '</div>';
+            }
 
             // unsync
             html += '<div class="pixe-row pixe-space-unsync" >';
@@ -2378,9 +2474,13 @@
                 variableType: 'spacing',
                 value: settings.value.left
             });
-            html += '<div class="pixe-action-sync" >';
-            html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" ><path d="M8.70692 3.52158C8.44659 3.78193 8.02466 3.78213 7.76432 3.52179C7.50399 3.26143 7.50399 2.83933 7.76432 2.57897L7.99972 2.3432C9.56179 0.781108 12.0945 0.781108 13.6566 2.3432C15.2187 3.9053 15.2187 6.43796 13.6566 8.00008L12.0067 9.64995C10.4446 11.212 7.91206 11.2121 6.34995 9.65015C6.08964 9.38981 6.08977 8.96755 6.35011 8.70721C6.61046 8.44688 7.03259 8.44688 7.29292 8.70721C8.33432 9.74841 10.0225 9.74848 11.0639 8.70715L12.7137 7.05728C13.7551 6.01585 13.7551 4.32741 12.7137 3.28601C11.6723 2.24461 9.98392 2.24461 8.94252 3.28601L8.70692 3.52158Z" fill="#383C49"/><path d="M8.23538 13.4209L7.99958 13.6567C6.43747 15.2188 3.90481 15.2188 2.34272 13.6567C0.780618 12.0946 0.780618 9.56197 2.34272 7.99991L3.99263 6.34996C5.55472 4.78787 8.08752 4.78802 9.64965 6.35012C9.90998 6.61047 9.91018 7.03251 9.64978 7.29284C9.38945 7.55317 8.96705 7.55311 8.70665 7.29277C7.66525 6.25137 5.97684 6.25137 4.93544 7.29277L3.28552 8.94271C2.24412 9.98411 2.24412 11.6725 3.28552 12.7139C4.32692 13.7553 6.01536 13.7553 7.05678 12.7139L7.29278 12.4783C7.55312 12.218 7.97525 12.218 8.23558 12.4783C8.49592 12.7386 8.49572 13.1606 8.23538 13.4209Z" fill="#383C49"/></svg>';
-            html += '</div>';
+
+            if( settings.enableSync ){
+                html += '<div class="pixe-action-sync" >';
+                html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" ><path d="M8.70692 3.52158C8.44659 3.78193 8.02466 3.78213 7.76432 3.52179C7.50399 3.26143 7.50399 2.83933 7.76432 2.57897L7.99972 2.3432C9.56179 0.781108 12.0945 0.781108 13.6566 2.3432C15.2187 3.9053 15.2187 6.43796 13.6566 8.00008L12.0067 9.64995C10.4446 11.212 7.91206 11.2121 6.34995 9.65015C6.08964 9.38981 6.08977 8.96755 6.35011 8.70721C6.61046 8.44688 7.03259 8.44688 7.29292 8.70721C8.33432 9.74841 10.0225 9.74848 11.0639 8.70715L12.7137 7.05728C13.7551 6.01585 13.7551 4.32741 12.7137 3.28601C11.6723 2.24461 9.98392 2.24461 8.94252 3.28601L8.70692 3.52158Z" fill="#383C49"/><path d="M8.23538 13.4209L7.99958 13.6567C6.43747 15.2188 3.90481 15.2188 2.34272 13.6567C0.780618 12.0946 0.780618 9.56197 2.34272 7.99991L3.99263 6.34996C5.55472 4.78787 8.08752 4.78802 9.64965 6.35012C9.90998 6.61047 9.91018 7.03251 9.64978 7.29284C9.38945 7.55317 8.96705 7.55311 8.70665 7.29277C7.66525 6.25137 5.97684 6.25137 4.93544 7.29277L3.28552 8.94271C2.24412 9.98411 2.24412 11.6725 3.28552 12.7139C4.32692 13.7553 6.01536 13.7553 7.05678 12.7139L7.29278 12.4783C7.55312 12.218 7.97525 12.218 8.23558 12.4783C8.49592 12.7386 8.49572 13.1606 8.23538 13.4209Z" fill="#383C49"/></svg>';
+                html += '</div>';
+            }
+            
             html += '</div>';
             html += '<div class="pixe-row pixe-space-unsync" >';
             html += '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="13" width="3" height="16" fill="#DCE4EC"/><rect width="3" height="16" fill="#DCE4EC"/><rect y="16" width="3" height="16" transform="rotate(-90 0 16)" fill="#92A2B1"/><rect y="3" width="3" height="16" transform="rotate(-90 0 3)" fill="#DCE4EC"/></svg>';
@@ -2408,7 +2508,7 @@
         if( Object.keys(settings.value).length ){
             container.data('value', settings.value);
         }
-        if( settings.value.top == settings.value.bottom && settings.value.left == settings.value.right ){
+        if( settings.enableSync && settings.value.top == settings.value.bottom && settings.value.left == settings.value.right ){
             container.addClass('pixe-synced');
         }else{
             container.removeClass('pixe-synced');
@@ -3450,11 +3550,11 @@
                             return optionValue == selectedValue;
                         }
                     }).first();
-                }else{
+                }else if( !combobox.attr('data-placeholder') ){
                     selectedOption = options.first();
                     combobox.data('value', selectedOption.data('value'));
                 }
-                if( selectedOption.length ){
+                if( selectedOption && selectedOption.length ){
                     text.html(selectedOption.html());
                 }else if( combobox.attr('data-placeholder') ){
                     text.html(combobox.attr('data-placeholder'))
@@ -3478,6 +3578,17 @@
                 }
 
                 var content = combobox.children('.pixe-content').clone();
+                content.find('.pixe-option-vary').each(function(){
+                    var type = $(this).attr('data-type');
+                    if( type == 'range' ){
+                        $(this).replaceWith($.pixeComboboxOption.rangeVariable($(this).attr('data-variable')));
+                    }else if( type == 'font-family' ){
+                        $(this).replaceWith($.pixeComboboxOption.fontFamilyVariable());
+                    }else if( type == 'shadow' ){
+                        $(this).replaceWith($.pixeComboboxOption.shadowVariable());
+                    }
+                });
+
                 var extraClass = combobox.attr('data-popup-class')? combobox.attr('data-popup-class'): '';
                 var popup = new $.pixePopup({
                     content: content,
@@ -3791,9 +3902,11 @@
             if( withNone ){
                 html += '<div class="pixe-option" data-value="none" >None</div>';
             }
-            html += '<div class="pixe-option" data-value="image" >Image</div>';
+            html += '<div class="pixe-option" data-value="image" >Image / Svg</div>';
+            html += '<div class="pixe-option" data-value="image-raw" >Raw Svg</div>';
             html += '<div class="pixe-option-title" >Icon Type</div>';
             html += '<div class="pixe-option" data-value="font-awesome" >- Font Awesome</div>';
+            html += '<div class="pixe-option" data-value="lucide" >- Lucide</div>';
             html += '<div class="pixe-option" data-value="material-symbols" >- Material Symbols</div>';
             
             if( pixeData.iconPreset ){
@@ -4032,9 +4145,10 @@
             var custom  = '<div class="pixe-option" data-value="" >Default</div>';
                 custom += this.getFontFamilyOptions(this.getWebSafeFontFamily());
 
-            var variable = this.fontFamilyVariable();
-
-            return { custom: custom, variable: variable };
+            return { 
+                custom: custom,
+                variable: '<div class="pixe-option-vary" data-type="font-family" ></div>' 
+            };
         },
         getWebSafeFontFamily: function(){
             return [
@@ -4104,6 +4218,47 @@
             return this.object({
                 'inset': 'Inset',
             }, true);
+        },
+        shadowVariable: function(){
+            var html = '';
+            var variables = pixeData.variablePreset? pixeData.variablePreset.shadow: false;
+
+            function getShadowMeta(data){
+                if( typeof(data) != 'object' || Array.isArray(data) ){
+                    return '-';
+                }
+
+                return ['x', 'y', 'blur', 'spread'].map(function(key){
+                    return data[key] !== undefined && data[key] !== null && data[key] !== ''? data[key]: 0;
+                }).join(' ');
+            }
+            function getShadowPreviewColor(data){
+                var color = data && typeof(data) == 'object'? $.pixeGetColor(data.color): false;
+
+                if( color && color.css ){
+                    return '<span class="pixe-preview-color" style="background: ' + color.css + ';" ></span>';
+                }else{
+                    return '';
+                }
+            }
+
+            if( variables ){
+                for( var slug in variables ){
+                    html += '<div class="pixe-option pixe-option-range-variable pixe-option-shadow-variable" data-value="' + $.pixeEscAttr(slug) + '" >';
+                    html += '<span class="pixe-variable-name">' + $.pixeEscHtml(slug) + '</span>';
+                    html += '<span class="pixe-variable-meta-value">';
+                    html += getShadowPreviewColor(variables[slug]);
+                    html += getShadowMeta(variables[slug]);
+                    html += '</span>';
+                    html += '</div>';
+                }
+            }
+
+            if( !html ){
+                html = '<div class="pixe-option-title" >No shadow variables found.</div>';
+            }
+
+            return html;
         },
         borderStyle: function(){
             return this.object({
@@ -4251,7 +4406,7 @@
         fontWeightTabs: function(){
             return {
                 custom: this.fontWeight(),
-                variable: this.rangeVariable('font-weight')
+                variable: '<div class="pixe-option-vary" data-type="range" data-variable="font-weight" ></div>'
             };
         },
         fontWeight: function(allowNone = true){
@@ -4330,6 +4485,8 @@
                 'video-custom-lb': 'Video Lightbox (Self Hosted)',
                 'popup': 'Popup',
                 '--title4': '*Single Post*',
+                'prev-post': 'Previous Post',
+                'next-post': 'Next Post',
             }, false) + this.object(pixeData.postTypes) + this.object({
                 '--title5': '*Woocommerce*',
                 'wc-cart': 'Cart Page',
@@ -4356,6 +4513,8 @@
                 'video-custom-lb': 'Video Lightbox (Self Hosted)',
                 'popup': 'Popup',
                 '--title4': '*Single Post*',
+                'prev-post': 'Previous Post',
+                'next-post': 'Next Post',
             }, true) + this.object(pixeData.postTypes) + this.object({
                 '--title5': '*Woocommerce*',
                 'wc-cart': 'Cart Page',

@@ -79,7 +79,12 @@
                             $.pixeHistory.setActionStep(action, $(this), 'width', $(this).data('settings').width);
                         });
                     }
-                    
+
+                    // render style again for extra selector ( eg. hover propagation )
+                    var affectItems = item;
+                        affectItems = affectItems.add(item.find('.pixe-item, .pixe-column'));
+                        $.pixeRenderElementStyles(affectItems);
+                        
                     // update new location & add action
                     $.pixeHistory.setActionLocation(action, 'target');
                     $.pixeHistory.addAction(action);

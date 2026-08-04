@@ -68,7 +68,7 @@
         var css = '', tabletCss = '', mobileCss = '';
 
         var background = settings['background']? settings['background']: {};
-
+        
         // style
         function getCss(device = ''){
             var ret = '';
@@ -78,6 +78,13 @@
                 'border': background[device + 'border'],
                 'shadow': background[device + 'shadow'],
                 'custom': $.pixeBgColorFilterCss(background, device)
+            });
+
+            // hover color
+            ret += $.pixeSetCss($.pixeGetHoverSelector(id + ':hover', item), {
+                'background': background[device + 'color-hover'],
+                'border': background[device + 'border-hover'],
+                'shadow': background[device + 'shadow-hover'],
             });
 
             return ret;
@@ -635,17 +642,16 @@
                 'border': background[device + 'border'],
                 'shadow': background[device + 'shadow'],
                 'color': iconData[device + 'color'],
-                'fill': iconData[device + 'color']
+                'custom': $.pixeBgColorFilterCss(background, device)
             });
             ret += $.pixeSetCss(id + ' .pixe-icon.pixe-type-image, ' + id + ' .pixe-icon.pixe-type-svg', {
                 'width': iconData[device + 'width'],
             });
-            ret += $.pixeSetCss(id + ' .pixe-icon:hover', {
+            ret += $.pixeSetCss($.pixeGetHoverSelector(id + ' .pixe-icon:hover', item), {
                 'background': background[device + 'color-hover'],
                 'border': background[device + 'border-hover'],
                 'shadow': background[device + 'shadow-hover'],
-                'color': iconData[device + 'color-hover'],
-                'fill': iconData[device + 'color-hover']
+                'color': iconData[device + 'color-hover']
             });
             
             return ret;
@@ -1205,9 +1211,14 @@
             var ret = '';
 
             var atts = {};
+            var attsHover = {};
             var wrapAtts = {
                 'width': divider[device + 'width']
             };
+
+            if( !divider.style || divider.style == 'solid' ){
+                atts['border-radius'] = divider[device + 'radius'];
+            }
 
             if( !device ){
                 wrapAtts['max-width'] = '100%';
@@ -1229,12 +1240,19 @@
                         color: divider['color']
                     };
                 }else{
-                    atts['height'] = divider['height'];
+                    atts['height'] = divider['height'] || '10px';
                     atts['background-repeat'] = 'repeat';
                     atts['background-position'] = 'center';
                     atts['background-size'] = divider['pattern-width']? divider['pattern-width'] + ' 100%': 'auto 100%';
                     atts['custom'] = $.pixeDividerCss(divider['style'], divider['color']);
+
+                    if( divider['color-hover'] ){
+                        attsHover['custom'] = $.pixeDividerCss(divider['style'], divider['color-hover']);
+                    }
                 }
+
+                // divider hover
+                attsHover['border-color'] = divider['color-hover'];
 
             // mobile
             }else{
@@ -1253,6 +1271,9 @@
                     'color': text[device + 'color'],
                     'custom': $.pixeTypoStyle.getPresetCss(text.typo, device)
                 });
+                ret += $.pixeSetCss($.pixeGetHoverSelector(id + ':hover .pixe-text', item), {
+                    'color': text[device + 'color-hover']
+                });
 
             // icon style
             }else if( text.type == 'icon' && text.icon ){
@@ -1261,11 +1282,15 @@
                     'font-size': text[device + 'icon-size'],
                     'width': text[device + 'icon-size']
                 });
+                ret += $.pixeSetCss(id + ' .pixe-divider:hover .pixe-icon', {
+                    'color': text[device + 'color-hover']
+                });
             }
 
             // style
             ret += $.pixeSetCss(id + ' .pixe-divider-wrap', wrapAtts);
             ret += $.pixeSetCss(id + ' .pixe-divider', atts);
+            ret += $.pixeSetCss($.pixeGetHoverSelector(id + ':hover .pixe-divider', item), attsHover);
             
             return ret;
         }
@@ -1932,18 +1957,18 @@
                     'gap': icon[device + 'gap'],
                     'custom': $.pixeGetTextColorCss(settings.color, device) + $.pixeTypoStyle.getPresetCss(settings.typo, device),
                 });
-                ret += $.pixeSetCss(id + ' a:hover', {
+                ret += $.pixeSetCss($.pixeGetHoverSelector(id + ' a:hover', item), {
                     'custom': $.pixeGetTextColorCss(settings.color, device, '-hover')
                 });
 
-                iconHoverSelector = id + ' .pixe-text-link:hover .pixe-icon';
+                iconHoverSelector = $.pixeGetHoverSelector(id + ' .pixe-text-link:hover .pixe-icon', item);
 
             // for button
             }else{  
 
                 ret += $.pixeGetButtonCss({
                     selector: id + ' .pixe-button',
-                    hoverSelector: id + ' .pixe-button:hover',
+                    hoverSelector: $.pixeGetHoverSelector(id + ' .pixe-button:hover', item),
                     icon: settings['icon'],
                     space: settings['spaces'],
                     color: settings['color'],
@@ -1951,7 +1976,7 @@
                     typo: typo
                 }, device);
 
-                iconHoverSelector = id + ' .pixe-button:hover .pixe-icon';
+                iconHoverSelector = $.pixeGetHoverSelector(id + ' .pixe-button:hover .pixe-icon', item);
             }
 
             // icon style
@@ -2050,7 +2075,9 @@
             
         }
         if( settings.placeholderSelector ){
-            ret += $.pixeSetCss(settings.placeholderSelector, { '--pixe--color--placeholder': input[device + 'placeholder'] } );
+            ret += $.pixeSetCss(settings.placeholderSelector, { 
+                '--pixe--color--placeholder': $.pixeGetColorCss(input[device + 'placeholder'])
+            });
         }
 
         return ret;

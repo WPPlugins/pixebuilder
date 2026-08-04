@@ -37,7 +37,7 @@
 
     $.pixeItem = {
 
-        create: function(settings = {}, render = true, preview = false){
+        create: function(settings = {}, render = true, preview = false, container){
             settings = $.extend({
                 _type: 'element'
             }, settings);
@@ -46,6 +46,9 @@
             var item = $('<div class="pixe-item" ></div>');
             item.addClass('pixe-item-' + settings._element);
             item.data('settings', settings);
+            if( container ){
+                container.append(item);
+            }
 
             // check for data type
             if( pixeData.elements[settings._element] && pixeData.elements[settings._element].data ){ 
@@ -111,6 +114,17 @@
             t.renderStyle(item, 'item', undefined, true);
         },
         renderAjax: function(item, container, ajaxSettings){
+            var t = this;
+
+            // for running script data
+            if( t.ignoreAjaxRequest ){
+                if( ajaxSettings && typeof(ajaxSettings.onUpdate) == 'function' ){
+                    options.onUpdate(item.children('.pixe-item-content'));
+                }
+                return;
+            }
+
+            // running normal ajax to retrieve content
             ajaxSettings = $.extend({
                 container: container,
                 onEmpty: function(){
@@ -180,6 +194,16 @@
                     case 'flex-grow':
                     case 'flex-shrink':
                     case 'flex-order':
+                    case 'tablet-align-self':
+                    case 'tablet-flex-basis':
+                    case 'tablet-flex-grow':
+                    case 'tablet-flex-shrink':
+                    case 'tablet-flex-order':
+                    case 'mobile-align-self':
+                    case 'mobile-flex-basis':
+                    case 'mobile-flex-grow':
+                    case 'mobile-flex-shrink':
+                    case 'mobile-flex-order':
                     case 'transform':
                     case 'transform-hover':
                     case 'tablet-transform':
@@ -294,7 +318,7 @@
                 css += $.pixeSetCss(id, atts);
 
                 // wrap hover area
-                css += $.pixeSetCss(id + ':hover', {
+                css += $.pixeSetCss($.pixeGetHoverSelector(id + ':hover', item), {
                     'transform': settings[deviceSlug + 'transform-hover']
                 });
 

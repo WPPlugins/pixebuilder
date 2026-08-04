@@ -847,13 +847,13 @@
                 $.pixeColorSettings.init();
             });
 
-            var typoSettings = $('<a class="pixe-action pixe-typo-preset-action" title="' + $.pixeEscAttr(pixei18n.preset.typo) + '" ><svg width="17" height="19" viewBox="0 0 17 19" fill="none"><path d="M2.75 18.3333C1.98611 18.3333 1.33681 18.066 0.802083 17.5312C0.267361 16.9965 0 16.3472 0 15.5833V2.75C0 1.98611 0.267361 1.33681 0.802083 0.802083C1.33681 0.267361 1.98611 0 2.75 0H12.8333V14.6667H2.75C2.49028 14.6667 2.27272 14.7547 2.09733 14.9307C1.92194 15.1067 1.83394 15.3242 1.83333 15.5833C1.83272 15.8424 1.92072 16.0603 2.09733 16.2369C2.27394 16.4135 2.4915 16.5012 2.75 16.5H14.6667V1.83333H16.5V18.3333H2.75ZM2.75 12.8333H11V1.83333H2.75C2.49028 1.83333 2.27272 1.92133 2.09733 2.09733C1.92194 2.27333 1.83394 2.49089 1.83333 2.75V12.9937C1.98611 12.9479 2.13522 12.9097 2.28067 12.8792C2.42611 12.8486 2.58256 12.8333 2.75 12.8333ZM3.4375 10.5417H4.5375L5.13333 8.89167H7.72292L8.29583 10.5417H9.39583L6.98958 4.125H5.84375L3.4375 10.5417ZM5.45417 7.975L6.39375 5.31667H6.43958L7.37917 7.975H5.45417Z" fill="var(--pixe--svg--color, white)"/></svg></a>');
+            var typoSettings = $('<a class="pixe-action pixe-typo-preset-action" title="' + $.pixeEscAttr(pixei18n.preset.typos) + '" ><svg width="17" height="19" viewBox="0 0 17 19" fill="none"><path d="M2.75 18.3333C1.98611 18.3333 1.33681 18.066 0.802083 17.5312C0.267361 16.9965 0 16.3472 0 15.5833V2.75C0 1.98611 0.267361 1.33681 0.802083 0.802083C1.33681 0.267361 1.98611 0 2.75 0H12.8333V14.6667H2.75C2.49028 14.6667 2.27272 14.7547 2.09733 14.9307C1.92194 15.1067 1.83394 15.3242 1.83333 15.5833C1.83272 15.8424 1.92072 16.0603 2.09733 16.2369C2.27394 16.4135 2.4915 16.5012 2.75 16.5H14.6667V1.83333H16.5V18.3333H2.75ZM2.75 12.8333H11V1.83333H2.75C2.49028 1.83333 2.27272 1.92133 2.09733 2.09733C1.92194 2.27333 1.83394 2.49089 1.83333 2.75V12.9937C1.98611 12.9479 2.13522 12.9097 2.28067 12.8792C2.42611 12.8486 2.58256 12.8333 2.75 12.8333ZM3.4375 10.5417H4.5375L5.13333 8.89167H7.72292L8.29583 10.5417H9.39583L6.98958 4.125H5.84375L3.4375 10.5417ZM5.45417 7.975L6.39375 5.31667H6.43958L7.37917 7.975H5.45417Z" fill="var(--pixe--svg--color, white)"/></svg></a>');
             typoSettings.appendTo(t.leftArea);
             typoSettings.on('click', function(){
                 $.pixeTypoSettings.init();
             });
 
-            var typoPreset = $('<a class="pixe-action pixe-typo-preset-action" title="' + $.pixeEscAttr(pixei18n.preset.typo) + '" ><svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M5.975 11.25H10.675L11.625 13.75H13.3667L9.10833 2.91667H7.55833L3.3 13.75H5.04167L5.975 11.25ZM8.33333 4.98333L10.0583 9.58333H6.60833L8.33333 4.98333ZM15 0H1.66667C0.75 0 0 0.75 0 1.66667V15C0 15.9167 0.75 16.6667 1.66667 16.6667H15C15.9167 16.6667 16.6667 15.9167 16.6667 15V1.66667C16.6667 0.75 15.9167 0 15 0ZM15 15H1.66667V1.66667H15V15Z" fill="var(--pixe--svg--color, white)"/></svg></a>');
+            var typoPreset = $('<a class="pixe-action pixe-typo-preset-action" title="' + $.pixeEscAttr(pixei18n.preset.typos) + '" ><svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M5.975 11.25H10.675L11.625 13.75H13.3667L9.10833 2.91667H7.55833L3.3 13.75H5.04167L5.975 11.25ZM8.33333 4.98333L10.0583 9.58333H6.60833L8.33333 4.98333ZM15 0H1.66667C0.75 0 0 0.75 0 1.66667V15C0 15.9167 0.75 16.6667 1.66667 16.6667H15C15.9167 16.6667 16.6667 15.9167 16.6667 15V1.66667C16.6667 0.75 15.9167 0 15 0ZM15 15H1.66667V1.66667H15V15Z" fill="var(--pixe--svg--color, white)"/></svg></a>');
             typoPreset.appendTo(t.leftArea);
             typoPreset.on('click', function(){
                 $.pixeTypoSettings.init({type: 'preset'});
@@ -1445,7 +1445,11 @@
             content.appendTo(container);
 
             if( type == 'element' ){
-                content.append('<div class="pixe-head" >' + $.pixeGetAdminIcon('lock') + pixei18n.upgrade.renewTitle + '</div>');
+                var headWrap = '<div class="pixe-head-wrap" >';
+                headWrap += $.pixeGetAdminIcon('bolt-2');
+                headWrap += '<div class="pixe-head" ><div class="pixe-title" >' + pixei18n.upgrade.renewTitle + '</div></div>';
+                headWrap += '</div>';
+                content.append(headWrap);
                 content.append('<div class="pixe-content" >' + pixei18n.upgrade.renewContent + '</div>');
                 content.append($.pixeProUpgradeButton('', '?source=builder-elem&elem=' + $.pixeEscAttr(slug), 'recycle'));
             }
@@ -2217,9 +2221,9 @@
                 }
             }else{
                 switch(type){
-                    case 'custom-blocks': elements.append($.pixePreviewText(pixei18n.template.emptyCustomBlocks, 'No custom blocks yet')); break;
+                    case 'custom-blocks': elements.append($.pixePreviewText(pixei18n.template.emptyCustomBlocks, pixei18n.template.emptyCustomBlocksTitle)); break;
                     case 'synced-blocks': elements.append($.pixePreviewText(pixei18n.template.emptySyncedBlocks, 'No synced blocks yet')); break;
-                    case 'custom-pages': elements.append($.pixePreviewText(pixei18n.template.emptyCustomPages, 'No custom pages yet')); break;
+                    case 'custom-pages': elements.append($.pixePreviewText(pixei18n.template.emptyCustomPages, pixei18n.template.emptyCustomPagesTitle)); break;
                 }
             }
         }
@@ -2441,7 +2445,7 @@
             tabContent.on('click', '.pixe-locked', function(){
                 var message = pixei18n.upgrade.builderCaption;
                     message += '<div class="pixe-button-wrap">';
-                    message += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=pro_items&utm_campaign=upgrade');
+                    message += $.pixeProUpgradeButton('', '?utm_source=page_builder&utm_medium=pro_items&utm_campaign=upgrade', 'upgrade');
                     message += '<input class="pixe-cancel" type="button" value="' + $.pixeEscHtml(pixei18n.button.cancel) + '">';
                     message += '</div>';
 

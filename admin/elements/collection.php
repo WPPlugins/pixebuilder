@@ -64,11 +64,9 @@
             $ret .= '</div>'; // pixe-collection-content
 
             // slider controls
-            if( empty($settings['slider']['autoplay']) || $settings['slider']['autoplay'] != 'cont' ){
-                $ret .= pixe_get_slider_bullet($controls);
-                $ret .= pixe_get_slider_navigation($controls);
-                $ret .= pixe_get_slider_touch_navigation($controls);
-            }
+            $ret .= pixe_get_slider_bullet($controls);
+            $ret .= pixe_get_slider_navigation($controls);
+            $ret .= pixe_get_slider_touch_navigation($controls);
             
             $ret .= '</div>'; // pixe-wrapper
 

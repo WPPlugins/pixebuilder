@@ -39,7 +39,7 @@
             tab.append(t.tabHead);
 
             var tabHeadRight = $('<div class="pixe-settings-tab-head-right" ></div>');
-            tabHeadRight.append($.pixeGetAdminIcon('upload', { data: 'data-tab="import"' }));
+            tabHeadRight.append('<span data-tab="import" >' + $.pixeGetAdminIcon('upload') + 'Import</span>');
             tabHeadRight.appendTo(t.tabHead);
             
             // close button

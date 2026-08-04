@@ -98,7 +98,7 @@
     "navigation": {
         "bg-arrow": {
             "core": "1",
-            "label": "Bg Arrow"
+            "label": "BG Arrow"
         },
         "plain-arrow": {
             "core": "1",
@@ -135,7 +135,7 @@
     "pagination": {
         "bg-pagination": {
             "core": "1",
-            "label": "Bg Pagination",
+            "label": "BG Pagination",
             "value": {
                 "number-width": "38px",
                 "number-height": "38px",

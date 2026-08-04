@@ -3,7 +3,7 @@
 
     $.pixeCollection = {
 
-        create: function(settings = {}, render = true, preview = false){
+        create: function(settings = {}, render = true, preview = false, container){
             settings = $.extend({
                 _type: 'collection'
             }, settings);
@@ -12,6 +12,9 @@
             var collection = $('<div class="pixe-collection pixe-wrapper" ></div>');
             collection.data('settings', settings);
             collection.addClass('pixe-collection-' + settings._subtype);
+            if( container ){
+                container.append(collection);
+            }
 
             if( preview ){
                 collection.data('preview', true);
@@ -43,7 +46,7 @@
                 $.pixeEditor.setUniqueIdData(settings._elements);
             }
 
-            content.append($.pixeEditor.render(settings._elements, true, preview));
+            $.pixeEditor.render(settings._elements, true, preview, content);
 
             // toolbar
             if( !preview ){

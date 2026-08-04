@@ -8,27 +8,728 @@
         var settings = item.data('settings');
         var container = item.children('.pixe-item-content');
 
-        function getHtml(){
-            var row = 3;
-            var col = 3;
+        // render
+        switch(type){
+            case 'item':
+                var tabData, row, col;
+                if( settings._tab && settings._tab.length ){
+                    tabData = settings._tab;
+                }else{
+                    settings.row = 4;
+                    settings.col = 4;
+                    tabData = [
+                        {content: []},
+                        {content: [{ "_type": "element", "content": "<div>Standard</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>Premium</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>Advanced</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>Disk Storage</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>5 GB Storage</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>10 GB Storage</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>20 GB Storage</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>Support Mode</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>Email Support</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>Email Support</div>", "_element": "text-box" }]},
+                        {content: [{ "_type": "element", "content": "<div>Phone Support</div>", "_element": "text-box" }]},
+                        {content: []},
+                        {content: [{ "_type": "element", "text": "Button", "_element": "button" }]},
+                        {content: [{ "_type": "element", "text": "Button", "_element": "button" }]},
+                        {content: [{ "_type": "element", "text": "Button", "_element": "button" }]},
+                    ];
+                }
+                row = settings.row;
+                col = settings.col;
 
-            var html = $('<table></table>');
-            for( var i = 0; i < row; i++ ){
-                var tr = $('<tr></tr>');
-                html.append(tr);
+                var html = $('<table></table>');
+                for( var i = 0; i < row; i++ ){
+                    var tr = $('<tr></tr>');
+                    html.append(tr);
 
-                for( var j = 0; j < col; j++ ){
-                    var td = $('<td contenteditable="true"></td>');
-                    tr.append(td);
-                    td.append('test');
+                    for( var j = 0; j < col; j++ ){
+                        var index = (i * col) + j;
+                        tr.append(pixeGetTableCell(tabData[index]));
+                    }
+                }
+
+                container.find('[data-tab-slug="content"]').detach();
+                container.empty().append(html);
+
+                pixeSetTableLayout(item);
+                pixeSetTableControls(item);
+                break;
+
+            case '_tabContent':
+                var tabData, tabContent, row, col;
+                tabData = settings._tab;
+                tabContent = settings._tabContent;
+                row = settings.row;
+                col = settings.col;
+
+                var html = $('<table></table>');
+                for( var i = 0; i < row; i++ ){
+                    var tr = $('<tr></tr>');
+                    html.append(tr);
+
+                    for( var j = 0; j < col; j++ ){
+                        var index = (i * col) + j;
+                        tr.append(pixeGetTableCell(tabData[index], tabContent.eq(index)));
+                    }
+                }
+
+                container.find('[data-tab-slug="content"]').detach();
+                container.empty().append(html);
+
+                pixeSetTableLayout(item);
+                pixeSetTableControls(item);
+                break;
+        }
+
+        pixeSetTableStyle(item);
+    }
+
+    // set style
+    function pixeSetTableStyle(item){
+        var settings = item.data('settings');
+        var id = '[data-id="' + settings._id + '"]';
+        var tab = settings._tab? settings._tab: [];
+        var col = parseInt(settings.col);
+        var row = parseInt(settings.row);
+        var layout = settings.layout? settings.layout: {};
+        var bg = settings.bg? settings.bg: {};
+        var border = settings.border? settings.border: {};
+        var headColor = settings['head-color'] || {};
+        var headTypo = settings['head-typo'] || {};
+        var headAlign = settings['head-align'];
+        var headSpacing = settings['head-spacing'] || {};
+        var headBorder = settings['head-border'] || {};
+        var headBg = settings['head-bg'] || {};
+        var bodyColor = settings['body-color'] || {};
+        var bodyTypo = settings['body-typo'] || {};
+        var bodyAlign = settings['body-align'];
+        var bodySpacing = settings['body-spacing'] || {};
+        var bodyBorder = settings['body-border'] || {};
+        var bodyBg = settings['body-bg'] || {};
+        var footerColor = settings['footer-color'] || {};
+        var footerTypo = settings['footer-typo'] || {};
+        var footerAlign = settings['footer-align'];
+        var footerSpacing = settings['footer-spacing'] || {};
+        var footerBorder = settings['footer-border'] || {};
+        var footerBg = settings['footer-bg'] || {};
+
+        function getRowSelector(rowIndex){
+            var hasHeader = layout.header != 'no';
+            var hasFooter = layout.footer != 'no';
+
+            if( hasHeader && rowIndex == 1 ){
+                return id + ' table > thead > tr';
+            }else if( hasFooter && rowIndex == row ){
+                return id + ' table > tfoot > tr';
+            }else{
+                return id + ' table > tbody > tr:nth-child(' + (rowIndex - (hasHeader? 1: 0)) + ')';
+            }
+        }
+
+        function getCss(device = ''){
+            var ret = '';
+
+            ret += $.pixeSetCss(id + ' table', {
+                border: border[device + 'border'],
+                shadow: border[device + 'shadow']
+            });
+            
+            // header
+            ret += $.pixeSetCss(id + ' table > thead', {
+                'text-align': headAlign,
+                'custom': $.pixeGetTextColorCss(headColor, device) + $.pixeTypoStyle.getPresetCss(headTypo, device)
+            });
+            ret += $.pixeSetCss(id + ' table > thead > tr > td, ' + 
+                                id + ' table > thead > tr > th', {
+                padding: headSpacing[device + 'padding'],
+                background: headBg[device + 'bg'],
+                'border-right-width': headBorder[device + 'v-width'],
+                'border-right-color': headBorder[device + 'v-color'],
+                'border-bottom-width': headBorder[device + 'h-width'],
+                'border-bottom-color': headBorder[device + 'h-color'],
+            });
+
+            // body odd even color
+            ret += $.pixeSetCss(id + ' table > tbody', {
+                'text-align': bodyAlign,
+                'custom': $.pixeGetTextColorCss(bodyColor, device) + $.pixeTypoStyle.getPresetCss(bodyTypo, device)
+            });
+            ret += $.pixeSetCss(id + ' table > tbody > tr > td, ' + 
+                                id + ' table > tbody > tr > th', {
+                padding: bodySpacing[device + 'padding'],
+                'border-right-width': bodyBorder[device + 'v-width'],
+                'border-right-color': bodyBorder[device + 'v-color'],
+                'border-bottom-width': bodyBorder[device + 'h-width'],
+                'border-bottom-color': bodyBorder[device + 'h-color'],
+            });
+            ret += $.pixeSetCss(id + ' table > tbody > tr:nth-child(even) > td', {
+                background: bodyBg[device + 'even-bg']
+            });
+            ret += $.pixeSetCss(id + ' table > tbody > tr:nth-child(odd) > td', {
+                background: bodyBg[device + 'odd-bg']
+            });
+
+            // footer
+            ret += $.pixeSetCss(id + ' table > tfoot', {
+                'text-align': footerAlign,
+                'custom': $.pixeGetTextColorCss(footerColor, device) + $.pixeTypoStyle.getPresetCss(footerTypo, device)
+            });
+            ret += $.pixeSetCss(id + ' table > tfoot > tr > td, ' + 
+                                id + ' table > tfoot > tr > th', {
+                padding: footerSpacing[device + 'padding'],
+                background: footerBg[device + 'bg'],
+                'border-right-width': footerBorder[device + 'v-width'],
+                'border-right-color': footerBorder[device + 'v-color'],
+                'border-top-width': footerBorder[device + 'h-width'],
+                'border-top-color': footerBorder[device + 'h-color'],
+            });
+
+            // cell background
+            for( var i in tab ){
+                if( !col ){ continue; }
+                if( tab[i].data && tab[i].data.bg ){
+                    var rowIndex = Math.floor(parseInt(i) / col) + 1;
+                    var colIndex = (parseInt(i) % col) + 1;
+
+                    ret += $.pixeSetCss(getRowSelector(rowIndex) + ' > td:nth-child(' + colIndex + ')', {
+                        background: tab[i].data.bg[device + 'color']
+                    });
                 }
             }
 
-            return html;
+            return ret;
         }
 
-        container.empty().append(getHtml());
+        $.pixeAddCss(item, 'item', getCss());
+        $.pixeAddCss(item, 'item', getCss('tablet-'), 'tablet');
+        $.pixeAddCss(item, 'item', getCss('mobile-'), 'mobile');
 
+        $.pixeTypoStyle.setPresetData(item.find('table > thead'), headTypo);
+        $.pixeTypoStyle.setPresetData(item.find('table > tbody'), bodyTypo);
+        $.pixeTypoStyle.setPresetData(item.find('table > tfoot'), footerTypo);
+        $.pixeAddTypoDependency(item, [headTypo, bodyTypo, footerTypo]);
+
+        $.pixeItem.renderCss(item);
+    }
+
+    // add table settings & controls
+    function pixeSetTableControls(item){
+        var container = item.children('.pixe-item-content');
+        var table = container.find('table');
+        var tr = table.find('tr');
+
+        container.off();
+        container.find('.pixe-extra-setttings, .pixe-tab-settings, .pixe-tab-new').remove();
+
+        // rol, col, cell settings
+        tr.each(function(){
+            $(this).children('th, td').first().append('<span class="pixe-extra-settings pixe-type-row" data-action="row" ></div>');
+        });
+        tr.first().find('th, td').append('<span class="pixe-extra-settings pixe-type-col" data-action="col" ></div>');
+
+        // head foot settings
+        table.find('thead tr').children('th, td').last().append('<div class="pixe-tab-settings pixe-svg-preset pixe-svg-tab-settings pixe-right-settings" data-action="head-settings" ></div>');
+        table.find('tfoot tr').children('th, td').last().append('<div class="pixe-tab-settings pixe-svg-preset pixe-svg-tab-settings pixe-right-settings" data-action="footer-settings" ></div>');
+
+        // body settings
+        var html  = '<div class="pixe-tab-controls" >';
+            html += '<div class="pixe-tab-new pixe-svg-preset pixe-svg-tab-new" data-action="new-row" ></div>';
+            html += '<div class="pixe-tab-settings pixe-svg-preset pixe-svg-tab-settings" data-action="tab-settings" ></div>';
+            html += '</div>';
+        container.append(html);
+        container.append('<div class="pixe-tab-new pixe-svg-preset pixe-svg-tab-new" data-action="new-col" ></div>');
+        container.append('<div class="pixe-tab-settings pixe-svg-preset pixe-svg-tab-settings pixe-right-settings" data-action="body-settings" ></div>');
+        table.off().on('mouseover', $.pixeThrottling(function(){
+            var tableHeight = $(this).outerHeight();
+            container.children('[data-action="new-col"]').css('top', tableHeight / 2);
+            container.children('[data-action="body-settings"]').css('top', tableHeight / 2);
+        }));
+
+        container.on('click', function(e){
+            if( !$(this).closest('.pixe-item, .pixe-column').is(item) ){ return; }
+
+            var target = $(e.target);
+            var action = target.attr('data-action');
+
+            if( action == 'col' || action == 'row' ){
+                new $.pixeStyleSettings({
+                    target: target,
+                    content: pixeGetTableRowSettings(item, action, target)
+                });
+            }else if( action == 'new-col' || action == 'new-row' ){
+                pixeAddNewTableRow(item, action);
+            }else if( action == 'body-settings' || action == 'head-settings' || action == 'footer-settings' ){
+                new $.pixeStyleSettings({
+                    target: target,
+                    content: pixeGetTableSectionSettings(item, action)
+                });
+            }else if( action == 'tab-settings' ){
+                new $.pixeStyleSettings({
+                    target: target,
+                    content: pixeGetTableSettings(item)
+                });
+            }else if( target.hasClass('pixe-tab-data') ){
+                new $.pixeStyleSettings({
+                    target: target,
+                    content: pixeGetTableCellSettings(item, action, target)
+                });
+            }
+
+        });
+
+    }
+    function pixeGetTableCellSettings(item, type, button){
+        var content = $('<div class="pixe-ssettings" ></div>');
+        var html = '';
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="background"' });
+        content.append(html);
+
+        $.pixeStyleSettingsAction(item, content);
+        content.on('click', '.pixe-action', function(){
+            var cellButton = button;
+            var data = cellButton.data('value');
+            var actionButton = $(this);
+            var action = actionButton.attr('data-action');
+
+            var ssType, ssSlug, ssTitle;
+            switch( action ){
+                case 'background':
+                    ssSlug = 'bg';
+                    ssType = 'text-box-bg-color';
+                    ssTitle = 'Background Color';
+                    break;
+            }
+
+            if( !data || Array.isArray(data) ){
+                data = {};
+                cellButton.data('value', data);
+            }
+
+            $.pixeInlineTab.getVal(cellButton);
+
+            new $.pixeStyleSelector({
+                obj: data,
+                slug: ssSlug,
+                target: actionButton,
+                targetArea: item.children('.pixe-item-content'),
+                type: ssType,
+                title: ssTitle,
+                onChange: function(value, type){
+                    data[ssSlug] = value;
+                    $.pixeInlineTab.setVal(cellButton, ssTitle);
+
+                    pixeSetTableStyle(item);
+                }
+            });
+        });
+        return content;
+    }
+    function pixeAddNewTableRow(item, type){
+        var settings = item.data('settings');
+
+        if( type == 'new-col' ){
+            var historyAction = pixeCreateTableHistory(item, 'edit', 'New Col');
+            settings.col = parseInt(settings.col) + 1;
+
+            var trs = item.find('tr');
+            trs.each(function(){    
+                var newContent = [{ "_type": "element", "content": "<div>Text</div>", "_element": "text-box" }];
+                $.pixeEditor.setUniqueIdData(newContent);
+
+                var newTd = pixeGetTableCell({
+                    content: newContent
+                });
+                newTd.insertAfter($(this).children('td').last());
+
+                pixeSetTableControls(item);
+            });
+        }else if( type == 'new-row' ){
+            item.find('thead, tfoot, tbody').contents().unwrap();
+
+            var historyAction = pixeCreateTableHistory(item, 'edit', 'Copy Row');
+            settings.row = parseInt(settings.row) + 1;
+
+            var lastTr = item.find('tr').last();
+            var newTr = $('<tr></tr>');
+            for( var i = 0; i < lastTr.children('td').length; i++){
+                var newContent = [{ "_type": "element", "content": "<div>Text</div>", "_element": "text-box" }];
+                $.pixeEditor.setUniqueIdData(newContent);
+
+                var newTd = pixeGetTableCell({
+                    content: newContent
+                });
+                newTd.appendTo(newTr);
+            }
+            newTr.insertAfter(lastTr);
+
+            pixeSetTableLayout(item);
+            pixeSetTableControls(item);
+        }
+
+        pixeSetTableHistory(item, historyAction);
+    }
+    function pixeGetTableRowSettings(item, type, button){
+        var content = $('<div class="pixe-ssettings" ></div>');
+        var html = '';
+        if( type == 'col' ){
+            html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="left"' });
+            html += '<div class="pixe-sub-divider" ></div>';
+            html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="right"' });
+        }else{
+            html += '<div class="pixe-move-wrap" >';
+            html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="up"' });
+            html += '<div class="pixe-sub-divider" ></div>';
+            html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="down"' });
+            html += '</div>';
+        }
+        
+        html += $.pixeGetAdminIcon('copy', {class: 'pixe-action', data: 'data-action="copy"'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-action', data: 'data-action="remove"'});
+        content.append(html);
+
+        // bind
+        $.pixeStyleSettingsAction(item, content);
+        content.on('click', '.pixe-action, .pixe-move', function(){
+            var settings = item.data('settings');
+            var action = $(this).attr('data-action');
+
+            var historyAction;
+            
+            if( type == 'col' ){
+                var index = button.parent('th, td').index();
+                var trs = item.find('tr');
+                var tds = $(); 
+                trs.each(function(){
+                    tds = tds.add($(this).children('td, th').eq(index))
+                });
+
+                if( action == 'left' ){
+                    var prevTd = button.parent('th, td').prev('th, td');
+                    if( !prevTd.length ) return; 
+                    
+                    historyAction = pixeCreateTableHistory(item, 'edit', 'Move Col');
+                    tds.each(function(){
+                        $(this).insertBefore($(this).prev('th, td'));
+                    });
+
+                }else if( action == 'right' ){
+                    var nextTd = button.parent('th, td').next('th, td'); 
+                    if( !nextTd.length ) return;
+
+                    historyAction = pixeCreateTableHistory(item, 'edit', 'Move Col');
+                    tds.each(function(){
+                        $(this).insertAfter($(this).next('th, td'));
+                    });
+                    
+                }else if( action == 'copy' ){
+                    historyAction = pixeCreateTableHistory(item, 'edit', 'Copy Col');
+                    settings.col = parseInt(settings.col) + 1;
+
+                    tds.each(function(){    
+                        var copyData = $(this).children('[data-tab-slug="data"]').data('value');
+                        var copyContent = $.pixeGetEditorVal($(this).children('[data-tab-slug="content"]'));
+                        $.pixeEditor.setUniqueIdData(copyContent);
+
+                        var newTd = pixeGetTableCell({
+                            data: copyData, 
+                            content: copyContent
+                        });
+                        newTd.insertAfter($(this));
+                    });
+                }else if( action == 'remove' ){
+                    historyAction = pixeCreateTableHistory(item, 'edit', 'Delete Col');
+                    settings.col = parseInt(settings.col) - 1;
+                    tds.detach();
+                    $(document.body).trigger('closepopup');
+                }
+
+                pixeSetTableControls(item);
+            }else if( type == 'row' ){
+                item.find('thead, tfoot, tbody').contents().unwrap();
+
+                var tr = button.closest('tr');
+
+                // move up
+                if( action == 'up' ){
+                    var prevTr = tr.prev('tr');
+                    if( prevTr.length ){
+                        historyAction = pixeCreateTableHistory(item, 'edit', 'Move Row');
+                        tr.insertBefore(prevTr);
+                    }else{
+                        pixeSetTableLayout(item);
+                        pixeSetTableControls(item);
+                        return;
+                    }
+                
+                // move down
+                }else if( action == 'down' ){
+                    var nextTr = tr.next('tr');
+                    if( nextTr.length ){
+                        historyAction = pixeCreateTableHistory(item, 'edit', 'Move Row');
+                        tr.insertAfter(nextTr);
+                    }else{
+                        pixeSetTableLayout(item);
+                        pixeSetTableControls(item);
+                        return;
+                    }
+
+                }else if( action == 'copy' ){
+                    historyAction = pixeCreateTableHistory(item, 'edit', 'Copy Row');
+                    settings.row = parseInt(settings.row) + 1;
+
+                    var newTr = $('<tr></tr>');
+                    tr.children('td').each(function(){
+                        var copyData = $(this).children('[data-tab-slug="data"]').data('value');
+                        var copyContent = $.pixeGetEditorVal($(this).children('[data-tab-slug="content"]'));
+                        $.pixeEditor.setUniqueIdData(copyContent);
+
+                        var newTd = pixeGetTableCell({
+                            data: copyData, 
+                            content: copyContent
+                        });
+                        newTd.appendTo(newTr);
+
+                        pixeSetTableControls(item);
+                    });
+                    newTr.insertAfter(tr);
+
+                }else if( action == 'remove' ){
+                    historyAction = pixeCreateTableHistory(item, 'edit', 'Delete Row');
+                    settings.row = parseInt(settings.row) - 1;
+                    tr.detach();
+                    $(document.body).trigger('closepopup');
+                }
+
+                pixeSetTableLayout(item);
+                pixeSetTableControls(item);
+
+            }
+            
+            pixeSetTableHistory(item, historyAction);
+            pixeSetTableStyle(item);
+        });
+
+        return content
+    }
+    function pixeGetTableSettings(item){
+        // create element
+        var content = $('<div class="pixe-ssettings" ></div>');
+        var html = '';
+        html += $.pixeGetAdminIcon('option-table2', { class: 'pixe-action', data: 'data-action="table"' });
+        html += $.pixeGetAdminIcon('option-border', { class: 'pixe-action', data: 'data-action="border"' });
+        html += '<div class="pixe-divider" ></div>';
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
+        content.append(html);
+
+        // bind
+        $.pixeStyleSettingsAction(item, content);
+        content.on('click', '.pixe-action', function(){
+            var settings = item.data('settings');
+            var button = $(this);
+            var action = $(this).attr('data-action');
+            var itemHistory = new $.pixeEditHistory(item);
+
+            var ssType, ssSlug;
+            switch(action){
+                case 'table':
+                    ssSlug = 'layout';
+                    ssType = 'table-layout';
+                    break;
+                case 'border':
+                    ssSlug = 'border';
+                    ssType = 'table-border';
+                    break;
+            }
+
+            new $.pixeStyleSelector({
+                obj: settings,
+                slug: ssSlug,
+                target: button,
+                targetArea: item.children('.pixe-item-content'),
+                type: ssType,
+                onChange: function(value, type){
+                    itemHistory.onChange(ssSlug);
+
+                    if( ssSlug == 'layout' ){
+                        pixeSetTableLayout(item);
+                        pixeSetTableControls(item);
+                    }
+
+                    pixeSetTableStyle(item);
+                }
+            });
+        });
+
+        return content;
+    }
+    function pixeGetTableSectionSettings(item, type){
+        var prefix = type.replace('-settings', '-');
+        var settings = item.data('settings');
+
+        // create element
+        var content = $('<div class="pixe-ssettings" ></div>');
+        var html = '';
+        html += $.pixeGetAdminIcon('option-align-left', { class: 'pixe-action', data: 'data-action="align"' });
+        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces"' });
+        html += $.pixeGetAdminIcon('option-border-inner', { class: 'pixe-action', data: 'data-action="border"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="background"' });
+        html += '<div class="pixe-divider" ></div>';
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
+        html += '<div class="pixe-action" data-action="color" ><span class="pixe-color-display" ></span></div>';
+        content.append(html);
+
+        $.pixeSetColorDisplay(content, settings[prefix + 'color']);
+
+        // bind
+        $.pixeStyleSettingsAction(item, content);
+        content.on('click', '.pixe-action', function(){
+            var button = $(this);
+            var action = $(this).attr('data-action');
+            var itemHistory = new $.pixeEditHistory(item);
+
+            if( action == 'align' ){
+                var inlineSlug = prefix + 'align';
+                $.pixeInlinePopup({
+                    target: button,
+                    options: 'text-alignment',
+                    values: { alignment: settings[inlineSlug] },
+                    onChange: function(slug, value){
+                        $.pixeSetData(settings, inlineSlug, value);
+                        itemHistory.onChange(inlineSlug);
+                        pixeSetTableStyle(item);
+                    }
+                });
+            }else{
+                var ssType, ssSlug;
+                switch(action){
+                    case 'spaces':
+                        ssSlug = 'spacing';
+                        ssType = 'padding';
+                        break;
+                    case 'table':
+                        ssSlug = 'layout';
+                        ssType = 'table-layout';
+                        break;
+                    case 'background':
+                        ssSlug = 'bg';
+                        if( type == 'body-settings' ){
+                            ssType = 'table-body-bg';
+                        }else{
+                            ssType = 'table-bg';
+                        }
+                        break;
+                    case 'border':
+                        ssSlug = 'border';
+                        ssType = 'table-section-border';
+                        break;
+                    case 'typo':
+                        ssSlug = 'typo';
+                        ssType = 'typography';
+                        break;
+                    case 'color':
+                        ssSlug = 'color';
+                        ssType = 'inline-text-color';
+                        break;
+                }
+
+                new $.pixeStyleSelector({
+                    obj: settings,
+                    slug: prefix + ssSlug,
+                    target: button,
+                    type: ssType,
+                    onChange: function(value, type){
+                        itemHistory.onChange(prefix + ssSlug);
+                        if( ssSlug == 'color' ){
+                            $.pixeSetColorDisplay(content, settings[prefix + 'color']);
+                        }
+                        pixeSetTableStyle(item);
+                    }
+                });
+            }
+        });
+
+        return content;
+    }
+
+    // each table cell
+    function pixeSetTableLayout(item){
+        var settings = item.data('settings');
+        var layout = settings.layout? settings.layout: {};
+
+        var table = item.find('table');
+        table.children('thead, tfoot, tbody').contents().unwrap();
+
+        var tr = table.children('tr');
+        var trBody = table.children('tr');
+
+        if( layout.header != 'no' ){
+            tr.first().wrap('<thead></thead>');
+            trBody = trBody.not(tr.first());
+        }
+        if( layout.footer != 'no' ){
+            tr.last().wrap('<tfoot></tfoot>');
+            trBody = trBody.not(tr.last());
+        }
+
+        trBody.wrapAll('<tbody></tbody>');
+
+    }
+    function pixeGetTableCell(tabData, tabContent){
+        tabData = !tabData? {}: tabData;
+
+        var ret = $('<td></td>');
+        ret.append($.pixeInlineTab.getInput('data', 'data', tabData.data));
+
+        if( tabContent ){
+            ret.append(tabContent);
+        }else{
+            ret.append($.pixeInlineTab.getInput('container', 'content', tabData.content));
+        }
+        
+        return ret;
+    }
+
+    // history action
+    function pixeCreateTableHistory(item, subtype, label){
+        var settings = item.data('settings');
+        var action = $.pixeHistory.createAction(item, 'edit', subtype, label);
+
+        // find cell data
+        $.pixeInlineTab.updateTabData(item);
+
+        // find cell content
+        var tabContent = item.find('[data-tab-slug="content"]').filter(function(){
+            return $(this).closest('.pixe-item').is(item)
+        });
+
+        // set to history
+        $.pixeHistory.setActionStep(action, item, 'row', settings.row, true);
+        $.pixeHistory.setActionStep(action, item, 'col', settings.col, true);
+        $.pixeHistory.setActionStep(action, item, '_tab', settings._tab, true);
+        $.pixeHistory.setActionStep(action, item, '_tabContent', tabContent, true, false);
+
+        return action;
+    }
+    function pixeSetTableHistory(item, action){
+        var settings = item.data('settings');
+
+        // find cell data
+        $.pixeInlineTab.updateTabData(item);
+
+        // find cell content
+        var tabContent = item.find('[data-tab-slug="content"]').filter(function(){
+            return $(this).closest('.pixe-item').is(item)
+        });
+
+        // set to history
+        $.pixeHistory.setActionStep(action, item, 'row', settings.row, false);
+        $.pixeHistory.setActionStep(action, item, 'col', settings.col, false);
+        $.pixeHistory.setActionStep(action, item, '_tab', settings._tab, false);
+        $.pixeHistory.setActionStep(action, item, '_tabContent', tabContent, false, false);
+        $.pixeHistory.addAction(action);
     }
 
     // accordion
@@ -44,6 +745,24 @@
                 html += '<div class="pixe-tab-settings pixe-svg-preset pixe-svg-tab-settings" ></div>';
                 html += '</div>';
             return html;
+        }
+
+        // migrate old data
+        if( settings['title-typo'] ){
+            settings.typo = {
+                'title': settings['title-typo']
+            };
+            delete settings['title-typo'];
+        }
+        if( settings['title-text-color'] ){
+            settings['title-color'] = {
+                'title': settings['title-text-color']
+            };
+            delete settings['title-text-color'];
+        }
+        if( settings.icon && settings.icon['icon-width'] ){
+            settings.icon.width = settings.icon['icon-width'];
+            delete settings.icon['icon-width'];
         }
 
         switch(type){
@@ -333,17 +1052,18 @@
                     slug: ssSlug,
                     type: ssType,
                     target: button,
-                    onChange: function(value){
-                        if( !data ){
-                            var obj  = {};
-                            obj[ssSlug] = value;
-                            tabButton.data('value', obj); 
-                        }
+                    onChange: function(value, type){
+                        if( !data || Array.isArray(data) ){ tabButton.data('value', {ssSlug: value}); }
                         
                         // update to history
                         $.pixeInlineTab.setVal(tabButton, ssLabel);
 
-                        // render
+                        // render side text
+                        if( buttonAction == 'toggle' && type != 'open' ){
+                            pixeRenderAccordionSideText(tabButton.closest('.pixe-accordion-title'), value);
+                        }
+
+                        // render style
                         pixeSetAccordionStyle(item);
                     }
                 });
@@ -386,7 +1106,7 @@
         html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
         content.append(html);
 
-        $.pixeSetColorDisplay(content, settings['title-text-color']);
+        $.pixeSetColorDisplay(content, {'color': '#ff9a84'});
 
         // bind
         content.pixeCombobox();
@@ -418,7 +1138,7 @@
                 case 'color':
                 case 'typo':
                 case 'icon':
-                    var ssSlug, ssType;
+                    var ssSlug, ssType, ssTypoGroup;
                     if( buttonAction == 'icon' ){
                         ssSlug = 'icon';
                         ssType = 'accordion-icon';
@@ -426,25 +1146,28 @@
                         ssSlug = 'title-background-style';
                         ssType = 'button-background';
                     }else if( buttonAction == 'color' ){
-                        ssSlug = 'title-text-color';
-                        ssType = 'button-text';
+                        ssSlug = 'title-color';
+                        ssType = 'accordion-color';
                     }else if( buttonAction == 'typo' ){
-                        ssSlug = 'title-typo';
+                        ssSlug = 'typo';
                         ssType = 'typography';
+                        ssTypoGroup = {
+                            'title': 'Title',
+                            'side-text': 'Side Text'
+                        };
                     }else if( buttonAction == 'spaces' ){
                         ssSlug = 'title-spacing';
-                        ssType = 'spacing'
+                        ssType = 'accordion-spacing'
                     }
                 
                     new $.pixeStyleSelector({
                         obj: settings,
                         slug: ssSlug,
                         type: ssType,
+                        typoGroup: ssTypoGroup,
                         target: button,
                         targetArea: item.children('.pixe-item-content'),
                         onChange: function(value){
-                            if( buttonAction == 'color' ){ $.pixeSetColorDisplay(content, settings['title-text-color']); }
-                            
                             pixeSetAccordionStyle(item);
                             itemHistory.onChange(ssSlug);
                         }
@@ -508,9 +1231,34 @@
     function getAccordionTitle(settings, value, data){
         var ret = $('<div class="pixe-accordion-title" ></div>');
         var tag = settings['title-tag']? settings['title-tag']: 'div';
-        ret.append($.pixeInlineTab.getInput('text', 'title', value, tag, 'pixe-text'));
+        var data = data? data: {};
+
+        var titleWrap = $('<span class="pixe-text-wrap" ></span>');
+        titleWrap.appendTo(ret);
+        titleWrap.append($.pixeInlineTab.getInput('text', 'title', value, tag, 'pixe-text'));
+        pixeRenderAccordionSideText(ret, data.toggle);
+
         ret.append($.pixeInlineTab.getInput('data', 'data', data));
+
         return ret;
+    }
+    function pixeRenderAccordionSideText(title, data){
+        var sideText = title.find('.pixe-accordion-side-text');
+        if( !data || !data['side-text'] ){
+            sideText.remove();
+            return;
+        }
+
+        if( !sideText.length ){
+            sideText = $('<div class="pixe-accordion-side-text" ></div>');
+        }
+        sideText.text(data['side-text']);
+
+        if( !data['side-text-position'] ){
+            sideText.insertBefore(title.find('.pixe-text').first());
+        }else{
+            sideText.insertAfter(title.find('.pixe-text').first());
+        }
     }
     function getAccordionContent(value, renderContent){
         var ret = $('<div class="pixe-accordion-content" ></div>');
@@ -527,15 +1275,21 @@
         var css = '', tabletCss = '', mobileCss = '';
         var tab = settings._tab;
         var container = item.children('.pixe-item-content');
+        
+        var typo = settings.typo? settings.typo: {};
+        var titleSpaces = settings['title-spacing']? settings['title-spacing']: {};
+        var titleColor = settings['title-color']? settings['title-color']: {};
+        var iconData = settings.icon? settings.icon: {};
 
         // title typo
         var tabTitle = container.children('.pixe-accordion').children('.pixe-accordion-title');
-        $.pixeTypoStyle.setPresetData(tabTitle, settings['title-typo']);
-        $.pixeAddTypoDependency(item, [settings['title-typo']]);
+        var tabSideText = tabTitle.find('.pixe-accordion-side-text');
+        $.pixeTypoStyle.setPresetData(tabTitle, typo['title']);
+        $.pixeTypoStyle.setPresetData(tabSideText, typo['side-text']);
+        $.pixeAddTypoDependency(item, [typo['title'], typo['side-text']]);
 
         // icon
         tabTitle.find('.pixe-plus, .pixe-minus').remove();
-        var iconData = settings.icon? settings.icon: {};
         if( !iconData.plus ){
             tabTitle.prepend($.pixeGetIconPreset('acc-plus', {'class': 'pixe-plus'}));
         }else if( iconData.plus != 'none' ){
@@ -553,26 +1307,38 @@
             var ret = '';
 
             if( state == '' ){
+
                 // icon
-                ret += $.pixeSetCss(id + ' > .pixe-accordion > .pixe-accordion-title .pixe-icon', {
-                    'color': iconData[device + 'color'],
-                    'fill': iconData[device + 'color'],
-                    'font-size': iconData['icon-width'],
-                    'transform': { y: iconData['v-offset'] },
-                    'order': !device && iconData['position']? '2': ''
-                });
-                ret += $.pixeSetCss(id + ' > .pixe-accordion > .pixe-accordion-title .pixe-icon.pixe-type-image, ' + id + ' .pixe-accordion-title .pixe-icon.pixe-type-svg' , {
-                    'width': iconData['icon-width']
-                });
+                var iconCustomCss = '';
+                if( !device && iconData['position'] ){
+                    iconCustomCss += 'order: 2;';
+                }
+                ret += $.pixeSetIconCss({
+                    icon: iconData,
+                    selector: id + ' > .pixe-accordion > .pixe-accordion-title .pixe-icon',
+                    hoverSelector: id + ' > .pixe-accordion > .pixe-accordion-title:hover .pixe-icon',
+                    activeSelector: id + ' > .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-icon',
+                    custom: iconCustomCss,
+                    syncHeight: true
+                }, device);
 
                 // title spacing
                 ret += $.pixeSetCss(id + ' > .pixe-accordion > .pixe-accordion-title', {
                     'gap': iconData['space'],
-                    'padding': settings['title-spacing']? settings['title-spacing'][device + 'padding']: '',
-                    'margin': settings['title-spacing']? settings['title-spacing'][device + 'margin']: '',
+                    'padding': titleSpaces[device + 'padding'],
+                    'margin': titleSpaces[device + 'margin'],
                     'justify-content': !device && iconData['align']? iconData['align']: ''
                 });
-                ret += $.pixeSetCss(id + ' > .pixe-accordion > .pixe-accordion-title .pixe-text', {'custom': $.pixeTypoStyle.getPresetCss(settings['title-typo'], device)});
+                ret += $.pixeSetCss(id + ' > .pixe-accordion > .pixe-accordion-title .pixe-text', {
+                    'custom': $.pixeTypoStyle.getPresetCss(typo['title'], device)
+                });
+                ret += $.pixeSetCss(id + ' > .pixe-accordion > .pixe-accordion-title .pixe-text-wrap', {
+                    'gap': titleSpaces[device + 'side-text-gap']
+                });
+                ret += $.pixeSetCss(id + ' > .pixe-accordion > .pixe-accordion-title .pixe-accordion-side-text', {
+                    'margin-top': titleSpaces[device + 'side-text-offset'],
+                    'custom': $.pixeTypoStyle.getPresetCss(typo['side-text'], device)
+                });
         
                 // content spacing
                 ret += $.pixeSetCss(id + ' > .pixe-accordion', {
@@ -613,8 +1379,7 @@
             }
             
             // title text color
-            var textColor = settings['title-text-color'];
-            if( textColor ){
+            if( titleColor['title'] ){
                 var textSelector = '';
                 if( !state ){
                     textSelector = id + '  > .pixe-accordion > .pixe-accordion-title .pixe-text';
@@ -623,7 +1388,20 @@
                 }else if( state == '-active' ){
                     textSelector = id + '  > .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-text';
                 }
-                ret += $.pixeSetCss(textSelector, {'custom': $.pixeGetTextColorCss(textColor, device, state)});
+                ret += $.pixeSetCss(textSelector, {'custom': $.pixeGetTextColorCss(titleColor['title'], device, state)});
+            }
+
+            // side text color
+            if( titleColor['side-text'] ){
+                var textSelector = '';
+                if( !state ){
+                    textSelector = id + '  > .pixe-accordion > .pixe-accordion-title .pixe-accordion-side-text';
+                }else if( state == '-hover' ){
+                    textSelector = id + '  > .pixe-accordion > .pixe-accordion-title:hover .pixe-accordion-side-text';
+                }else if( state == '-active' ){
+                    textSelector = id + '  > .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-accordion-side-text';
+                }
+                ret += $.pixeSetCss(textSelector, {'custom': $.pixeGetTextColorCss(titleColor['side-text'], device, state)});
             }
 
             // content background
@@ -704,10 +1482,20 @@
     function pixeTabRenderer(item, type){
         var settings = item.data('settings');
         var container = item.children('.pixe-item-content');
+
+        // old data
+        if( settings['title-background-style'] ){
+            settings['title-bg'] = {
+                tab: settings['title-background-style']
+            };
+            delete settings['title-background-style'];
+        }
          
         function getTitleSettings(){
-            var html  = '<div class="pixe-tab-new pixe-svg-preset pixe-svg-tab-new" ></div>';
+            var html  = '<div class="pixe-tab-settings-wrap" >';
+                html += '<div class="pixe-tab-new pixe-svg-preset pixe-svg-tab-new" ></div>';
                 html += '<div class="pixe-tab-settings pixe-svg-preset pixe-svg-tab-settings" ></div>';
+                html += '</div>';
             return html;
         }
 
@@ -729,12 +1517,14 @@
                 
                 // html
                 var tabTitle = $('<div class="pixe-item-tab-title pixe-tab-title" ></div>');
+                var tabTextWrap = $('<div class="pixe-text-wrap" ></div>');
                 var tabContent = $('<div class="pixe-item-tab-content pixe-tab-content" ></div>');
                 for( var i in tabData ){
                     var active = (i == 0);
-                    tabTitle.append(getTabTitle(settings, i, tabData[i].title, tabData[i].data, active));
+                    tabTextWrap.append(getTabTitle(settings, i, tabData[i].title, tabData[i].data, active));
                     tabContent.append(getTabContent(i, tabData[i].content, active));
                 }
+                tabTitle.append(tabTextWrap);
                 tabTitle.append(getTitleSettings());
                 container.append(tabTitle);
                 container.append(tabContent);
@@ -749,10 +1539,10 @@
 
                     // add element
                     var button = $(this);
-                    var index = tabTitle.children('[data-tab]').length;
+                    var index = tabTextWrap.children('[data-tab]').length;
                     var newTitle = getTabTitle(settings, index, 'Tab Title');
                     var newContent = getTabContent(index, []);
-                    newTitle.insertBefore(button);
+                    newTitle.appendTo(tabTextWrap);
                     newContent.appendTo(tabContent);
 
                     // update history
@@ -935,7 +1725,7 @@
                     target: button,
                     targetArea: tabButton,
                     onChange: function(value){
-                        if( !data ){ tabButton.data('value', { 'bg': value }); }
+                        if( !data || Array.isArray(data) ){ tabButton.data('value', { 'bg': value }); }
                         
                         // update to history
                         $.pixeInlineTab.setVal(tabButton, 'Tab Background');
@@ -956,7 +1746,7 @@
                     target: button,
                     targetArea: tabButton,
                     onChange: function(value){
-                        if( !data ){ tabButton.data('value', { 'icon': value }); }
+                        if( !data || Array.isArray(data) ){ tabButton.data('value', { 'icon': value }); }
                         
                         // update to history
                         $.pixeInlineTab.setVal(tabButton, 'Tab Icon');
@@ -1048,6 +1838,7 @@
         });
         html += $.pixeGetAdminIcon('option-vertical', {class: 'pixe-action', data: 'data-action="horizontal"'});
         html += $.pixeGetAdminIcon('option-horizontal', {class: 'pixe-action', data: 'data-action="vertical"'});
+        html += $.pixeGetAdminIcon('option-align-left', { class: 'pixe-action', data: 'data-action="alignment"' });
         html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces"' });
         html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="bg-style"' });
         html += '<div class="pixe-divider" ></div>';
@@ -1111,14 +1902,27 @@
                         }
                     });
                     break;
+                case 'alignment':
+                    var inlineSlug = 'title-alignment';
+                    $.pixeInlinePopup({
+                        target: button,
+                        options: 'alignment',
+                        values: settings[inlineSlug],
+                        onChange: function(slug, value){
+                            $.pixeSetData(settings, inlineSlug, { alignment: value });
+                            itemHistory.onChange(inlineSlug);
+                            pixeSetTabStyle(item);
+                        }
+                    });
+                    break;
                 case 'spaces':
                 case 'bg-style':
                 case 'color':
                 case 'typo':
                     var ssSlug, ssType;
                     if( buttonAction == 'bg-style' ){
-                        ssSlug = 'title-background-style';
-                        ssType = 'button-background';
+                        ssSlug = 'title-bg';
+                        ssType = 'tab-background';
                     }else if( buttonAction == 'color' ){
                         ssSlug = 'title-text-color';
                         ssType = 'button-text';
@@ -1127,7 +1931,7 @@
                         ssType = 'typography';
                     }else if( buttonAction == 'spaces' ){
                         ssSlug = 'title-spacing';
-                        ssType = 'spacing'
+                        ssType = 'tab-spacing'
                     }
                 
                     new $.pixeStyleSelector({
@@ -1135,7 +1939,6 @@
                         slug: ssSlug,
                         type: ssType,
                         target: button,
-                        targetArea: item.children('.pixe-item-content'),
                         onChange: function(value){
                             if( buttonAction == 'color' ){ $.pixeSetColorDisplay(content, settings['title-text-color']); }
                             
@@ -1206,7 +2009,7 @@
     // reset tab id & active tab
     function pixeResetTabState(tabTitle, tabContent){
         var tIndex = 0;
-        tabTitle.children('[data-tab]').each(function(){
+        tabTitle.children('.pixe-text-wrap').children('[data-tab]').each(function(){
             if( tIndex == 0 ){
                 $(this).addClass('pixe-active').siblings().removeClass('pixe-active');
             }
@@ -1218,7 +2021,7 @@
         var cIndex = 0;
         tabContent.children('[data-tab]').each(function(){
             if( cIndex == 0 ){
-                $(this).addClass('pixe-active').css({display: 'block', opacity: 1}).siblings().removeClass('pixe-active').css({display: 'none'});
+                $(this).addClass('pixe-active').css({display: 'flex', opacity: 1}).siblings().removeClass('pixe-active').css({display: 'none'});
             }
 
             $(this).attr('data-tab', cIndex);
@@ -1232,18 +2035,33 @@
         var id = '[data-id="' + settings._id + '"]';
         var css = '', tabletCss = '', mobileCss = '';
         var tab = settings._tab;
-
-        // alignment
-        if( settings['tab-alignment'] == 'vertical' ){
-            item.addClass('pixe-style-vertical');
-        }else{
-            item.removeClass('pixe-style-vertical');
-        }
+        
+        // settings
+        var titleSpacing = settings['title-spacing']? settings['title-spacing']: {};
+        var titleBgStyle = settings['title-bg']? settings['title-bg']: {};
+        var titleBg = titleBgStyle['tab'];
+        var titleContainerBg = titleBgStyle['container'];
 
         // title typo
         var tabTitle = item.children('.pixe-item-content').children('.pixe-tab-title');
         $.pixeTypoStyle.setPresetData(tabTitle, settings['title-typo']);
         $.pixeAddTypoDependency(item, [settings['title-typo']]);
+
+        // alignment
+        var tabAlignment = settings['tab-alignment'];
+        if( tabAlignment == 'vertical' ){
+            item.addClass('pixe-style-vertical');
+        }else{
+            item.removeClass('pixe-style-vertical');
+        }
+
+        // title alignment
+        var titleAlignment = settings['title-alignment']? settings['title-alignment'].alignment: '';
+        if( !tabAlignment && titleAlignment == 'right' ){
+            tabTitle.addClass('pixe-align-' + titleAlignment);
+        }else{
+            tabTitle.removeClass('pixe-align-right');
+        }
 
         // icon
         var iconDeps = [];
@@ -1263,12 +2081,26 @@
             var ret = '';
 
             if( state == '' ){
+
+                // title alignment
+                if( !tabAlignment && !device ){
+                    ret += $.pixeSetCss(id + ' .pixe-item-tab-title', {
+                        'justify-content': titleAlignment
+                    });
+                }
+
                 // title spacing
                 ret += $.pixeSetCss(id + ' .pixe-item-tab-title [data-tab]', {
-                    'padding': settings['title-spacing']? settings['title-spacing'][device + 'padding']: '',
-                    'margin': settings['title-spacing']? settings['title-spacing'][device + 'margin']: ''
+                    'padding': titleSpacing[device + 'padding'],
                 });
-                ret += $.pixeSetCss(id + ' .pixe-item-tab-title .pixe-text', {'custom': $.pixeTypoStyle.getPresetCss(settings['title-typo'], device)});
+                ret += $.pixeSetCss(id + ' .pixe-item-tab-title .pixe-text-wrap', {
+                    'padding': titleSpacing[device + 'container-padding'],
+                    'margin': titleSpacing[device + 'container-margin'],
+                    'gap': titleSpacing[device + 'gap']
+                });
+                ret += $.pixeSetCss(id + ' .pixe-item-tab-title .pixe-text', {
+                    'custom': $.pixeTypoStyle.getPresetCss(settings['title-typo'], device)
+                });
 
                 // content spacing
                 ret += $.pixeSetCss(id + ' .pixe-item-tab-content', {
@@ -1278,10 +2110,16 @@
             }
 
             // title background
-            var titleBg = settings['title-background-style'];
+            if( titleContainerBg ){
+                ret += $.pixeSetCss(id + ' .pixe-item-tab-title .pixe-text-wrap', {
+                    background: titleContainerBg[device + 'color' + state],
+                    border: titleContainerBg[device + 'border' + state],
+                    shadow: titleContainerBg[device + 'shadow' + state],
+                    mask: titleContainerBg[device + 'mask' + state]
+                });
+            }
             if( titleBg ){
                 var bgSelector = '';
-
                 if( !state ){
                     bgSelector = id + ' .pixe-item-tab-title [data-tab]';
                 }else if( state == '-hover' ){
@@ -1297,6 +2135,7 @@
                     mask: titleBg[device + 'mask' + state]
                 });
             }
+            
             if( !device && !state ){
                 if( titleBg && titleBg['mask'] && (titleBg['mask'].shape && titleBg['mask'].shape != 'none') ){
                     item.data('extra-style', {

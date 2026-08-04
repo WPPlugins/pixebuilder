@@ -183,7 +183,7 @@ $.fn.pixeTriggerLocation = function(settings){
     var location = $(this).data('trigger-location');
 
     function animate(){
-        var l = 0.8;
+        var l = 1;
 
         if( location ){
             switch(window.pixeDisplay){
@@ -793,7 +793,7 @@ $(document).ready(function(){
         // add animated class in trigger location
         function animate(){
             if( item.hasClass('pixe-animating') ) return;
-            var l = 0.8;
+            var l = 1;
 
             switch(window.pixeDisplay){
                 case 'mobile':
@@ -1456,8 +1456,18 @@ $.pixeCarousel.prototype = {
 
         // double the image amount for carousel animaation
         if( t.settings.loop ){
+            var cWidth = t.slides.outerWidth();
+            var iWidth = 0;
+            t.images.each(function(){ iWidth += $(this).outerWidth(); });
+            
             t.dupeBefore = t.getDupe(t.images.filter(function(i){ return i >= t.steps - 3; }));
             t.dupeAfter = t.getDupe(t.images);
+
+            // duplicate twice if width is short
+            if( iWidth < cWidth ){
+                t.dupeAfter = t.dupeAfter.add(t.getDupe(t.images))
+            } 
+
             t.slides.prepend(t.dupeBefore);
             t.slides.append(t.dupeAfter);
         }
@@ -1667,9 +1677,39 @@ $.pixeCarousel.prototype = {
         }
     },
 
+    setContActiveBullet: function(){
+        var t = this;
+        if( !t.bullets || !t.bullets.length || !t.dupeAfter || !t.dupeAfter.length ) return;
+
+        var firstPos = t.images.first().position().left;
+        var cycleWidth = t.dupeAfter.first().position().left - firstPos;
+        if( cycleWidth <= 0 ) return;
+
+        var offset = (-t.currentPos) - firstPos;
+        offset = ((offset % cycleWidth) + cycleWidth) % cycleWidth;
+
+        var activeStep = 0;
+        t.images.each(function(i){
+            if( $(this).position().left - firstPos <= offset + 1 ){
+                activeStep = i;
+            }else{
+                return false;
+            }
+        });
+
+        if( activeStep != t.currentStep ){
+            t.currentStep = activeStep;
+            $(t.bullets.get(activeStep)).addClass('pixe-active').siblings().removeClass('pixe-active');
+        }
+    },
+
     animateCont: function(){
         var t = this;
-        var pos = t.startPos;
+        if( t.contAnimationFrame ) return;
+
+        t.currentPos = t.startPos;
+        t.setPos(t.currentPos);
+        t.setContActiveBullet();
         var lastTime = performance.now();
         
         // get speed & direction
@@ -1685,20 +1725,29 @@ $.pixeCarousel.prototype = {
 
             var deltaPos = speed * deltaTime;
 
-            pos += deltaPos;
-            if( deltaPos > 0 && pos >= t.startPos ){
-                pos = t.endPos;
-            }else if( deltaPos < 0 && pos <= t.endPos ){
-                pos = t.startPos;
+            if( !t.pause && !t.isAnimated ){
+                t.currentPos += deltaPos;
+                if( deltaPos > 0 && t.currentPos >= t.startPos ){
+                    t.currentPos = t.endPos;
+                }else if( deltaPos < 0 && t.currentPos <= t.endPos ){
+                    t.currentPos = t.startPos;
+                }
+
+                t.setPos(t.currentPos);
+                t.setContActiveBullet();
             }
             
-            t.setPos(pos);
+            // stop interval for editor
+            if( $.pixeEditor && !t.container.closest(document.body).length ){
+                delete t.contAnimationFrame;
+                return;
+            }
 
             // continue to next frame
-            requestAnimationFrame(animate);
+            t.contAnimationFrame = requestAnimationFrame(animate);
         }
 
-        requestAnimationFrame(animate);
+        t.contAnimationFrame = requestAnimationFrame(animate);
     },
 
     animate: function(nextStep){
@@ -1719,7 +1768,7 @@ $.pixeCarousel.prototype = {
         }
 
         // position the slide to loop the carousel
-        if( !t.isAnimated && t.settings.loop ){
+        if( t.settings.autoplay != 'cont' && !t.isAnimated && t.settings.loop){
             var jump = false;
 
             if( t.currentStep == t.steps - 1 && nextStep == 0 ){ 
@@ -2039,11 +2088,28 @@ $.fn.pixeInputNumber = function(){
 ?>
 $.fn.pixeSelectBox = function(){
     $(this).each(function(){
-        if( !$(this).parent().hasClass('pixe-select-box') ){
-            $(this).wrap('<div class="pixe-select-box" ></div>');
+        var select = $(this);
+        if( select.is('[multiple]') ) return;
 
-            var wrap = $(this).parent('.pixe-select-box');
+        console.log($(this), $(this).val());
+        function setPlaceholder(){
+            if( !select.val() ){
+                select.addClass('pixe-empty');
+            }else{
+                select.removeClass('pixe-empty');
+            }
+        }
+
+        if( !select.parent().hasClass('pixe-select-box') ){
+            select.wrap('<div class="pixe-select-box" ></div>');
+
+            var wrap = select.parent('.pixe-select-box');
             wrap.append('<span class="pixe-icon" ><svg width="9" height="6" viewBox="0 0 9 6" ><path d="M1.42259 0.24405L4.41078 3.23222L7.39895 0.24405C7.72437 -0.08135 8.25195 -0.08135 8.57745 0.24405C8.61812 0.2848 8.6537 0.328634 8.6842 0.3748C8.89778 0.6983 8.8622 1.13788 8.57745 1.42263L5.00003 5.00005C4.8437 5.1563 4.63178 5.24405 4.41078 5.24405C4.1897 5.24405 3.97778 5.1563 3.82153 5.00005L0.244075 1.42263C-0.0813583 1.09713 -0.0813583 0.56955 0.244075 0.24405C0.284758 0.203408 0.3286 0.167817 0.374808 0.137308C0.698267 -0.0762583 1.13783 -0.0406667 1.42259 0.24405Z" /></svg></span>');
+        
+            setPlaceholder();
+            select.on('change', function(){
+                setPlaceholder();
+            })
         }
     });
 }

@@ -1009,17 +1009,17 @@
                 'text-color': {
                     'slug': 'content-color',
                     'title': 'Text Color',
-                    'options': 'inline-text-color'
+                    'options': 'link-text-color'
                 },
                 'text-shadow': {
                     'slug': 'content-color',
                     'title': 'Text Shadow',
-                    'options': 'inline-text-shadow'
+                    'options': 'link-text-shadow'
                 },
                 'text-stroke': {
                     'slug': 'content-color',
                     'title': 'Text Stroke',
-                    'options': 'inline-text-stroke'
+                    'options': 'link-text-stroke'
                 },
                 'text-mask': {
                     'slug': 'content-color',
@@ -1029,17 +1029,17 @@
                 'bg-color': {
                     'title': 'Background Color',
                     'slug': 'background',
-                    'options': 'text-box-bg-color-filter'
+                    'options': 'bg-color-filter'
                 },
                 'bg-border': {
                     'title': 'Background Border',
                     'slug': 'background',
-                    'options': 'text-box-bg-border'
+                    'options': 'bg-border'
                 },
                 'bg-shadow': {
                     'title': 'Background Shadow',
                     'slug': 'background',
-                    'options': 'text-box-bg-shadow'
+                    'options': 'bg-shadow'
                 },
                 'content-typo': {
                     'slug': 'content-typo',
@@ -1105,17 +1105,17 @@
                 'text-color': {
                     'slug': 'title-color',
                     'title': 'Text Color',
-                    'options': 'inline-text-color'
+                    'options': 'link-text-color'
                 },
                 'text-shadow': {
                     'slug': 'title-color',
                     'title': 'Text Shadow',
-                    'options': 'inline-text-shadow'
+                    'options': 'link-text-shadow'
                 },
                 'text-stroke': {
                     'slug': 'title-color',
                     'title': 'Text Stroke',
-                    'options': 'inline-text-stroke'
+                    'options': 'link-text-stroke'
                 },
                 'text-mask': {
                     'slug': 'title-color',
@@ -1125,17 +1125,17 @@
                 'bg-color': {
                     'title': 'Background Color',
                     'slug': 'background',
-                    'options': 'text-box-bg-color-filter'
+                    'options': 'bg-color-filter'
                 },
                 'bg-border': {
                     'title': 'Background Border',
                     'slug': 'background',
-                    'options': 'text-box-bg-border'
+                    'options': 'bg-border'
                 },
                 'bg-shadow': {
                     'title': 'Background Shadow',
                     'slug': 'background',
-                    'options': 'text-box-bg-shadow'
+                    'options': 'bg-shadow'
                 },
                 'title-typo': {
                     'slug': 'title-typo',
@@ -1625,8 +1625,15 @@
                     'options': 'accordion-icon'
                 },
                 'title-typo': {
-                    'slug': 'title-typo',
-                    'title': 'Typography',
+                    'slug': 'typo',
+                    'subslug': 'title',
+                    'title': 'Title Typo',
+                    'options': 'typography'
+                },
+                'side-text-typo': {
+                    'slug': 'typo',
+                    'subslug': 'side-text',
+                    'title': 'Side Text Typo',
                     'options': 'typography'
                 },
                 'title-spacing': {
@@ -1635,9 +1642,9 @@
                     'options': 'spacing'
                 },
                 'text-color': {
-                    'title': 'Text Color',
-                    'slug': 'title-text-color',
-                    'options': 'button-color'
+                    'title': 'Title Color',
+                    'slug': 'title-color',
+                    'options': 'accordion-color'
                 },
                 'text-shadow': {
                     'title': 'Text Shadow',
@@ -1754,7 +1761,12 @@
                 'title-spacing': {
                     'title': 'Title Spacing',
                     'slug': 'title-spacing',
-                    'options': 'spacing'
+                    'options': 'tab-spacing'
+                },
+                'bg-style': {
+                    'title': 'Title Background Style',
+                    'slug': 'title-bg',
+                    'options': 'tab-background'
                 },
                 'text-color': {
                     'title': 'Text Color',
@@ -1770,26 +1782,6 @@
                     'title': 'Text Stroke',
                     'slug': 'title-text-color',
                     'options': 'button-text-stroke'
-                },
-                'bg-color': {
-                    'title': 'Background Color',
-                    'slug': 'title-background-style',
-                    'options': 'button-color'
-                },
-                'bg-border': {
-                    'title': 'Background Border',
-                    'slug': 'title-background-style',
-                    'options': 'button-border'
-                },
-                'bg-shadow': {
-                    'title': 'Background Shadow',
-                    'slug': 'title-background-style',
-                    'options': 'button-shadow'
-                },
-                'bg-mask': {
-                    'title': 'Background Mask',
-                    'slug': 'title-background-style',
-                    'options': 'button-mask'
                 },
                 'spacing': 'spacing',
             }

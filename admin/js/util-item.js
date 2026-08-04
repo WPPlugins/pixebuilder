@@ -1,6 +1,19 @@
 (function($){
     "use strict";
 
+    // propagate hover settiings
+    $.pixeRenderElementStyles = function(item){
+        item.each(function(){
+            if( $(this).hasClass('pixe-wrapper') ){
+                $.pixeWrapper.renderStyle($(this), 'item');
+            }else if( $(this).hasClass('pixe-item') ){
+                $.pixeItem.renderStyle($(this), 'item');
+            }else if( $(this).hasClass('pixe-column') ){
+                $.pixeColumn.renderStyle($(this), 'item');
+            }
+        });
+    }
+
     // settings bar action ( remove / advance settings )
     $.pixeStyleSettingsAction = function(item, content){
         content.on('click', '.pixe-remove', function(){

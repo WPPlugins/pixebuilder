@@ -14,7 +14,8 @@ const pixei18n = {
         
     },
     preset:{
-        typo: __('Typo Presets', 'pixebuilder'),
+        typo: __('Typo Preset', 'pixebuilder'),
+        typos: __('Typo Presets', 'pixebuilder'),
         icon: __('Icon Presets', 'pixebuilder'),
         color: __('Color Presets', 'pixebuilder'),
         control: __('Control Presets', 'pixebuilder'),
@@ -47,7 +48,7 @@ const pixei18n = {
         importingComplete: __('Import Complete!', 'pixebuilder'),
         importingCompleteContent: __('The process has finished successfully. All content is now available in your dashboard. You can start editing your new pages immediately.', 'pixebuilder'),
         uploadJson: __('Select and upload your <span>.json file</span>.<br> <strong>Images are not imported automatically</strong> and must be assigned manually.', 'pixebuilder'),
-        aiKeyRequired: __('Generate and enter an API key in the <a href="%s" class="pixe-link" target="_blank" >AI Integration Settings</a> to activate the AI Assistant.', 'pixebuilder'),
+        aiConnectorRequired: __('Configure a provider in the <a href="%s" class="pixe-link" target="_blank" >WordPress AI connector settings</a> to activate the AI Assistant.', 'pixebuilder'),
         stockImageKeyRequired: __('Generate and enter an API key in the <a href="%s" class="pixe-link" target="_blank" >Stock Image Settings</a> to browse stock images.', 'pixebuilder')
     },
     template: {
@@ -65,6 +66,7 @@ const pixei18n = {
         blocks: __('Blocks', 'pixebuilder'),
         sites: __('Websites', 'pixebuilder'),
         siteLibrary: __('Website Library', 'pixebuilder'),
+        siteLibraryCaption: __('Browse and import full prebuilt websites to jumpstart your next project.', 'pixebuilder'),
         customBlocks: __('Custom Blocks', 'pixebuilder'),
         customPages: __('Custom Pages', 'pixebuilder'),
         viewPages: __('View Pages', 'pixebuilder'),
@@ -76,10 +78,15 @@ const pixei18n = {
         prebuiltPopups: __('Prebuilt Popups', 'pixebuilder'),
         emptyFavouriteBlocksTitle: __('No favourites yet', 'pixebuilder'),
         emptyFavouriteBlocks: __('To save one here, hover over an item and click the heart icon to add it to your list.', 'pixebuilder'),
+        emptyCustomBlocksTitle: __('No custom blocks yet', 'pixebuilder'),
         emptyCustomBlocks: __('Select any item, column, or container in the editor, then go to its <strong>Advanced</strong> tab and choose <strong>Export & Save Block</strong>.', 'pixebuilder'),
+        emptyCustomBlocksFull: __('Select any element, column, or container in the editor, open its Advanced tab, and choose Export & Save Block to save it here. You can also import an existing collection via Import JSON.', 'pixebuilder'),
+        emptyCustomPagesTitle: __('No custom pages yet', 'pixebuilder'),
         emptyCustomPages: __('To save your current page as a template, click the arrow next to the Update button in the top right, then select <strong>Save Template</strong>.', 'pixebuilder'),
+        emptyCustomPagesFull: __('To save a page as a template, click the arrow next to the Update button in the top right and select Save Template. You can also import an existing collection via Import JSON.', 'pixebuilder'),
         emptySyncedBlocks: __('Open <strong>Full Window</strong> mode above, then click <strong>Create Synced Block</strong> button to start building reusable global content.', 'pixebuilder'),
-        emptyTemplates: __('You haven\'t created a template. Click the \'Create\' button (top right) to design your first one. You can use these templates to assign custom parts like headers and footers.', 'pixebuilder'),
+        emptyTemplatesTitle: __('No custom templates yet', 'pixebuilder'),
+        emptyTemplates: __('Save any page layout as a template to reuse it across projects — or import an existing collection via Import JSON to get started quickly.', 'pixebuilder'),
         copyThisTemplate: __('Copy This Template', 'pixebuilder')
     },
     upgrade: {

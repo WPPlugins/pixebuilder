@@ -36,7 +36,7 @@
     $.pixeColumn = {
 
         minimizeSize: 15,
-        defaultPadding: { top: 15, bottom: 15 },
+        defaultPadding: { top: '15px', bottom: '15px' },
 
         getPercentSizes: function(size){
             var sizeP = $.pixeColumnSize.percent;
@@ -72,7 +72,7 @@
             return sizeC[index];
         },
 
-        create: function(settings = {}, render = true, preview = false){
+        create: function(settings = {}, render = true, preview = false, container){
             settings = $.extend({
                 _type: 'column'
             }, settings);
@@ -80,6 +80,9 @@
             var t = this;
             var column = $('<div class="pixe-column" ></div>');
             column.data('settings', settings);
+            if( container ){
+                container.append(column);
+            }
 
             if( preview ){
                 column.data('preview', true);
@@ -107,12 +110,15 @@
                 column.append(t.getToolbar(column));
             }
 
+            // extra class before initiate inner elements
+            t.renderStyle(column, 'propagate-hover', undefined, false);
+
             // content area & background
             var columnContent = $('<div class="pixe-column-content" ></div>');
             columnContent.appendTo(column);
             columnContent.append('<div class="pixe-bg-style" ></div>');
             if( settings._elements ){
-                columnContent.append($.pixeEditor.render(settings._elements, true, preview));
+                $.pixeEditor.render(settings._elements, true, preview, columnContent);
             }
 
             if( !preview ){
@@ -214,6 +220,15 @@
                         break;
                     case 'hover-animation':
                         $.pixeSetHoverAnimationStyle(column);
+                        break;
+                    case 'propagate-hover':
+                        var settings = column.data('settings');
+                        if( settings['propagate-hover'] ){
+                            column.addClass('pixe-hover-target');
+                        }else{
+                            column.removeClass('pixe-hover-target');
+                        }
+                        $.pixeRenderElementStyles(column.find('.pixe-column, .pixe-item'));
                         break;
                     case 'extend-background':
                     case 'tablet-extend-background':
@@ -335,7 +350,7 @@
                 css += $.pixeSetCss(id, wrapCss);
 
                 // wrap hover area
-                css += $.pixeSetCss(id + ':hover', {
+                css += $.pixeSetCss($.pixeGetHoverSelector(id + ':hover', column), {
                     'transform': settings[deviceSlug + 'transform-hover']
                 });
 
@@ -382,32 +397,37 @@
                 switch($.pixeEditor.viewport){
                     case 'mobile':
                         if( settings['mobile-' + type] && settings['mobile-' + type][pos] ){
-                            return parseInt(settings['mobile-' + type][pos]);
+                            return settings['mobile-' + type][pos];
                         }
                     case 'tablet':
                         if( settings['tablet-' + type] && settings['tablet-' + type][pos] ){
-                            return parseInt(settings['tablet-' + type][pos]);
+                            return settings['tablet-' + type][pos];
                         }
                     case 'desktop':
                         if( settings[type] && settings[type][pos] ){
-                            return parseInt(settings[type][pos]);
+                            return settings[type][pos];
                         }
                     default:
                         if( type == 'padding' && settings._subtype != 'query' ){
                             return t.defaultPadding[pos];
+                        }else{
+                            return '0px';
                         }
-                        return 0;
                 }
             }
 
             // handler
             var topHandler = column.children('.pixe-column-padding-resize.pixe-top');
-            topHandler.css({'margin-top': getSpace('top', 'margin')});
             var topPadding = getSpace('top', 'padding');
+            var topPaddingVar = $.pixeGetVariable(topPadding);
             if( topPadding ){
                 topHandler.css({'padding-top': topPadding});
-                topHandler.find('input').val(topPadding + 'px');
-                if( topPadding < t.minimizeSize ){
+                if( topPaddingVar ){
+                    topHandler.find('input').val(topPaddingVar);
+                }else{
+                    topHandler.find('input').val(topPadding);
+                }
+                if( parseInt(topPadding) < t.minimizeSize ){
                     topHandler.addClass('pixe-minimize');
                 }else{
                     topHandler.removeClass('pixe-minimize');
@@ -417,14 +437,19 @@
                 topHandler.find('input').val('-');
                 topHandler.addClass('pixe-minimize');
             }
+            topHandler.css({'margin-top': getSpace('top', 'margin')});
 
             var bottomHandler = column.children('.pixe-column-padding-resize.pixe-bottom');
-            bottomHandler.css({'margin-bottom': getSpace('bottom', 'margin')});
             var bottomPadding = getSpace('bottom', 'padding');
+            var bottomPaddingVar = $.pixeGetVariable(bottomPadding);
             if( bottomPadding ){
                 bottomHandler.css({'padding-bottom': bottomPadding});
-                bottomHandler.find('input').val(bottomPadding + 'px');
-                if( bottomPadding < t.minimizeSize ){
+                if( bottomPaddingVar ){
+                    bottomHandler.find('input').val(bottomPaddingVar);
+                }else{
+                    bottomHandler.find('input').val(bottomPadding);
+                }
+                if( parseInt(bottomPadding) < t.minimizeSize ){
                     bottomHandler.addClass('pixe-minimize');
                 }else{
                     bottomHandler.removeClass('pixe-minimize');
@@ -434,6 +459,7 @@
                 bottomHandler.find('input').val('-');
                 bottomHandler.addClass('pixe-minimize');
             }
+            bottomHandler.css({'margin-bottom': getSpace('bottom', 'margin')});
         },
 
         // background

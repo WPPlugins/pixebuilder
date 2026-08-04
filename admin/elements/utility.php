@@ -302,7 +302,9 @@
     }
 
     function pixe_animation_class($settings){
-        if( !empty($settings['animation']) || !empty($settings['tablet-animation']) || !empty($settings['mobile-animation']) ){
+        if( pixe_is_admin() ){
+            return '';
+        }else if( !empty($settings['animation']) || !empty($settings['tablet-animation']) || !empty($settings['mobile-animation']) ){
             return ' pixe-animation-init';
         }
         return '';

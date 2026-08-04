@@ -25,6 +25,8 @@ html body{ background: var(--pixe--body--background); margin: 0; }
 .pixe-editor{ position: relative; font-size: 17px; line-height: 1.7; display: flex; flex-wrap: wrap; align-items: flex-start; width: 100%; max-width: 100%;
     background: var(--pixe--content--background); color: var(--pixe--color--text);
     transition: background 300ms, border 300ms, box-shadow 300ms; }
+.pixe-editor a[href^="tel"], 
+.pixe-editor a[href^="mailto"]{ color: inherit !important; -webkit-text-fill-color: inherit !important; text-decoration: none !important; }
 .pixe-editor p, .pixe-editor pre, .pixe-editor ul, .pixe-editor ol{ margin-bottom: 20px; margin-top: 0px; }
 .pixe-editor h1,.pixe-editor h2,.pixe-editor h3,.pixe-editor h4,.pixe-editor h5,.pixe-editor h6{ margin: 0 0 20px 0; color: var(--pixe--color--heading); line-height: 1.2; }
 h1{ font-size: 32px; font-weight: 600; } h2{ font-size: 28px; font-weight: 600; } h3{ font-size: 22px; font-weight: 600; }
@@ -34,6 +36,7 @@ h4{ font-size: 20px; font-weight: 600; } h5{ font-size: 19px; font-weight: 500; 
 .pixe-editor *{ border-color: var(--pixe--color--border); }
 .pixe-editor a{ outline: none; color: var(--pixe--color--link, #2f2f2f); text-decoration: none; transition: color 300ms; }
 .pixe-editor a:hover{ color: var(--pixe--color--link-hover, #2f2f2f); }
+.pixe-editor a:focus{ outline: none; }
 .pixe-editor ul, 
 .pixe-editor ol{ margin-left: 25px; }
 .pixe-editor img{ max-width: 100%; height: auto; }
@@ -65,6 +68,7 @@ body.admin-bar .pixe-popup-lb{ top: 32px; }
 .pixe-editor input[type="radio"]{ vertical-align: middle; margin: -2px 5px 0px 0px; }
 .pixe-editor label,
 .pixe-editor input,
+.pixe-editor select,
 .pixe-editor textarea{ color: var(--pixe--color--text); }
 ::placeholder{ color: var(--pixe--color--placeholder); }
 ::-webkit-input-placeholder{ color: var(--pixe--color--placeholder); }
@@ -118,6 +122,7 @@ body.admin-bar .pixe-popup-lb{ top: 32px; }
 .pixe-overlay-content .pixe-caption,
 .pixe-overlay-content .pixe-description{ max-width: 100%; transition: color 300ms, opacity 300ms, transform 300ms, margin 300ms; }
 .pixe-overlay-content .pixe-icon.pixe-type-svg{ width: 25px; margin-bottom: 10px; }
+.pixe-divider{ transition: border 300ms, background 300ms; }
 .pixe-sep.pixe-divider{ height: 13px; border-left-width: 1px; border-style: solid; }
 .pixe-sep.pixe-dot{ width: 3px; height: 3px; background: #5d5d5d; border-radius: 50%; }
 .pixe-seq-anim{ opacity: 0; transition: opacity 300ms; }
@@ -133,7 +138,7 @@ body.admin-bar .pixe-popup-lb{ top: 32px; }
     margin-left: auto; margin-right: auto; transition: box-shadow 300ms, border-radius 300ms, border 300ms; }
 .pixe-column-link{ position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 999; }
 .pixe-column[data-type="query"] > .pixe-column-content{ padding: 0; }
-.pixe-item{ width: 100%; position: relative; transition: transform 300ms, opacity 300ms; }
+.pixe-item{ width: 100%; position: relative; transition: background 300ms, border 300ms, transform 300ms, opacity 300ms; }
 .pixe-tab-container{ position: relative; display: flex; flex-wrap: wrap; }
 
 .pixe-bg-style{ position: absolute; top: 0px; right: 0px; bottom: 0px; left: 0px; overflow: hidden; pointer-events: none; 
@@ -171,7 +176,7 @@ h4.pixe-inline, h5.pixe-inline, h6.pixe-inline{ margin-bottom: 0; }
 .pixe-inline .aligncenter{ display: block; margin-left: auto; margin-right: auto; }
 .pixe-inline .alignleft{ float: left; margin: 0.5em 1em 0.5em 0; }
 .pixe-inline .alignright{ float: right; margin: 0.5em 0 0.5em 1em; }
-.pixe-inline-icon{ display: inline-block; vertical-align: middle; color: var(--pixe--color--primary); fill: var(--pixe--color--primary); }
+.pixe-inline-icon{ display: inline-block; vertical-align: middle; color: var(--pixe--color--primary); transition: color 300ms; }
 .pixe-inline-icon svg{ display: block; width: 100%; height: auto; fill: inherit; transition: fill 300ms; }
 .pixe-inline-icon img{ display: block; } 
 .pixe-inline-icon i{ display: block; }
@@ -442,6 +447,7 @@ body.pixe-front .pixe-navigation{ z-index: 1; }
 ?>
 .pixe-select-box{ position: relative; width: 100%; }
 .pixe-select-box select{ padding-right: 25px; appearance: none; -webkit-appearance: none; -moz-appearance: none; }
+.pixe-select-box select.pixe-empty{ color: var(--pixe--color--placeholder); }
 .pixe-select-box .pixe-icon{ position: absolute; top: 50%; right: 5px; transform: translate(-50%, -50%); }
 <?php
     }

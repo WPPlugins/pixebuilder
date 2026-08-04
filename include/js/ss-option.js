@@ -176,7 +176,188 @@
         }
     };
 
+    // table
+    $.pixeStyleSelectorOption['table-layout'] = {
+        'title': 'Table Settings',
+        'options': {
+            'header': {
+                'title': 'Enable Header',
+                'type': 'checkbox',
+                'default': 'yes',
+                'width': '1-2'
+            },
+            'footer': {
+                'title': 'Enable Footer',
+                'type': 'checkbox',
+                'default': 'yes',
+                'width': '1-2'
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['table-section-border'] = {
+        'title': 'Table Border Settings',
+        'type': 'tab',
+        'options': ['table-v-border', 'table-h-border']
+    }
+    $.pixeStyleSelectorOption['table-v-border'] = {
+        'title': 'Vertical Border',
+        'device-selector': true,
+        'options': {
+            'v-width': {
+                'title': 'Border Width',
+                'type': 'range-input',
+                'range': 'border',
+                'width': '1-2'
+            },
+            'v-color': {
+                'title': 'Border Color',
+                'type': 'colorpicker',
+                'gradient': false
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['table-h-border'] = {
+        'title': 'Horizontal Border',
+        'device-selector': true,
+        'options': {
+            'h-width': {
+                'title': 'Border Width',
+                'type': 'range-input',
+                'range': 'border',
+                'width': '1-2'
+            },
+            'h-color': {
+                'title': 'Border Color',
+                'type': 'colorpicker',
+                'gradient': false
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['table-border'] = {
+        'title': 'Background Styling',
+        'type': 'tab',
+        'options': ['text-box-bg-border', 'text-box-bg-shadow']
+    }
+    $.pixeStyleSelectorOption['table-body-bg'] = {
+        'title': 'Background Styling',
+        'type': 'tab',
+        'options': ['table-even-bg', 'table-odd-bg']
+    }
+    $.pixeStyleSelectorOption['table-even-bg'] = {
+        'title': 'Even Row BG',
+        'device-selector': true,
+        'options': {
+            'even-bg': {
+                'type': 'colorpicker',
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['table-odd-bg'] = {
+        'title': 'Odd Row BG',
+        'device-selector': true,
+        'options': {
+            'odd-bg': {
+                'type': 'colorpicker',
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['table-bg'] = {
+        'title': 'Background',
+        'device-selector': true,
+        'options': {
+            'bg': {
+                'type': 'colorpicker',
+            }
+        }
+    }
+
+    // tab
+    $.pixeStyleSelectorOption['tab-background'] = {
+        'title': 'Text Color Settings',
+        'options': {
+            'tab': {
+                'title': 'Tab BG Style',
+                'type': 'colordisplay',
+                'color-type': 'button-background',
+                'width': '1-2'   
+            },
+            'container': {
+                'title': 'Container BG Style',
+                'type': 'colordisplay',
+                'color-type': 'button-background',
+                'width': '1-2'   
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['tab-spacing'] = {
+        'title': 'Spacing',
+        'device-selector': true,
+        'options': {
+            'padding': {
+                'title': 'Tab Padding',
+                'type': 'padding'
+            },
+            'gap': {
+                'title': 'Tab Gap',
+                'type': 'range-input',
+                'range': 'gap',
+                'width': '1-2'
+            },
+            'container-padding': {
+                'title': 'Container Padding',
+                'type': 'padding'
+            },
+            'container-margin': {
+                'title': 'Container Margin',
+                'type': 'margin'
+            },
+        }
+    }
+
     // accordion
+    $.pixeStyleSelectorOption['accordion-color'] = {
+        'title': 'Text Color Settings',
+        'options': {
+            'title': {
+                'title': 'Text Color',
+                'type': 'colordisplay',
+                'color-type': 'button-text',
+                'width': '1-2'   
+            },
+            'side-text': {
+                'title': 'Side Text Color',
+                'type': 'colordisplay',
+                'color-type': 'button-text',
+                'width': '1-2'   
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['accordion-spacing'] = {
+        'title': 'Spacing',
+        'device-selector': true,
+        'options': {
+            'padding': {
+                'title': 'Padding',
+                'type': 'padding'
+            },
+            'margin': {
+                'title': 'Margin',
+                'type': 'margin'
+            },
+            'side-text-gap': {
+                'title': 'Side Text Space',
+                'type': 'range-input',
+                'range': 'gap',
+                'width': '1-2'
+            },
+            'side-text-offset': {
+                'title': 'Side Text Offset',
+                'type': 'range-input',
+                'range': 'gap-minus',
+                'width': '1-2'
+            }
+        }
+    };
     $.pixeStyleSelectorOption['accordion-toggle'] = {
         'title': 'Toggle Settings',
         'options': {
@@ -184,6 +365,21 @@
                 'title': 'Open by Default (Toggle Mode Only)',
                 'type': 'checkbox',
                 'default': 'no',
+                'width': '1-1'
+            },
+            'side-text': {
+                'title': 'Side Text',
+                'type': 'textarea',
+                'width': '1-1'
+            },
+            'side-text-position': {
+                'title': 'Side Text Position',
+                'type': 'combobox',
+                'options': {
+                    '': 'Left',
+                    'right': 'Right'
+                },
+                'with-default': false,
                 'width': '1-1'
             }
         }
@@ -205,8 +401,8 @@
                 'pointer-state': false,
                 'device-selector': false
             },
-            'icon-width': {
-                'title': ' Icon Width',
+            'width': {
+                'title': ' Icon Size',
                 'type': 'range-input',
                 'range': 'font-size',
                 'width': '1-2',
@@ -221,6 +417,22 @@
                 'pointer-state': false,
                 'device-selector': false
             },
+            'bg-width': {
+                'title': ' Icon Width',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-2',
+                'pointer-state': false,
+                'device-selector': false
+            },
+            'bg-height': {
+                'title': ' Icon Height',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-2',
+                'pointer-state': false,
+                'device-selector': false
+            },
             'v-offset': {
                 'title': 'Vertical Offset',
                 'type': 'range-input',
@@ -228,6 +440,21 @@
                 'width': '1-2',
                 'pointer-state': false,
                 'device-selector': false
+            },
+            'spacing': {
+                'title': 'Icon BG Spacing',
+                'type': 'ssdisplay',
+                'ss-type': 'spacing-nd',
+                'ss-icon': 'pixe-svg-spaces',
+                'width': '1-2',
+                'pointer-state': false
+            },
+            'bg': {
+                'title': 'Icon BG Style',
+                'type': 'ssdisplay',
+                'ss-type': 'inline-bg-style',
+                'ss-icon': 'pixe-svg-color',
+                'width': '1-2'
             },
             'color': {
                 'title': 'Icon & Svg Color',
@@ -248,7 +475,7 @@
                 'device-selector': false
             },
             'align': {
-                'title': 'Title Alignment',
+                'title': 'Header Alignment',
                 'type': 'combobox',
                 'options': { 
                     'flex-start': 'Flex Start',
@@ -875,6 +1102,7 @@
     $.pixeStyleSelectorOption['divider-settings'] = {
         'title': 'Divider Settings',
         'device-selector': true,
+        'pointer-state': true,
         'options': {
             'style': {
                 'title': 'Divider Style',
@@ -905,43 +1133,58 @@
                 },
                 'width': '1-1',
                 'device-selector': false,
+                'pointer-state': false
             },
             'width': {
                 'title': 'Width',
                 'type': 'range-input',
                 'range': 'width',
                 'width': '1-2',
+                'pointer-state': false
             },
             'height': {
                 'title': 'Height',
                 'type': 'range-input',
                 'range': 'bar-height',
                 'width': '1-2',
+                'pointer-state': false
+            },
+            'radius': {
+                'title': 'Border Radius',
+                'type': 'range-input',
+                'range': 'radius',
+                'width': '1-2',
+                'condition': { 'style': ['', 'solid'] },
+                'pointer-state': false,
+                'device-selector': false
             },
             'pattern-width': {
                 'title': 'Pattern Width',
                 'type': 'range-input',
                 'range': 'bar-width',
                 'width': '1-2',
-                'condition': { 'style': ['double-2', 'slash', 'slash-2', 'fang', 'wave', 'wave-2', 'pulse', 'sound-wave', 'zigzag', 'ribbon', 'ribbon-2', 'star', 'heart', 'tree', 'tree-2', 'tree-3', 'plus', 'x'] }
+                'condition': { 'style': ['double-2', 'slash', 'slash-2', 'fang', 'wave', 'wave-2', 'pulse', 'sound-wave', 'zigzag', 'ribbon', 'ribbon-2', 'star', 'heart', 'tree', 'tree-2', 'tree-3', 'plus', 'x'] },
+                'pointer-state': false
             },
             'color': {
                 'title': 'Divider Color',
                 'type': 'colordisplay',
                 'color-type': 'plain-color',
                 'width': '1-2',
-                'device-selector': false
+                'device-selector': false,
             },
             'alignment': {
                 'title': 'Alignment',
                 'type': 'radioicon',
                 'options': 'alignment',
-                'width': '1-2'
+                'width': '1-2',
+                'pointer-state': false
             },
         }
     }
     $.pixeStyleSelectorOption['divider-text'] = {
         'title': 'Text & Icon Settings',
+        'pointer-state': true,
         'options': {
             'type': {
                 'title': 'Type',
@@ -952,18 +1195,21 @@
                     'icon': 'Icon'
                 },
                 'width': '1-1',
-                'with-default': false
+                'with-default': false,
+                'pointer-state': false,
             },
             'icon': {
                 'title': 'Icon',
                 'type': 'icon',
                 'with-none': false,
+                'pointer-state': false,
                 'condition': {'type': 'icon'}
             },
             'text': {
                 'title': 'Text',
                 'type': 'text',
                 'width': '1-1',
+                'pointer-state': false,
                 'condition': {'type': 'text'}
             },
             'typo': {
@@ -972,6 +1218,7 @@
                 'ss-icon': 'pixe-svg-typo',
                 'ss-type': 'typography',
                 'width': '1-2',
+                'pointer-state': false,
                 'condition': {'type': 'text'}
             },
             'icon-size': {
@@ -979,19 +1226,21 @@
                 'type': 'range-input',
                 'range': 'font-size',
                 'width': '1-2',
+                'pointer-state': false,
                 'condition': { 'type': 'icon' }
             },
             'color': {
                 'title': 'Icon / Text Color',
                 'type': 'colordisplay',
                 'width': '1-2',
-                'condition': {'type': ['text', 'icon']}
+                'condition': {'type': ['text', 'icon', 'ignore-state']}
             },
             'alignment': {
                 'title': 'Alignment',
                 'type': 'radioicon',
                 'options': 'alignment',
                 'width': '1-2',
+                'pointer-state': false,
                 'condition': {'type': ['text', 'icon']}
             },
             'gap': {
@@ -999,6 +1248,7 @@
                 'type': 'range-input',
                 'range': 'margin',
                 'width': '1-2',
+                'pointer-state': false,
                 'condition': {'type': ['text', 'icon']}
             },
         }

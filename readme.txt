@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, gutenberg, landing page
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -215,6 +215,9 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.0.4 =
+* UI improvement
+
 = 1.0.3 =
 * UI improvement
 
@@ -229,7 +232,7 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.0.3 =
+= 1.0.4 =
 UI improvement.
 
 == Third Party / External Services ==
@@ -292,6 +295,10 @@ This plugin includes the following third-party libraries:
 **Font Awesome**
 License: SIL Open Font License 1.1
 Source: https://fontawesome.com/
+
+**Lucide**
+License: ISC License
+Source: https://lucide.dev/
 
 **Material Symbols**
 License: Apache License 2.0

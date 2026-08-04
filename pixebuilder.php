@@ -3,7 +3,7 @@
 	Plugin Name: PixeBuilder
 	Plugin URI: https://pixebuilder.com
 	Description: Advanced page builder
-	Version: 1.0.3
+	Version: 1.0.4
 	Author: PixeBuilder
 	Author URI: https://pixebuilder.com/about-us/
 	License: GPLv3
@@ -14,7 +14,7 @@
 	if( !defined( 'ABSPATH' ) ) exit;
 
 	// define necessary variable for the site.
-	define('PIXE_VERSION', '1.0.3');
+	define('PIXE_VERSION', '1.0.4');
 	define('PIXE_URL', plugins_url('', __FILE__));
 	define('PIXE_LOCAL_URL', dirname(__FILE__));
 	define('PIXE_PRICING_URL', 'https://pixebuilder.com/pricing');
@@ -29,6 +29,7 @@
 
 	include_once(PIXE_LOCAL_URL . '/admin/utility.php');
 	include_once(PIXE_LOCAL_URL . '/admin/media.php');
+	include_once(PIXE_LOCAL_URL . '/admin/widget.php');
 	include_once(PIXE_LOCAL_URL . '/admin/request.php');
 	include_once(PIXE_LOCAL_URL . '/admin/dependency.php');
 	include_once(PIXE_LOCAL_URL . '/admin/dependency-script.php');
@@ -42,6 +43,7 @@
 	include_once(PIXE_LOCAL_URL . '/admin/editor.php');
 	include_once(PIXE_LOCAL_URL . '/admin/template.php');
 	include_once(PIXE_LOCAL_URL . '/admin/template-woocommerce.php');
+	include_once(PIXE_LOCAL_URL . '/include/include-script.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/utility.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/collection.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/wrapper.php');
@@ -178,8 +180,6 @@
             foreach($general_settings['upload-file-type'] as $type){
                 switch($type){
                     case 'fonts':
-                        $mimes['ttf']  = 'font/ttf';
-                        $mimes['otf']  = 'font/otf';
                         $mimes['woff'] = 'font/woff';
                         $mimes['woff2'] = 'font/woff2';
                         break;

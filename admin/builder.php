@@ -193,6 +193,7 @@
                 'navMenuUrl' => admin_url('nav-menus.php'),
                 'pageUrl' => admin_url('edit.php?post_type=page'),
                 'adminUrl' => admin_url('admin.php'),
+                'aiConnectorUrl' => admin_url('options-connectors.php'),
                 'prebuiltTemplateDir' => PIXE_PREBUILT_TEMPLATE_DIR,
                 'nonce' => wp_create_nonce('pixe-editor'),
                 'thumbnailSizes' => pixe_get_thumbnail_list(),

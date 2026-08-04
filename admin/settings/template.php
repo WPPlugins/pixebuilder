@@ -29,7 +29,7 @@
     function pixe_plugin_settings_template(){
         pixe_plugin_settings_head('template');
 
-        echo '<div class="pixe-plugin-settings-content" id="pixe-plugin-settings-content" ></div>';
+        echo '<div class="pixe-plugin-settings-content pixe-style-tab-head" id="pixe-plugin-settings-content" ></div>';
         ob_start();
         pixe_print_plugin_settings_template_script();
         wp_add_inline_script('pixe-inline', ob_get_clean());

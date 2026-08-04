@@ -56,8 +56,10 @@
 .pixe-item ul.products li.product .price ins{ font-weight: inherit; text-decoration: inherit; }
 .pixe-item ul.products li.product .price del{ opacity: 1; }
 .pixe-item ul.products li.product .button{ text-align: center; margin-top: 0; }
+.pixe-item ul.products li.product .button.loading:after{ left: 50%; right: auto; top: 50%; margin: -8px 0 0 -8px; }
 .pixe-item ul.products li.product .star-rating{ display: inline-block; }
 .pixe-item ul.products li.product .onsale{ box-sizing: content-box; }
+.pixe-item ul.products li.product a.added_to_cart{ margin-left: 10px; }
 .pixe-item nav.woocommerce-pagination{ line-height: 0; }
 .pixe-item nav.woocommerce-pagination ul{ margin: 30px 0px 0px; }
 .pixe-item nav.woocommerce-pagination ul li a{ transition: color 300ms, background 300ms; }

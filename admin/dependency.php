@@ -252,6 +252,9 @@
                 pixe_print_esc_css(pixe_buttons_preset_css($this->dependency['button-preset']));
             }
 
+            // controls preset
+            pixe_print_esc_css(pixe_controls_preset_css($this->dependency));
+
             // style for specific page
             if( !empty($this->dependency) ){
                 foreach($this->dependency as $slug => $value){
@@ -282,9 +285,6 @@
                     do_action('pixe_print_dependency_style/' . $slug);
                 }
             }
-
-            // for controls preset
-            pixe_print_esc_css(pixe_controls_preset_css($this->dependency));
         }
 
         // backend styles

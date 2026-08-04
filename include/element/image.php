@@ -28,7 +28,7 @@
             if( !isset($settings['overlay-atts']) ) $settings['overlay-atts'] = '';
             
             $image_size = empty($settings['layout']['image-size'])? 'full': $settings['layout']['image-size'];
-            $image_link = empty($settings['link'])? array('link-to' => 'image-lb'): $settings['link'];
+            $image_link = empty($settings['link'])? array('link-to' => 'none'): $settings['link'];
             $image = array_merge($settings['image'], $image_link);
             $link_tag = pixe_get_link_tag($image);
 

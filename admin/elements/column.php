@@ -36,8 +36,14 @@
             if( !empty($settings['_subtype']) && $settings['_subtype'] == 'query' ){
                 global $pixe_query, $pixe_terms;
 
+                // for term query
+                if( !empty($pixe_terms) ){
+                    if( !current($pixe_terms) ){
+                        return '';
+                    }
+
                 // for posts
-                if( !empty($pixe_query) ){
+                }else if( !empty($pixe_query) ){
                     if( pixe_have_posts($pixe_query) ){
                         $pixe_query->the_post();
 
@@ -46,13 +52,6 @@
                             wc_setup_product_data($post);
                         }
                     }else{
-                        return '';
-                    }
-                }
-
-                // for term query
-                if( !empty($pixe_terms) ){
-                    if( !current($pixe_terms) ){
                         return '';
                     }
                 }

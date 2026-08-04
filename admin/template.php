@@ -64,6 +64,8 @@
         // enqueue inline style the last
         function wp_enqueue_inline(){
             wp_enqueue_style('pixe-inline');
+            wp_enqueue_style('pixe-template');
+
             wp_enqueue_script('pixe-inline');
         }
 
@@ -72,6 +74,8 @@
 
             // register handle for inline style & script
             wp_register_style('pixe-inline', false, array(), PIXE_VERSION);
+            wp_register_style('pixe-template', false, array(), PIXE_VERSION);
+
             wp_register_script('pixe-inline', false, array('jquery'), PIXE_VERSION, true);
 
             // get inner template ( post template, popup )
@@ -150,7 +154,8 @@
             // content
             $is_editor = Pixe_Editor::is_editor();
             if( !$is_editor && (is_single() || is_page()) ){
-                $content = pixe_get_post_dependency(get_the_ID(), $is_editor);
+                $post_id = apply_filters('pixe_template_post_id', get_the_ID());
+                $content = pixe_get_post_dependency($post_id, $is_editor);
                 $this->dependency->set($content);
             }
 
@@ -210,7 +215,7 @@
             wp_add_inline_style('pixe-inline', ob_get_clean());
 
             // add template styles
-            wp_add_inline_style('pixe-inline', wp_strip_all_tags($page_css));
+            wp_add_inline_style('pixe-template', wp_strip_all_tags($page_css));
 
             // page transition style
             $transition_settings = pixe_get_transition_data($this->template_settings);
@@ -287,7 +292,8 @@
 
             // content
             if( !Pixe_Editor::is_editor() && (is_single() || is_page()) ){
-                $content_style = pixe_get_post_style(get_the_ID(), Pixe_Editor::get_instance()->is_preview);
+                $post_id = apply_filters('pixe_template_post_id', get_the_ID());
+                $content_style = pixe_get_post_style($post_id, Pixe_Editor::get_instance()->is_preview);
                 foreach( $styles as $device => $value ){
                     if( !empty($content_style[$device]) ){
                         $styles[$device] .= $content_style[$device];
@@ -556,6 +562,11 @@
             return $classes;
         }
         function template_include($template){
+            if( !defined('PIXE_PRO_VERSION') ){
+                $this->get_dependencies();
+                return $template;
+            }
+
             $overrides = array();
             $editor = Pixe_Editor::get_instance();
             $is_editor = Pixe_Editor::is_editor();
@@ -576,7 +587,8 @@
                     $result = pixe_get_revision_data($revision, $editor->id);
                     $editor_settings = json_decode($result->settings, true);
                 }else{
-                    $editor_settings = pixe_get_builder_settings(get_the_ID(), $is_editor);
+                    $post_id = apply_filters('pixe_template_post_id', get_the_ID());
+                    $editor_settings = pixe_get_builder_settings($post_id, $is_editor);
                 }
 
                 // check of overrides template

@@ -25,7 +25,7 @@
             // init header area
             t.tabHead = $('<div class="pixe-settings-tab-head" ></div>');
             if( settings.type == 'preset' ){
-                t.tabHead.append(pixei18n.preset.typo);
+                t.tabHead.append(pixei18n.preset.typos);
                 activeTab = 'preset';
             }else{
                 t.tabHead.append('<span data-tab="google-font" >Google Fonts</span>');
@@ -684,11 +684,21 @@
                 fontList.fadeIn(150);
                 fontList.addClass('pixe-top');
 
-                fontList.css({
-                    left: fontInput.offset().left,
-                    bottom: window.innerHeight - fontInput.offset().top + 10,
-                    width: fontInput.outerWidth()
-                });
+                if( $(this).closest('.pixe-lb').length ){
+                    fontList.css({
+                        left: fontInput.offset().left,
+                        top: 'auto',
+                        bottom: window.innerHeight - fontInput.offset().top + 10,
+                        width: fontInput.outerWidth()
+                    });
+                }else{
+                    fontList.css({
+                        left: fontInput.position().left,
+                        top: fontInput.position().top - 198,
+                        bottom: 'auto',
+                        width: fontInput.outerWidth()
+                    });
+                }
             });
             addNew.on('focusout', 'input[type="text"]', function(){
                 setTimeout(function(){

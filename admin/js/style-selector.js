@@ -111,6 +111,14 @@
                 'options': 'alignment',
                 'width': '1-1',
             },
+        },
+        'text-alignment': {
+            'alignment': {
+                'title': 'Text Alignment',
+                'type': 'radioicon',
+                'options': 'alignment',
+                'width': '1-1',
+            },
         }
     };
 
@@ -993,7 +1001,6 @@
                 });
             });
             
-
             // button callback
             container.on('click', '.pixe-button-callback', function(){
                 var button = $(this);
@@ -1166,7 +1173,7 @@
             }
 
             // options
-            var container = $('<div class="pixe-sselector-options" ></div>');
+            var container = $('<div class="pixe-sselector-options pixe-scrollbar" ></div>');
             container.appendTo(content);
             for( var slug in settings.options ){
                 var options = settings.options[slug];
@@ -1192,6 +1199,10 @@
                         }
                         if( options.class ){
                             innerContainer.addClass(options.class);
+                        }
+                        if( options.condition ){
+                            innerContainer.attr('data-condition', '');
+                            innerContainer.data('condition', options.condition);
                         }
 
                     // toggle option
@@ -1417,27 +1428,36 @@
 
         getPickerFooter: function(container, pickerWrap, withPreset = true){
             var t = this;
-
-            var comboboxBottom = '<div class="pixe-combobox-tab-bottom pixe-no-user-select" >';
-                comboboxBottom += $.pixeComboboxBottom('Color Presets', 'color', undefined, 'preset');
-                comboboxBottom += $.pixeComboboxBottom('Variable Manager', undefined, undefined, 'variable');
-                comboboxBottom += '</div>';
+            var variablePresetOnly = (withPreset == 'variable');
             
             // preset section
             if( withPreset ){
                 var value = pickerWrap.data('value');
+                
+                var colorPresetTabs = { preset: 'Color Preset', variable: 'Color Variables' };;
+                var colorPresetOptions = $.pixeComboboxOption.colorPreset();
+                if( variablePresetOnly ){
+                    colorPresetTabs = { variable: colorPresetTabs.variable };
+                    colorPresetOptions = { variable: colorPresetOptions.variable };
+                }
+
+                var comboboxBottom = '<div class="pixe-combobox-tab-bottom pixe-no-user-select" >';
+                if( !variablePresetOnly ){
+                    comboboxBottom += $.pixeComboboxBottom('Color Presets', 'color', undefined, 'preset');
+                }
+                comboboxBottom += $.pixeComboboxBottom('Variable Manager', undefined, undefined, 'variable');
+                comboboxBottom += '</div>';
+
                 var colorPreset = $('<div class="pixe-colorpicker-footer-preset" ></div>');
                 colorPreset.appendTo(container);
                 colorPreset.append($.pixeCombobox({
                     class: 'pixe-color-preset-combobox',
                     value: (typeof(value) == 'object' && value.type == 'preset' && value.name)? value.name:
                         ((typeof(value) == 'object' && value.type == 'variable' && value.name)? value.name: ''),
-                    top: $.pixeComboboxTab({
-                        preset: 'Color Preset', 
-                        variable: 'Color Variables'
-                    }),
+                    top: $.pixeComboboxTab(colorPresetTabs),
                     bottom: comboboxBottom,
-                    options: $.pixeComboboxOption.colorPreset(),
+                    options: colorPresetOptions,
+                    placeholder: 'Custom Color',
                     popupClass: 'pixe-color-combobox-popup'
                 }));
                 colorPreset.append('<div class="pixe-color-preset-clear" ><svg width="16" height="13" viewBox="0 0 16 13" fill="none" ><path d="M0.970141 0.129414C0.710141 -0.0787895 0.332641 -0.0305473 0.127641 0.233515C-0.0773595 0.497578 -0.0298595 0.880976 0.230141 1.08918L15.0301 12.8704C15.2901 13.0786 15.6676 13.0304 15.8726 12.7663C16.0776 12.5023 16.0301 12.1189 15.7701 11.9107L12.2326 9.09484L14.4951 6.79699C15.9076 5.36242 15.9076 3.03918 14.4951 1.60461C13.2451 0.335078 11.2751 0.170039 9.83764 1.21359L9.79764 1.24152C9.43764 1.50305 9.35514 2.01086 9.61264 2.37394C9.87014 2.73703 10.3701 2.82336 10.7276 2.56184L10.7676 2.53391C11.5701 1.95246 12.6676 2.04387 13.3626 2.75227C14.1501 3.55207 14.1501 4.84699 13.3626 5.6468L10.9626 8.0843L10.1651 7.44953C10.7726 6.08352 10.5026 4.44582 9.42514 3.35148C8.12014 2.02355 6.06264 1.92453 4.64264 3.05441L0.970141 0.129414ZM5.97514 4.1132C6.72764 3.73488 7.66764 3.86184 8.29514 4.50168C8.79514 5.00949 8.98264 5.72805 8.83764 6.39328L5.97514 4.1132ZM10.1651 10.5726L5.52264 6.85539C5.47014 7.86594 5.82764 8.88918 6.57764 9.64836C7.55014 10.6361 8.93764 10.9433 10.1676 10.57L10.1651 10.5726ZM2.91514 4.77082L1.50514 6.20285C0.0926406 7.63742 0.0926406 9.96066 1.50514 11.3952C2.75514 12.6648 4.72514 12.8298 6.16264 11.7863L6.20264 11.7583C6.56264 11.4968 6.64514 10.989 6.38764 10.6259C6.13014 10.2628 5.63014 10.1765 5.27264 10.438L5.23264 10.4659C4.43014 11.0474 3.33264 10.956 2.63764 10.2476C1.85014 9.44523 1.85014 8.15031 2.63764 7.35051L4.18264 5.78137L2.91764 4.76828L2.91514 4.77082Z" fill="#7E8497"/></svg></div>');
@@ -1505,9 +1525,8 @@
             colorCode.pixeCombobox();
 
             // add to preset
-            if( withPreset ){
-                colorInput.append('<div class="pixe-color-preset-add"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" ><path d="M6.06246 12.8125C6.06246 13.3302 6.48224 13.75 6.99996 13.75C7.51776 13.75 7.93746 13.3302 7.93746 12.8125V7.9375H12.8125C13.3303 7.9375 13.75 7.51772 13.75 7C13.75 6.4822 13.3303 6.0625 12.8125 6.0625H7.93746V1.1875C7.93746 0.669738 7.51776 0.25 6.99996 0.25C6.48224 0.25 6.06246 0.66973 6.06246 1.1875V6.0625H1.1875C0.669737 6.0625 0.25 6.4822 0.25 7C0.25 7.51772 0.669737 7.9375 1.1875 7.9375H6.06246V12.8125Z" fill="white"/></svg></div>');
-            
+            if( withPreset && !variablePresetOnly ){
+                colorInput.append($.pixeGetAdminIcon('plus', {class: 'pixe-color-preset-add'}));
                 colorInput.on('click', '.pixe-color-preset-add', function(){
                     $.pixeColorStyle.createNewColor(pickerWrap.data('value'), colorPreset.find('.pixe-combobox'));
                 });
@@ -1566,24 +1585,28 @@
             // bottom settings
             content.on('click', '.pixe-combobox-bottom-option', function(){
                 var type = $(this).attr('data-tab');
-
-                if( $.pixeBuilder ){
-                    if( type == 'color' ){
+                
+                // open color settings
+                if( type == 'color' ){
+                    if( $.pixeBuilder ){
                         $.pixeColorSettings.init();
                     }else{
+                        $.pixeEditor.setParentStatus({
+                            event: 'colors',
+                            action: 'edit'
+                        });
+                    }
+                
+                // open variable settings
+                }else if( type == 'variable' ){
+                    if( $.pixeVariableSettings ){
                         $.pixeVariableSettings.init();
-                    }
-                }else{
-                    var event;
-                    if( type == 'variable' ){
-                        event = 'variables'
                     }else{
-                        event = 'colors';
+                        $.pixeEditor.setParentStatus({
+                            event: 'variables',
+                            action: 'edit'
+                        });
                     }
-                    $.pixeEditor.setParentStatus({
-                        event: event,
-                        action: 'edit'
-                    });
                 }
             });
         },
@@ -2052,44 +2075,74 @@
     }
 
     $.pixeStyleSelectorInput = {
-        shadowSize: {
-            'title': 'Shadow Size',
-            'type': 'div',
-            'reset': true,
-            'class': 'pixe-sselector-options-group pixe-style-shadow',
-            'options': {
-                'x': {
-                    'title': 'X-Axis',
-                    'type': 'range-input',
-                    'min': -100,
-                    'max': 100,
-                    'suffix': 'px',
-                    'hide-reset': true
+        shadow: {
+            'type': {
+                'type': 'radioicon',
+                'style': 'text',
+                'options': {
+                    '': 'Custom Value',
+                    'v': 'Variables',
+                }
+            },
+            'style': {
+                'title': 'Shadow Style',
+                'type': 'combobox',
+                'options': 'shadowStyle',
+                'width': '1-1',
+                'condition': {'type': ''}
+            },
+            'area1': {
+                'title': 'Shadow Size',
+                'type': 'div',
+                'reset': true,
+                'class': 'pixe-sselector-options-group pixe-style-shadow',
+                'condition': {'type': ''},
+                'options': {
+                    'x': {
+                        'title': 'X-Axis',
+                        'type': 'range-input',
+                        'min': -100,
+                        'max': 100,
+                        'suffix': 'px',
+                        'hide-reset': true
+                    },
+                    'y': {
+                        'title': 'Y-Axis',
+                        'type': 'range-input',
+                        'min': -100,
+                        'max': 100,
+                        'suffix': 'px',
+                        'hide-reset': true
+                    },
+                    'blur': {
+                        'title': 'Blur',
+                        'type': 'range-input',
+                        'min': 0,
+                        'max': 100,
+                        'suffix': 'px',
+                        'hide-reset': true
+                    },
+                    'spread': {
+                        'title': 'Spread',
+                        'type': 'range-input',
+                        'min': -100,
+                        'max': 100,
+                        'suffix': 'px',
+                        'hide-reset': true
+                    },
                 },
-                'y': {
-                    'title': 'Y-Axis',
-                    'type': 'range-input',
-                    'min': -100,
-                    'max': 100,
-                    'suffix': 'px',
-                    'hide-reset': true
-                },
-                'blur': {
-                    'title': 'Blur',
-                    'type': 'range-input',
-                    'min': 0,
-                    'max': 100,
-                    'suffix': 'px',
-                    'hide-reset': true
-                },
-                'spread': {
-                    'title': 'Spread',
-                    'type': 'range-input',
-                    'min': -100,
-                    'max': 100,
-                    'suffix': 'px',
-                    'hide-reset': true
-                },
+            },
+            'color': {
+                'title': 'Shadow Color',
+                'type': 'colorpicker',
+                'gradient': false,
+                'condition': {'type': ''}
+            },
+            'variable': {
+                'title': 'Variables',
+                'type': 'shadow',
+                'width': '1-1',
+                'condition': {'type': 'v'}
             }
         }
     }
@@ -2182,6 +2235,15 @@
                 'color': {
                     'type': 'colorpicker',
                     'preset': false
+                }
+            }
+        },
+        'edit-color-variable': { 
+            'title': 'Edit Color',
+            'options': {
+                'color': {
+                    'type': 'colorpicker',
+                    'preset': 'variable',
                 }
             }
         },
@@ -3700,20 +3762,7 @@
             'group': 'shadow',
             'pointer-state': true,
             'device-selector': true,
-            'options': {
-                'style': {
-                    'title': 'Shadow Style',
-                    'type': 'combobox',
-                    'options': 'shadowStyle',
-                    'width': '1-1'
-                },
-                'area1': $.pixeStyleSelectorInput.shadowSize,
-                'color': {
-                    'title': 'Shadow Color',
-                    'type': 'colorpicker',
-                    'gradient': false
-                }
-            }
+            'options': $.pixeStyleSelectorInput.shadow
         },
         'bg-mask': { 
             'title': 'Mask',
@@ -4366,11 +4415,13 @@
         'inline-icon': {
             'title': 'Image / Icon',
             'device-selector': true,
+            'pointer-state': true,
             'options': {
                 'icon': {
                     'title': 'Type',
                     'type': 'icon',
-                    'device-selector': false
+                    'device-selector': false,
+                    'pointer-state': false
                 },
                 'position': {
                     'title': 'Position',
@@ -4384,32 +4435,37 @@
                         'right-stretch': 'Right Stretch'
                     },
                     'width': '1-1',
-                    'device-selector': false
+                    'device-selector': false,
+                    'pointer-state': false
                 },
                 'width': {
                     'title': 'Width',
                     'type': 'range-input',
                     'range': 'font-size',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'pointer-state': false
                 },
                 'gap': {
                     'title': 'Space',
                     'type': 'range-input',
                     'range': 'gap',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'pointer-state': false
                 },
                 'v-align': {
                     'title': 'Vertical Align',
                     'type': 'radioicon',
                     'options': 'v-alignment',
                     'width': '1-2',
-                    'device-selector': false
+                    'device-selector': false,
+                    'pointer-state': false
                 },
                 'v-offset': {
                     'title': 'Vertical Offset',
                     'type': 'range-input',
                     'range': 'gap-minus',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'pointer-state': false
                 },
                 'color': {
                     'title': 'Icon & Svg Color',
@@ -4421,7 +4477,8 @@
                     'title': 'Display In',
                     'type': 'hide-on-devices',
                     'width': '1-1',
-                    'device-selector': false
+                    'device-selector': false,
+                    'pointer-state': false
                 },
             }
         },
@@ -4786,20 +4843,7 @@
             'group': 'shadow',
             'pointer-state': 'active',
             'device-selector': true,
-            'options': {
-                'style': {
-                    'title': 'Shadow Style',
-                    'type': 'combobox',
-                    'options': 'shadowStyle',
-                    'width': '1-1'
-                },
-                'area1': $.pixeStyleSelectorInput.shadowSize,
-                'color': {
-                    'title': 'Shadow Color',
-                    'type': 'colorpicker',
-                    'gradient': false
-                }
-            }
+            'options': $.pixeStyleSelectorInput.shadow
         },
         'button-mask': { 
             'title': 'Mask',
@@ -5136,20 +5180,7 @@
             'title': 'Shadow',
             'group': 'shadow',
             'device-selector': true,
-            'options': {
-                'style': {
-                    'title': 'Shadow Style',
-                    'type': 'combobox',
-                    'options': 'shadowStyle',
-                    'width': '1-1'
-                },
-                'area1': $.pixeStyleSelectorInput.shadowSize,
-                'color': {
-                    'title': 'Shadow Color',
-                    'type': 'colorpicker',
-                    'gradient': false
-                }
-            }
+            'options': $.pixeStyleSelectorInput.shadow
         },
 
         // table bg
@@ -5224,20 +5255,7 @@
         'inline-bg-shadow': { 
             'title': 'Shadow',
             'group': 'shadow',
-            'options': {
-                'style': {
-                    'title': 'Shadow Style',
-                    'type': 'combobox',
-                    'options': 'shadowStyle',
-                    'width': '1-1'
-                },
-                'area1': $.pixeStyleSelectorInput.shadowSize,
-                'color': {
-                    'title': 'Shadow Color',
-                    'type': 'colorpicker',
-                    'gradient': false
-                }
-            }
+            'options': $.pixeStyleSelectorInput.shadow
         },
 
         // inline text

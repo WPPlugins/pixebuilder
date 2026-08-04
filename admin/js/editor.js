@@ -541,8 +541,7 @@
                             data: formData,
                             dataType: 'json',
                             contentType: false,
-                            processData: false,
-                            success: function(data){ console.log(data); }
+                            processData: false
                         });
                         
                     }, 'image/webp', 0.7);
@@ -639,7 +638,7 @@
                 });
             }
         },
-        render: function(data, renderStyle = true, preview = false, renderSynced = true ){
+        render: function(data, renderStyle = true, preview = false, container){
             var elements = $();
 
             for( var i in data ){
@@ -651,6 +650,7 @@
                         var block = $('<div class="pixe-block-container" ></div>');
                         block.data('settings', data[i]);
                         elements = elements.add(block);
+                        if( container ){ container.append(block); }
                         break;
                     case 'block':
                     case 'template':
@@ -658,18 +658,19 @@
                         block.data('settings', data[i]);
                         elements = elements.add(block);
                         $.pixeEditor.renderBlock(block);
+                        if( container ){ container.append(block); }
                         break;
                     case 'collection':
-                        elements = elements.add($.pixeCollection.create(data[i], renderStyle, preview));
+                        elements = elements.add($.pixeCollection.create(data[i], renderStyle, preview, container));
                         break;
                     case 'wrapper':
-                        elements = elements.add($.pixeWrapper.create(data[i], renderStyle, preview));
+                        elements = elements.add($.pixeWrapper.create(data[i], renderStyle, preview, container));
                         break;
                     case 'column':
-                        elements = elements.add($.pixeColumn.create(data[i], renderStyle, preview));
+                        elements = elements.add($.pixeColumn.create(data[i], renderStyle, preview, container));
                         break;
                     case 'element':
-                        elements = elements.add($.pixeItem.create(data[i], renderStyle, preview));
+                        elements = elements.add($.pixeItem.create(data[i], renderStyle, preview, container));
                         break;
                 }
             }
@@ -788,29 +789,30 @@
             });
             
         },
-        setUniqueIdData: function(settings, nested = true){
+        setUniqueIdData: function(settings, nested = true, replace = true){
             var t = this;
 
             if( Array.isArray(settings) ){
                 for( var i in settings ){
                     if( settings[i].type == 'block' || settings[i].type == 'block-dragging' ) continue;
-                    t.setUniqueIdData(settings[i]);
+                    t.setUniqueIdData(settings[i], nested, replace);
                 }
             }else{
-                var uniqueId = $.pixeGetUniqueId();
-                var id = 'pixe-' + window.pixeEditor.attr('data-area') + '-' + uniqueId;
-                settings._id = id;
+                if( replace || !settings._id ){
+                    var uniqueId = $.pixeGetUniqueId();
+                    settings._id = 'pixe-' + window.pixeEditor.attr('data-area') + '-' + uniqueId;
+                }
                 
                 if( nested ){
                     if( settings._elements ){
                         for( var i in settings._elements ){
-                            t.setUniqueIdData(settings._elements[i]);
+                            t.setUniqueIdData(settings._elements[i], nested, replace);
                         }
                     }else if( settings._tab ){
                         for( var i in settings._tab ){
                             var currentTab = settings._tab[i];
                             for( var j in currentTab.content ){
-                                t.setUniqueIdData(currentTab.content[j]);
+                                t.setUniqueIdData(currentTab.content[j], nested, replace);
                             }
                         }
                     }
@@ -1047,6 +1049,8 @@
                 var item = t.getTargetItem($(e.target));
 
                 if( item.data('settings') ){
+                    $(document.body).trigger('closepopup');
+
                     var popup = new $.pixePopup({
                         style: 'pixe-context-popup',
                         content: t.getContent(item),
@@ -1442,6 +1446,7 @@
     }
 
     $(document).ready(function(){
+        if( pixeData.type == 'script' ) return;
 
         if( window.top === window.self ){
             $(document.body).empty()
@@ -1509,9 +1514,10 @@
 
         // initiate main content
         if( pixeData.mainContent ){
-            window.pixeEditor.append($.pixeEditor.render(pixeData.mainContent));
             $.pixeEditor.initUniqueID(pixeData.mainContent);
-            
+            $.pixeEditor.setUniqueIdData(pixeData.mainContent, true, false);
+            $.pixeEditor.render(pixeData.mainContent, undefined, undefined, window.pixeEditor);
+
             // style
             $.pixeVideo.resizePortrait(window.pixeEditor);
         }
@@ -1523,7 +1529,7 @@
             if( !pixeData.mainContent ){
                 var emptyContent = [{"_type":"column","_subtype":"query","width":"30%"}];
                 $.pixeEditor.setUniqueIdData(emptyContent); 
-                window.pixeEditor.append($.pixeEditor.render(emptyContent));
+                $.pixeEditor.render(emptyContent, undefined, undefined, window.pixeEditor);
             }
 
             // avoid dropping item on editor
@@ -1584,7 +1590,7 @@
                     message += '</div>';
 
                 $.pixeConfirmationBox({
-                    icon: 'bolt',
+                    icon: 'info',
                     title: pixei18n.upgrade.renewTitle,
                     message: message,
                     extraClass: 'pixe-confirmation-upgrade',

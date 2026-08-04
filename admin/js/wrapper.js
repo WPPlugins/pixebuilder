@@ -10,9 +10,9 @@
     $.pixeWrapper = {
 
         minimizeSize: 30,
-        defaultPadding: { top: 60, bottom: 60 },
+        defaultPadding: { top: '60px', bottom: '60px' },
 
-        create: function(settings = {}, render = true, preview = false){
+        create: function(settings = {}, render = true, preview = false, container){
             settings = $.extend({
                 _type: 'wrapper'
             }, settings);
@@ -20,6 +20,9 @@
             var t = this;
             var wrapper = $('<div class="pixe-wrapper" ></div>');
             wrapper.data('settings', settings);
+            if( container ){
+                container.append(wrapper);
+            }
 
             if( preview ){ wrapper.data('preview', true); }
             wrapper.append('<style></style>');
@@ -34,11 +37,14 @@
             // background
             wrapper.append('<div class="pixe-bg-style" ></div>');
 
+            // extra class before initiate inner elements
+            t.renderStyle(wrapper, 'propagate-hover', undefined, false);
+
             // content area
             var wrapperContent = $('<div class="pixe-wrapper-content" ></div>');
             wrapperContent.appendTo(wrapper);
             if( settings._elements ){
-                wrapperContent.append($.pixeEditor.render(settings._elements, true, preview));
+                $.pixeEditor.render(settings._elements, true, preview, wrapperContent);
             }
             
             // toolbar
@@ -143,6 +149,15 @@
                     case 'hover-animation':
                         $.pixeSetHoverAnimationStyle(wrapper);
                         break;
+                    case 'propagate-hover':
+                        var settings = wrapper.data('settings');
+                        if( settings['propagate-hover'] ){
+                            wrapper.addClass('pixe-hover-target');
+                        }else{
+                            wrapper.removeClass('pixe-hover-target');
+                        }
+                        $.pixeRenderElementStyles(wrapper.find('.pixe-column, .pixe-item'));
+                        break;
                     default:
                         if( type == 'item' ){
                             t.renderStyle(wrapper, 'id', undefined, false);
@@ -218,8 +233,9 @@
                         }
                     }else if( settings[deviceSlug + 'height'] == 'min-height' ){
                         wrapCss['min-height'] = settings[deviceSlug + 'min-height'];
-                    }else{
+                    }else if( settings[deviceSlug + 'height'] == 'auto' ){
                         wrapCss['height'] = 'auto';
+                        wrapCss['min-height'] = 'auto';
                     }
                 }
                 css += $.pixeSetCss(id + '.pixe-wrapper', wrapCss);
@@ -359,28 +375,34 @@
                 switch($.pixeEditor.viewport){
                     case 'mobile':
                         if( settings['mobile-padding'] && settings['mobile-padding'][pos] ){
-                            return parseInt(settings['mobile-padding'][pos]);
+                            return settings['mobile-padding'][pos];
                         }
                     case 'tablet':
                         if( settings['tablet-padding'] && settings['tablet-padding'][pos] ){
-                            return parseInt(settings['tablet-padding'][pos]);
+                            return settings['tablet-padding'][pos];
                         }
                     case 'desktop':
                         if( settings['padding'] && settings['padding'][pos] ){
-                            return parseInt(settings['padding'][pos]);
+                            return settings['padding'][pos];
                         }
-                    default:
-                        return t.defaultPadding[pos];
                 }
+                return t.defaultPadding[pos] || '0px';
             }
 
             // handler
             var topHandler = wrapper.children('.pixe-padding-resize.pixe-top');
             var topPadding = getPadding('top');
+            var topPaddingVar = $.pixeGetVariable(topPadding);
+
             if( topPadding ){
                 topHandler.css('padding-top', topPadding);
-                topHandler.find('input').val(topPadding + 'px');
-                if( topPadding < t.minimizeSize ){
+
+                if( topPaddingVar ){
+                    topHandler.find('input').val(topPaddingVar);
+                }else{
+                    topHandler.find('input').val(topPadding);
+                }
+                if( parseInt(topPadding) < t.minimizeSize ){
                     topHandler.addClass('pixe-minimize');
                 }else{
                     topHandler.removeClass('pixe-minimize');
@@ -394,10 +416,16 @@
 
             var bottomHandler = wrapper.children('.pixe-padding-resize.pixe-bottom');
             var bottomPadding = getPadding('bottom');
+            var bottomPaddingVar = $.pixeGetVariable(bottomPadding);
+
             if( bottomPadding){ 
                 bottomHandler.css('padding-top', bottomPadding);
-                bottomHandler.find('input').val(bottomPadding + 'px');
-                if( bottomPadding < t.minimizeSize ){
+                if( bottomPaddingVar ){
+                    bottomHandler.find('input').val(bottomPaddingVar);
+                }else{
+                    bottomHandler.find('input').val(bottomPadding);
+                }
+                if( parseInt(bottomPadding) < t.minimizeSize ){
                     bottomHandler.addClass('pixe-minimize');
                 }else{
                     bottomHandler.removeClass('pixe-minimize');

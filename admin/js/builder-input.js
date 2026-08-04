@@ -10,13 +10,6 @@
         }
     }
 
-    $.pixeBuilderSearchBox = function(placeholder = 'Search'){
-        var search = $('<div class="pixe-admin-settings-search" ></div>');
-        search.append('<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.67819 0C2.5422 0 0 2.53705 0 5.66667C0 8.79627 2.5422 11.3333 5.67819 11.3333C7.00514 11.3333 8.22662 10.8784 9.19311 10.1173L12.4156 13.3333C12.6766 13.5937 13.0995 13.5937 13.3604 13.3333C13.6213 13.073 13.6213 12.6509 13.3604 12.3905L10.1378 9.17453C10.9005 8.20993 11.3564 6.991 11.3564 5.66667C11.3564 2.53705 8.81414 0 5.67819 0ZM1.33604 5.66667C1.33604 3.27343 3.28007 1.33333 5.67819 1.33333C8.07625 1.33333 10.0203 3.27343 10.0203 5.66667C10.0203 6.86347 9.535 7.94587 8.74847 8.7308C7.96202 9.51573 6.87742 10 5.67819 10C3.28007 10 1.33604 8.05993 1.33604 5.66667Z" fill="var(--pixe--svg--color, #BBBEC9)"/></svg>');
-        search.append('<input type="text" value="" placeholder="' + $.pixeEscAttr(placeholder) + '" />');
-        return search;
-    },
-
     // item icon
     $.pixeBuilderElementIcon = function(type){
         if( type.charAt(0) == '<' ) return type;
@@ -1552,6 +1545,18 @@
                 },
             }
         },
+        'propagate-hover-color': {
+            'title': 'Propagate Hover Color',
+            'options': {
+                'propagate-hover': {
+                    'title': 'Enable',
+                    'type': 'checkbox',
+                    'default': 'no',
+                    'width': '1-1',
+                    'description-bottom': 'Applies hover color only to child elements that support hover color styling'
+                }
+            }
+        },
         'transform': {
             'title': 'Transform',
             'device-selector': true,
@@ -1702,6 +1707,7 @@
                 'animation': 'animation',
                 'scroll-motion': 'scroll-motion',
                 'content-hover-animation': 'content-hover-animation',
+                'propagate-hover-color': 'propagate-hover-color',
                 'save-block': 'save-block'
             },
         }
@@ -1872,6 +1878,7 @@
                 'transform': 'transform',
                 'animation': 'animation',
                 'content-hover-animation': 'content-hover-animation',
+                'propagate-hover-color': 'propagate-hover-color',
                 'save-block': 'save-block'
             },
         }

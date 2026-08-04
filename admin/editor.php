@@ -166,6 +166,7 @@
                 'siteTitle' => get_bloginfo('name'),
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'adminUrl' => admin_url('admin.php'),
+                'aiConnectorUrl' => admin_url('options-connectors.php'),
                 'nonce' => wp_create_nonce('pixe-editor'),
                 'previewUrl' => add_query_arg(array('pixe_preview' => 'true'), get_permalink($this->id)),
                 'syncedBlockUrl' => Pixe_Builder::get_template_edit_url('PIXE_TEMPLATE_ID', 'template_part', 'synced_block'),
@@ -178,7 +179,7 @@
 
             // right click settings
             $general_settings = get_option('pixe_general', array());
-            if( !empty($general_settings['tools']) && in_array('disable-pb-right-click', $general_settings['tools']) ){
+            if( !empty($general_settings['context-menu']) && $general_settings['context-menu'] == 'no' ){
                 $ret['disableContextMenu'] = true;
             }
 

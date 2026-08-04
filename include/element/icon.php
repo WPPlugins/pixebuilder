@@ -39,6 +39,11 @@
             
             $ret = '';
             if( !empty($settings['icon']['icon']) ){
+                // background filter
+                if( !empty($settings['background']) ){
+                    pixe_set_background_color_filter($settings['background']);
+                }
+
                 $link_tag = pixe_get_link_tag($settings['link'], array(
                     'default-link-to' => 'custom'
                 ));

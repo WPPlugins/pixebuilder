@@ -46,8 +46,15 @@
                 }
 
                 $title_atts = array();
+                $side_text_atts = array();
                 if( !empty($settings['title-typo']['preset']) ){
                     $title_atts['typo-preset'] = $settings['title-typo']['preset'];
+                }
+                if( !empty($settings['typo']['title']['preset']) ){
+                    $title_atts['typo-preset'] = $settings['typo']['title']['preset'];
+                }
+                if( !empty($settings['typo']['side-text']['preset']) ){
+                    $side_text_atts['typo-preset'] = $settings['typo']['side-text']['preset'];
                 }
                 
                 $type = 'accordion';
@@ -58,17 +65,37 @@
                 }
                 
                 foreach( $settings['_tab'] as $index => $tab ){
+
+                    // active class
                     $active_class = '';
                     if( $type == 'accordion' && $index == 0 ){
                         $active_class = ' pixe-active';
                     }else if( $type == 'toggle' && !empty($tab['data']['toggle']['open']) ){
                         $active_class = ' pixe-active';
                     }
+
+                    // side text
+                    $side_text = '';
+                    if( !empty($tab['data']['toggle']['side-text']) ){
+                        $side_text = '<div class="pixe-accordion-side-text" ' . pixe_get_data_atts($side_text_atts) . ' >' . esc_html($tab['data']['toggle']['side-text']) . '</div>';
+                    }
                     
                     $ret .= '<div class="pixe-accordion' . esc_attr($active_class) . '" >';
                     $ret .= '<div class="pixe-accordion-title" ' . pixe_get_data_atts($title_atts) . ' >';
                     $ret .= $plus_icon . $minus_icon;
+                    if( !empty($side_text) ){
+                        $ret .= '<span class="pixe-text-wrap" >';
+                    }
+                    if( !empty($side_text) && empty($tab['data']['toggle']['side-text-position']) ){
+                        $ret .= $side_text;
+                    }
                     $ret .= '<' . $title_tag . ' class="pixe-text" > ' . $tab['title'] . '</' . $title_tag . '>';
+                    if( !empty($side_text) && !empty($tab['data']['toggle']['side-text-position']) ){
+                        $ret .= $side_text;
+                    }
+                    if( !empty($side_text) ){
+                        $ret .= '</span>';
+                    }
                     $ret .= '</div>';
                     $ret .= '<div class="pixe-accordion-content" >';
                     if( !empty($tab['content']) ){
@@ -90,13 +117,14 @@
 ?>
 .pixe-accordion-title{ position: relative; display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0px; font-weight: 500; cursor: pointer;
     background-position: center; background-size: cover; transition: color 300ms, background 300ms; }
-.pixe-accordion-title .pixe-icon{ flex-shrink: 0; color: var(--pixe--color--primary); fill: var(--pixe--color--primary); }
+.pixe-accordion-title .pixe-icon{ align-items: center; justify-content: center; flex-shrink: 0; color: var(--pixe--color--primary); fill: var(--pixe--color--primary); }
 .pixe-accordion-title .pixe-minus{ display: none; }
-.pixe-accordion-title .pixe-plus{ display: block; }
+.pixe-accordion-title .pixe-plus{ display: flex; }
+.pixe-accordion-title .pixe-text-wrap{ display: flex; align-items: center; gap: 5px; }
 .pixe-accordion-title .pixe-text{ margin: 0; color: var(--pixe--color--heading); }
 .pixe-accordion-content{ display: none; background-position: center; background-size: cover; transition: background 300ms; }
 .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-plus{ display: none; }
-.pixe-accordion.pixe-active > .pixe-accordion-title .pixe-minus{ display: block; }
+.pixe-accordion.pixe-active > .pixe-accordion-title .pixe-minus{ display: flex; }
 .pixe-accordion.pixe-active > .pixe-accordion-content{ display: block; }
 <?php
     }

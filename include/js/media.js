@@ -131,35 +131,52 @@
         if( !layout ) return '';
 
         var ret = '';
+        var imgAtts = {
+            'min-width': layout[device + 'min-width'],
+            'width': layout[device + 'max-width']
+        };
+        var imgTagAtts = {};
+        var linkAtts = {};
 
         // image alignment
         ret += $.pixeSetCss(id, {
             'justify-content': layout[device + 'alignment']
-        })
-        ret += $.pixeSetCss(id + ' .pixe-image', {
-            'min-width': layout[device + 'min-width'],
-            'width': layout[device + 'max-width']
         });
+
         if( layout[device + 'max-width'] ){
-            ret += $.pixeSetCss(id + ' .pixe-image img', {
-                'width': '100%'
-            });
+            imgTagAtts['width'] = '100%';
         }
 
         // image ratio
         if( layout[device + 'image-ratio'] ){
-            var ratio = $.pixeGetAspectRatio(layout[device + 'image-ratio'], layout[device + 'custom-ratio']);
-            ret += $.pixeSetCss(id + ' .pixe-image', {
-                'aspect-ratio': ratio,
-                'width': (!device && !layout['max-width'])? '100%': ''
-            });
-            ret += $.pixeSetCss(id + ' .pixe-image img', {'custom': 'position: absolute; width: 100%; height: 100%; object-fit: cover; ' + $.pixeGetCss('object-position', {
+            imgAtts['aspect-ratio'] = $.pixeGetAspectRatio(layout[device + 'image-ratio'], layout[device + 'custom-ratio']);
+            
+            if( !device ){
+                if( !layout['max-width'] ){
+                    imgAtts['width'] = '100%';
+                } 
+            }else if( device == 'tablet-' ){
+                if( !layout['max-width'] && !layout['tablet-max-width'] ){
+                    imgAtts['width'] = '100%';
+                }
+            }else if( device == 'mobile-' ){
+                if( !layout['max-width'] && !layout['tablet-max-width'] && !layout['mobile-max-width'] ){
+                    imgAtts['width'] = '100%';
+                }
+            }
+            
+            imgTagAtts['custom'] = 'position: absolute; width: 100%; height: 100%; object-fit: cover; ' + $.pixeGetCss('object-position', {
                 'position': layout[device + 'position'],
                 'pos-x': layout[device + 'pos-x'],
                 'pos-y': layout[device + 'pos-y']
-            })});
-            ret += $.pixeSetCss(id + ' .pixe-image a', {'display': 'block', 'width': '100%', 'height': '100%'});
+            });
+
+            linkAtts = {'display': 'block', 'width': '100%', 'height': '100%'};
         }
+
+        ret += $.pixeSetCss(id + ' .pixe-image', imgAtts);
+        ret += $.pixeSetCss(id + ' .pixe-image img', imgTagAtts);
+        ret += $.pixeSetCss(id + ' .pixe-image a', linkAtts);
 
         return ret;
     }
@@ -1012,7 +1029,7 @@
         $.pixeAddCss(item, 'item',  mobileCss, 'mobile');
 
         // lightbox dependency
-        $.pixeAddLightboxDependency(item, link['link-to'], 'image-lb');
+        $.pixeAddLightboxDependency(item, link['link-to'], 'none');
         $.pixeAddPopupDependency(item, link['link-to'], link['popup']);
 
         $.pixeItem.renderCss(item);

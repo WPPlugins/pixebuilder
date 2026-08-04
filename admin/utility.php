@@ -26,10 +26,25 @@
         $ai = get_option('pixe_ai', array());
 
         return array(
-            'gemini' => empty($ai['gemini-key'])? '': 1,
-            'gpt' => empty($ai['gpt-key'])? '': 1,
+            'providers' => pixe_list_wp_ai_providers(),
             'default-language' => empty($ai['default-language'])? '': $ai['default-language']
         );
+    }
+    function pixe_list_wp_ai_providers(){
+        $providers = array();
+
+        if( function_exists('wp_get_connectors') ){
+            $connectors = wp_get_connectors();
+            if( !empty($connectors) ) {
+                foreach( $connectors as $key => $settings ){
+                    if( WordPress\AiClient\AiClient::isConfigured($key) ){
+                        $providers[] = $key;
+                    }
+                }
+            }
+        }
+
+        return $providers;
     }
 
     // get unspalsh data
@@ -264,6 +279,7 @@
                 'width'               => array(),
                 'height'              => array(),
                 'style'               => array(),
+                'fill'                => array(),
                 'viewbox'             => array(), 
                 'preserveaspectratio' => array(),
             ),
@@ -942,6 +958,10 @@
                     wp_enqueue_script('pixe-google-font', PIXE_URL . '/admin/js/google-font.min.js', array('jquery'), PIXE_VERSION, true);
                     wp_enqueue_script('pixe-typo-settings', PIXE_URL . '/admin/js/typo-settings.js', array('jquery'), PIXE_VERSION, true);
                     break;
+                
+                case 'variable-preset':
+                    wp_enqueue_script('pixe-variable-settings', PIXE_URL . '/admin/js/variable-settings.js', array('jquery'), PIXE_VERSION, true);
+                    break;
 
                 case 'site-settings':
                     wp_enqueue_script('pixe-prebuilt-page', PIXE_URL . '/admin/js/prebuilt-page.min.js', array(), PIXE_VERSION, true);
@@ -955,6 +975,7 @@
                     
                 case 'plugin-option':
                     wp_enqueue_script('pixe-plugin-option', PIXE_URL . '/admin/js/plugin-option.js', array('jquery'), PIXE_VERSION, true);
+                    wp_enqueue_script('pixe-variable-settings', PIXE_URL . '/admin/js/variable-settings.js', array('jquery'), PIXE_VERSION, true);
 
                     do_action('pixe_enqueue_plugin_option_scripts');
                     break;
@@ -975,12 +996,12 @@
 
                 case 'builder':
                     wp_enqueue_style('pixe-builder', PIXE_URL . '/admin/css/builder.css', array(), PIXE_VERSION);
-                    pixe_enqueue_icons(array('font-awesome', 'material-symbols'));
+                    pixe_enqueue_icons(array('font-awesome', 'material-symbols', 'lucide'));
                     break;
 
                 case 'editor':
                     wp_enqueue_style('pixe-editor', PIXE_URL . '/admin/css/editor.css', array(), PIXE_VERSION);
-                    pixe_enqueue_icons(array('font-awesome', 'material-symbols'));
+                    pixe_enqueue_icons(array('font-awesome', 'material-symbols', 'lucide'));
                     break;
 
                 case 'preset':
@@ -1009,6 +1030,10 @@
                 
                 case 'material-symbols':
                     wp_enqueue_style('material-symbols', PIXE_URL . '/plugins/materialsymbol/outlined.min.css', array(), PIXE_VERSION);
+                    break;
+                
+                case 'lucide':
+                    wp_enqueue_style('lucide', PIXE_URL . '/plugins/lucide/lucide.css', array(), PIXE_VERSION);
                     break;
             }
         }

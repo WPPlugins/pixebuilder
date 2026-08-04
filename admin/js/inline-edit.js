@@ -187,6 +187,14 @@
                     textAlign: settings[device + slug + '-text-align'],
                     selectorCustom: $.pixeGetTextColorCss(settings[device + slug + '-color'])
                 }, device);
+
+                // hover color
+                ret += $.pixeSetCss($.pixeGetHoverSelector(id + ' .pixe-inline-icon:hover', item), {
+                    color: icon[device + 'color-hover']
+                });
+                ret += $.pixeSetCss($.pixeGetHoverSelector(id + ' .pixe-inline:hover', item), {
+                    custom: $.pixeGetTextColorCss(settings[device + slug + '-color'], undefined, '-hover')
+                });
                 
                 return ret;
             }
@@ -627,7 +635,6 @@
                         if( t.type == 'content' ) return;
                         var iconData = $.pixeInlineContent.getVal(t.target, 'icon');
                         new $.pixeStyleSelector({
-                            popupPosition: 'top-center',
                             target: button,
                             type: 'inline-icon',
                             obj: {'': $.pixeClone(iconData)},
@@ -886,6 +893,7 @@
                         break;
 
                     case 'color':
+                        var ssType = 'inline-color';
                         var tagName = 'span';
                         var styleName = ['color', 'text-shadow', 'background', 'text-stroke'];
                         var colorButton = t.elem.find('[data-action="color"]').children('span');
@@ -897,6 +905,7 @@
                         var colorTag = $();
 
                         if( $.pixeRange.isSinglePoint($.pixeRange.current) ){
+                            ssType = 'link-color';
                             if( dataNode.length ){
                                 colorTag = dataNode;
                             }else{
@@ -921,7 +930,7 @@
 
                         // popup
                         new $.pixeStyleSelector({
-                            type: 'inline-color',
+                            type: ssType,
                             target: button,
                             obj: {'': style},
                             onChange: function(value){
@@ -2142,7 +2151,9 @@
                     content.attr('data-tab-slug', slug);
                     content.attr('data-tab-type', 'container');
                     content.addClass('pixe-tab-container');
-                    if( value && value.length ){ content.append($.pixeEditor.render(value)); }
+                    if( value && value.length ){ 
+                        $.pixeEditor.render(value, undefined, undefined, content); 
+                    }
                     if( extraClass ){ content.addClass(extraClass); }
                     $.pixeItem.setTabContainerStatus(content);
                     return content;

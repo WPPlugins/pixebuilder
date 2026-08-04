@@ -16,12 +16,18 @@
 ?>
 <div class="pixe-plugin-settings-content" >
     <div class="pixe-plugin-settings-content-option" >
-        <div class="pixe-plugin-settings-area" id="pixe-plugin-settings-area" data-type="general" data-value="<?php
-            $general_settings = get_option('pixe_general', array());
-            if( !empty($general_settings) ){
-                echo esc_attr(json_encode($general_settings));
-            }
-        ?>" ></div>
+        <div class="pixe-plugin-settings-content-inner" >
+            <div class="pixe-plugin-settings-tab-head" >
+                <div class="pixe-title" ><?php esc_html_e('General', 'pixebuilder'); ?></div>
+                <div class="pixe-description" ><?php esc_html_e('Configure how PixeBuilder behaves across your site.', 'pixebuilder'); ?></div>
+            </div>
+            <div class="pixe-plugin-settings-area" id="pixe-plugin-settings-area" data-type="general" data-value="<?php
+                $general_settings = get_option('pixe_general', array());
+                if( !empty($general_settings) ){
+                    echo esc_attr(json_encode($general_settings));
+                }
+            ?>" ></div>
+        </div>
     </div>
 </div>
 <?php

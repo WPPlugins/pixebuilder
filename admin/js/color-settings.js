@@ -387,7 +387,7 @@
 
                 new $.pixeStyleSelector({
                     target: $(this),
-                    type: 'edit-color',
+                    type: 'edit-color-variable',
                     obj: {'': {color: presetItem.data('value')}},
                     onChange: function(value){
                         var color = $.pixeGetColor(value.color);
