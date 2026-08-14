@@ -388,10 +388,12 @@
             }
 
             $colors['active-preset'] = $term_slug;
-            $colors['presetOrder'][] = $term_slug;
             $colors['preset'][$term_slug] = $data['color'];
             $colors['preset'][$term_slug]['label'] = $term_title;
-
+            if( !in_array($term_slug, $colors['presetOrder']) ){
+                $colors['presetOrder'][] = $term_slug;
+            }
+            
             update_option('pixe_colors', $colors);
         }
 

@@ -527,6 +527,7 @@ body.pixe-template-header .pixe-item-toolbar .pixe-action{ display: block; }
 .pixe-item-tab-title:hover .pixe-tab-settings{ opacity: 1; }
 .pixe-item.pixe-focus .pixe-item-tab-title .pixe-tab-new,
 .pixe-item.pixe-focus .pixe-item-tab-title .pixe-tab-settings{ opacity: 1; }
+.pixe-item-accordion .pixe-tab-container{ width: 100%; }
 .pixe-item-accordion .pixe-tab-controls{ position: absolute; left: 50%; margin-top: -5px; padding: 10px 40px 0px; transform: translateX(-50%); }
 .pixe-item-accordion:hover .pixe-tab-controls{ opacity: 1; z-index: 9999; }
 .pixe-accordion-title .pixe-tab-data{ top: 5px; left: 5px; right: auto; }

@@ -1025,6 +1025,7 @@
         foreach( $icons as $icon ){
             switch( $icon ){
                 case 'font-awesome':
+                    wp_deregister_style('font-awesome');
                     wp_enqueue_style('font-awesome', PIXE_URL . '/plugins/fontawesome/fontawesome.min.css', array(), PIXE_VERSION);
                     break;
                 

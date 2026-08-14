@@ -119,7 +119,7 @@
             // for running script data
             if( t.ignoreAjaxRequest ){
                 if( ajaxSettings && typeof(ajaxSettings.onUpdate) == 'function' ){
-                    options.onUpdate(item.children('.pixe-item-content'));
+                    ajaxSettings.onUpdate(item.children('.pixe-item-content'));
                 }
                 return;
             }

@@ -1001,7 +1001,12 @@
 
         function layoutCss(device = ''){
             var ret = '';
-            
+
+            // image spacing
+            ret += $.pixeSetCss(id + ' .pixe-image', {
+                'margin': settings['spacing']? settings['spacing'][device + 'margin']: ''
+            });
+
             // image layout
             ret += $.pixeImageLayoutStyle(id, settings['layout'], device);
             
@@ -1040,6 +1045,7 @@
         var html = '';
         html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="image"' });
         html += $.pixeGetAdminIcon('option-crop', { class: 'pixe-action', data: 'data-action="layout"' });
+        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces"' });
         html += $.pixeGetAdminIcon('option-overlay', { class: 'pixe-action', data: 'data-action="overlay"' });
         html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
         html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="color"' });
@@ -1061,6 +1067,9 @@
             if( action == 'image' ){
                 ssType = 'image';
                 ssSlug = false;
+            }else if( action == 'spaces' ){
+                ssType = 'margin';
+                ssSlug = 'spacing';
             }else if( action == 'layout' ){
                 ssType = 'single-image-layout';
                 ssSlug = 'layout';

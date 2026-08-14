@@ -341,6 +341,7 @@
                 var newTd = pixeGetTableCell({
                     content: newContent
                 });
+                $.pixeEditor.setStatus(newTd);
                 newTd.insertAfter($(this).children('td').last());
 
                 pixeSetTableControls(item);
@@ -360,6 +361,7 @@
                 var newTd = pixeGetTableCell({
                     content: newContent
                 });
+                $.pixeEditor.setStatus(newTd);
                 newTd.appendTo(newTr);
             }
             newTr.insertAfter(lastTr);
@@ -436,6 +438,7 @@
                             data: copyData, 
                             content: copyContent
                         });
+                        $.pixeEditor.setStatus(newTd);
                         newTd.insertAfter($(this));
                     });
                 }else if( action == 'remove' ){
@@ -489,6 +492,7 @@
                             data: copyData, 
                             content: copyContent
                         });
+                        $.pixeEditor.setStatus(newTd);
                         newTd.appendTo(newTr);
 
                         pixeSetTableControls(item);
@@ -999,8 +1003,10 @@
 
                 var tabSettings = $.pixeClone(settings._tab[index]);
                 tabSettings.content = $.pixeClone($.pixeGetEditorVal(content));
+                $.pixeEditor.setUniqueIdData(tabSettings.content);
 
                 var newContent = getAccordion(settings, tabSettings);
+                $.pixeEditor.setStatus(newContent);
                 newContent.insertAfter(accordion);
 
                 // update history
@@ -1576,11 +1582,15 @@
             case 'title-tag':
                 var tabData = settings._tab;
                 var tabTitle = container.children('.pixe-tab-title');
-                var activeIndex = tabTitle.children('.pixe-active').index();
-                tabTitle.empty();
+                var activeIndex = tabTitle.children('.pixe-text-wrap').children('.pixe-active').index();
+
+                var tabTextWrap = $('<div class="pixe-text-wrap" ></div>');
                 for( var i in tabData ){
-                    tabTitle.append(getTabTitle(settings, i, tabData[i].title, tabData[i].data, i == activeIndex));
+                    tabTextWrap.append(getTabTitle(settings, i, tabData[i].title, tabData[i].data, i == activeIndex));
                 }
+
+                tabTitle.empty();
+                tabTitle.append(tabTextWrap);
                 tabTitle.append(getTitleSettings());
                 break; 
 
@@ -1595,6 +1605,8 @@
                 pixeResetTabState(tabTitle, tabContent);
                 break;
         }
+
+        console.log(type);
 
         pixeSetTabStyle(item);
     }
@@ -1776,6 +1788,7 @@
                 $.pixeEditor.setUniqueIdData(contentSettings);
 
                 var newContent = getTabContent(99, contentSettings);
+                $.pixeEditor.setStatus(newContent);
                 newContent.insertAfter(content);
 
                 // reset active tab & update tab id

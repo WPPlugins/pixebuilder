@@ -2,6 +2,84 @@
     "use strict";
     const { __, _x, sprintf } = wp.i18n;
 
+    // counter
+    $.pixeStyleSelectorOption['counter-settings'] = {
+        'title': 'Counter Settings',
+        'device-selector': true,
+        'options': {
+            'start-number': {
+                'title': 'Start Number',
+                'type': 'range-input',
+                'min': 0,
+                'max': 10000,
+                'width': '1-2',
+                'device-selector': false,
+            },
+            'end-number': {
+                'title': 'End Number',
+                'type': 'range-input',
+                'min': 0,
+                'max': 10000,
+                'width': '1-2',
+                'device-selector': false,
+            },
+            'thousand-separator': {
+                'title': 'Thousand Sep',
+                'type': 'text',
+                'width': '1-2',
+                'device-selector': false,
+            },
+            'decimal-separator': {
+                'title': 'Decimal Sep',
+                'type': 'text',
+                'width': '1-2',
+                'device-selector': false,
+            },
+            'prefix': {
+                'title': 'Prefix',
+                'type': 'text',
+                'width': '1-2',
+                'device-selector': false,
+            },
+            'suffix': {
+                'title': 'Suffix',
+                'type': 'text',
+                'width': '1-2',
+                'device-selector': false,
+            },
+            'alignment': {
+                'title': 'Alignment',
+                'type': 'radioicon',
+                'options': 'alignment',
+                'width': '1-2'
+            },
+            'gap': {
+                'title': 'Pre/Suffix Spacing',
+                'type': 'range-input',
+                'range': 'margin',
+                'width': '1-1',
+            },
+            'number-color': {
+                'title': 'Number Color',
+                'type': 'colordisplay',
+                'color-type': 'inline-color',
+                'width': '1-2'
+            },
+            'prefix-color': {
+                'title': 'Prefix Color',
+                'type': 'colordisplay',
+                'color-type': 'inline-color',
+                'width': '1-2'
+            },
+            'suffix-color': {
+                'title': 'Suffix Color',
+                'type': 'colordisplay',
+                'color-type': 'inline-color',
+                'width': '1-2'
+            }
+        }
+    }
+
     // table of contents
     $.pixeStyleSelectorOption['toc-content-color'] = function(){
         return {

@@ -116,6 +116,8 @@
             return add_query_arg($args, $url);
         }
         public static function body_class($classes){
+            $classes[] = 'pixe-editor-body';
+
             if( isset($_REQUEST['pixe_preview_thumbnail']) ){ // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce not required: request performs read-only query.
                 $classes[] = 'pixe-preview';
                 $classes[] = 'pixe-preview-thumbnail';

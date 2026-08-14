@@ -1587,7 +1587,7 @@
                 var type = $(this).attr('data-tab');
                 
                 // open color settings
-                if( type == 'color' ){
+                if( type == 'preset' ){
                     if( $.pixeBuilder ){
                         $.pixeColorSettings.init();
                     }else{
@@ -5776,6 +5776,16 @@
                     'title': 'Padding',
                     'type': 'padding'
                 },
+                'margin': {
+                    'title': 'Margin',
+                    'type': 'margin'
+                }
+            }
+        },
+        'margin': {
+            'title': 'Spacing',
+            'device-selector': true,
+            'options': {
                 'margin': {
                     'title': 'Margin',
                     'type': 'margin'

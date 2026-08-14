@@ -125,7 +125,7 @@
 .pixe-accordion-content{ display: none; background-position: center; background-size: cover; transition: background 300ms; }
 .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-plus{ display: none; }
 .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-minus{ display: flex; }
-.pixe-accordion.pixe-active > .pixe-accordion-content{ display: block; }
+.pixe-accordion.pixe-active > .pixe-accordion-content{ display: flex; }
 <?php
     }
     \Pixe_Dependency::get()->register_style('accordion', 'Pixebuilder\Element\accordion_style');
@@ -142,11 +142,11 @@ $.fn.pixeItemAccordion = function(refreshAction = false){
     }
 
     function open(accordion){
-        accordion.children('.pixe-accordion-content').slideDown(300);
+        accordion.children('.pixe-accordion-content').css('display', 'flex').hide().slideDown(300);
         accordion.addClass('pixe-active');
     }
     function close(accordion){
-        accordion.children('.pixe-accordion-content').css('display', 'block').slideUp(300);
+        accordion.children('.pixe-accordion-content').css('display', 'flex').slideUp(300);
         accordion.removeClass('pixe-active');
     }
 

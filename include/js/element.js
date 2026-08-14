@@ -1235,7 +1235,7 @@
                 // divider type
                 if( !divider['style'] || ['solid', 'dashed', 'dotted', 'double'].indexOf(divider['style']) >= 0 ){
                     atts['border'] = {
-                        width: {bottom: (divider['height']? divider['height']: '2px')},
+                        width: {bottom: (divider['height']? divider['height']: '1px')},
                         style: (divider['style']? divider['style']: 'solid'),
                         color: divider['color']
                     };
@@ -2198,6 +2198,178 @@
         }
         
         return ret;
+    }
+
+    // counter
+    $.pixeRegisterElementRenderer('counter', pixeGetCounterRenderer);
+    function pixeGetCounterRenderer(item, type, subtype){
+        var container = item.children('.pixe-item-content');
+
+        function setCounterHtml(){
+            var settings = item.data('settings');
+            
+            container = item.children('.pixe-item-content');
+            container.empty();
+
+            if( settings.counter ){
+                var counter = settings.counter;
+                var number = $('<span class="pixe-number" ></span>');
+
+                if( counter['prefix'] ){
+                    container.append('<span class="pixe-prefix" >' + counter['prefix'] + '</span>');
+                }
+                if( counter['start-number'] || counter['end-number'] ){
+                    container.append(number);
+                    
+                    counter['start-number'] = counter['start-number']? counter['start-number']: 0;
+                    number.append(counter['start-number']);
+                    number.attr('data-start', counter['start-number']);
+                    number.attr('data-end', counter['end-number']); 
+                    number.attr('data-ts', counter['thousand-separator']);
+                    number.attr('data-ds', counter['decimal-separator']);
+                }
+                if( counter['suffix'] ){
+                    container.append('<span class="pixe-suffix" >' + counter['suffix'] + '</span>');
+                }
+            }
+
+            if( !container.children().length ){
+                container.append('<span class="pixe-number" >100</span>');
+            }
+
+            if( $.pixeCounter ){
+                container.pixeCounter();
+            }
+        }
+
+        switch(type){
+            case 'item':
+                setCounterHtml();
+
+                if( typeof(pixePP) !== 'undefined' && pixePP.active ){
+                    container.off().on('click', function(){
+                        new $.pixeStyleSettings({
+                            target: $(this),
+                            content: pixeGetCounterSettings(item)
+                        });
+                    });
+                }
+                break;
+
+            case 'counter':
+                if( subtype && ['start-number', 'end-number', 'thousand-separator', 'decimal-separator', 'prefix', 'suffix'].indexOf(subtype) >= 0 ){
+                    setCounterHtml();
+                }
+                break;
+        }
+
+        pixeGetCounterStyle(item);
+    }
+    function pixeGetCounterSettings(item){
+
+        // create element
+        var content = $('<div class="pixe-ssettings" ></div>');
+        var html = '';
+        html += $.pixeGetAdminIcon('option-counter', { class: 'pixe-action', data: 'data-action="counter"' });
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
+        html += '<div class="pixe-divider" ></div>';
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
+        content.append(html);
+
+        // bind
+        $.pixeStyleSettingsAction(item, content);
+        content.on('click', '.pixe-action', function(){
+            var settings = item.data('settings');
+            var button = $(this);
+            var action = $(this).attr('data-action');
+            var itemHistory = new $.pixeEditHistory(item);
+
+            if( action == 'typo' ){
+                new $.pixeStyleSelector({
+                    obj: settings,
+                    slug: 'typo',
+                    target: button, 
+                    targetArea: item.children('.pixe-item-content'),
+                    type: 'typography',
+                    title: 'Typo Settings',
+                    typoGroup: {
+                        'number': 'Number',
+                        'prefix': 'Prefix',
+                        'suffix': 'Suffix',
+                    },
+                    onChange: function(value, type){
+                        itemHistory.onChange('typo');
+                        pixeGetCounterStyle(item, 'typo')
+                    }
+                });
+
+            }else if( action == 'counter' ){
+                var ssType, ssSlug;
+                ssSlug = 'counter';
+                ssType = 'counter-settings';
+
+                new $.pixeStyleSelector({
+                    obj: settings,
+                    slug: ssSlug,
+                    target: button, 
+                    targetArea: item.children('.pixe-item-content'),
+                    type: ssType,
+                    onChange: function(value, type){
+                        itemHistory.onChange(ssSlug);
+                        pixeGetCounterRenderer(item, ssSlug, type);
+                    }
+                });
+            }      
+        });
+
+        return content
+    }
+    function pixeGetCounterStyle(item){
+        var container = item.children('.pixe-item-content');
+        var settings = item.data('settings');
+        var id = '[data-id="' + settings._id + '"]';
+        var css = '', tabletCss = '', mobileCss = '';
+
+        var counter = settings.counter? settings.counter: {};
+        var typo = settings.typo? settings.typo: {};
+        function getCss(device){
+            var ret = '';
+            
+            ret += $.pixeSetCss(id , {
+                'text-align': counter[device + 'alignment'],
+            });
+            ret += $.pixeSetCss(id + ' .pixe-number', {
+                'custom': $.pixeGetTextColorCss(counter[device + 'number-color']) + $.pixeTypoStyle.getPresetCss(typo.number, device),
+            });
+            ret += $.pixeSetCss(id + ' .pixe-prefix', {
+                'margin-right': counter[device + 'gap'],
+                'custom': $.pixeGetTextColorCss(counter[device + 'prefix-color']) + $.pixeTypoStyle.getPresetCss(typo.prefix, device)
+            });
+            ret += $.pixeSetCss(id + ' .pixe-suffix', {
+                'margin-left': counter[device + 'gap'],
+                'custom': $.pixeGetTextColorCss(counter[device + 'suffix-color']) + $.pixeTypoStyle.getPresetCss(typo.suffix, device)
+            });
+
+            return ret;
+        }
+
+        css += getCss('');
+        tabletCss += getCss('tablet-');
+        mobileCss += getCss('mobile-');
+
+        // typo preset
+        $.pixeTypoStyle.setPresetData(container.find('.pixe-number'), typo.number);
+        $.pixeTypoStyle.setPresetData(container.find('.pixe-prefix'), typo.prefix);
+        $.pixeTypoStyle.setPresetData(container.find('.pixe-suffix'), typo.suffix);
+        $.pixeAddTypoDependency(item, [typo.number, typo.prefix, typo.suffix]);
+
+        // item css
+        $.pixeAddCss(item, 'item',  css);
+        $.pixeAddCss(item, 'item',  tabletCss, 'tablet');
+        $.pixeAddCss(item, 'item',  mobileCss, 'mobile');
+
+        $.pixeItem.renderCss(item);
     }
 
 })(jQuery);	

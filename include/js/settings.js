@@ -1387,6 +1387,11 @@
                     'title': 'Image Settings',
                     'options': 'single-image-layout',
                 },
+                'margin': {
+                    'slug': 'spacing',
+                    'title': 'Image Margin',
+                    'options': 'margin'
+                },
                 'overlay-content': {
                     'slug': 'overlay',
                     'title': 'Overlay Content',

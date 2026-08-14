@@ -13,7 +13,7 @@
 :root{ 
     --pixe--content--width: <?php echo esc_html(pixe_get_settings('content-width', '1140px')); ?>;
     --pixe--body--background: <?php echo esc_html(pixe_get_settings('body-background', '#ffffff')); ?>; 
-    --pixe--content--background: <?php echo esc_html(pixe_get_settings('content-background', '#ffffff')); ?>;
+    --pixe--content--background: <?php echo esc_html(pixe_get_settings('content-background', 'transparent')); ?>;
     --pixe--color--placeholder: var(--pixe--color--text);
 }
 html body{ background: var(--pixe--body--background); margin: 0; }
@@ -239,10 +239,12 @@ h4.pixe-inline, h5.pixe-inline, h6.pixe-inline{ margin-bottom: 0; }
 .pixe-heading .pixe-text{ margin-bottom: 0; color: var(--pixe--color--heading); }
 .pixe-heading .pixe-text a{ color: var(--pixe--color--heading); }
 .pixe-item-title .pixe-inline{ color: var(--pixe--color--heading); }
+.pixe-item-counter{ white-space: nowrap; }
 .pixe-item-counter span{ font-size: 35px; color: var(--pixe--color--primary); }
 .pixe-item-video{ min-width: 150px; }
 .pixe-item-synced-block{ display: flex; flex-wrap: wrap; align-items: flex-start; }
 .pixe-item-table table{ width: 100%; margin-bottom: 0; }
+.pixe-item-image .pixe-image{ max-width: none; }
 
 /* woocommerce */
 .woocommerce span.onsale{ padding: 0; }

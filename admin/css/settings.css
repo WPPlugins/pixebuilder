@@ -108,6 +108,8 @@
 .pixe-plugin-license-content.pixe-inactive .pixe-button{ width: 280px; gap: 10px; justify-content: center; padding: 12px 20px; box-shadow: var(--pixe--admin--button-shadow); }
 .pixe-plugin-license-content.pixe-inactive .pixe-icon{ display: flex; align-items: center; justify-content: center; width: 80px; height: 80px; margin: -10px auto 30px; color: var(--pixe--admin--color, #0487ff);
     background: linear-gradient(135deg, #FDEDFD, #ECEAFF); border: 1px solid #D9D9F0; box-shadow: 0 16px 40px rgba(31, 27, 165, 0.14); border-radius: 18px; }
+.pixe-plugin-license-content.pixe-inactive .pixe-button-wrap{ display: flex; justify-content: center; gap: 10px; }
+.pixe-plugin-license-content.pixe-inactive .pixe-button-wrap .pixe-button{ width: 200px; }
 /* template */
 .pixe-plugin-settings-content .pixe-template-settings{ width: 100%; max-width: 1200px; }
 .pixe-plugin-settings-content .pixe-pro-notice.pixe-type-feature > .pixe-admin-icon{ background: linear-gradient( 135deg, #FDEDFD, #ECEAFF); 

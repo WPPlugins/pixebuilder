@@ -375,6 +375,30 @@
                 input.pixeCombobox();
                 container.append(input);
                 break;
+            case 'text-group':
+                input = $.pixeInputWrap({
+                    title: option.title,
+                    width: '1-1',
+                    content: $.pixeTextGroupInput({
+                        slug: slug,
+                        options: option.options,
+                        value: value
+                    })
+                });
+                container.append(input);
+                break;
+            case 'tab':
+                input = $.pixeInputWrap({
+                    title: option.title,
+                    width: '1-1',
+                    content: $.pixeTabInput({
+                        slug: slug,
+                        options: option.options,
+                        value: value
+                    })
+                });
+                container.append(input);
+                break;
             case 'text-ratio':
                 input = $.pixeInputWrap({
                     title: option.title + resetButton,
@@ -670,7 +694,9 @@
                     content: $.pixeCheckbox({ 
                         slug: slug,
                         value: value,
-                        defaultValue: option.default
+                        defaultValue: option.default,
+                        activeValue: option['active-value'],
+                        inActiveValue: option['inactive-value']
                     })
                 });
                 input.pixeResetValue();
@@ -753,6 +779,210 @@
 
         return input;
     }
+
+    // text group input
+    $.pixeTextGroupInput = function(settings){
+        settings = $.extend({
+            slug: '',
+            options: {},
+            value: undefined
+        }, settings);
+
+        var input = $('<div class="pixe-text-group-input" ></div>');
+        input.attr('data-slug', settings.slug);
+        input.data('value', settings.value);
+
+        var value = settings.value? settings.value: {};
+        for( var slug in settings.options ){
+            var option = settings.options[slug];
+            switch(option.type){
+                case 'text':
+                    input.append($.pixeInputWrap({
+                        title: option.title,
+                        content: $.pixeInput({
+                            innerSlug: slug,
+                            value: value[slug]
+                        }),
+                        width: option.width
+                    }));
+                    break;
+            }
+        }
+
+        input.on('change', '[data-inner-slug]', function(e){
+            e.preventDefault();
+            e.stopPropagation();
+
+            var data = {};
+            input.find('[data-inner-slug]').each(function(){
+                var input = $(this);
+                $.pixeSetData(data, input.attr('data-inner-slug'), $.pixeGetInputVal(input));
+            });
+
+            input.data('value', data).trigger('change');
+        });
+
+        return input;
+    }
+
+    // builder input tab
+    $.pixeTabInput = function(settings){
+        settings = $.extend({
+            slug: '',
+            options: {},
+            value: undefined
+        }, settings);
+
+        var tab = $('<div class="pixe-tab-input" ></div>');
+        tab.attr('data-slug', settings.slug);
+        tab.data('value', settings.value);
+
+        var tabContent = $('<div class="pixe-tab-input-area" ></div>');
+        tabContent.appendTo(tab);
+
+        var addNew = $('<div class="pixe-tab-input-new" >Add New</div>');
+        addNew.appendTo(tab);
+
+        function updateData(){
+            var data = [];
+
+            tabContent.children('.pixe-tab-input-item').each(function(){
+                var tabItem = $(this);
+                var value = {};
+
+                tabItem.find('[data-inner-slug]').each(function(){
+                    var input = $(this);
+                    $.pixeSetData(value, input.attr('data-inner-slug'), $.pixeGetInputVal(input));
+                });
+
+                tabItem.find('.pixe-tab-input-title').html(value.title? value.title: 'Tab');
+                data.push(value);
+            });
+
+            tab.data('value', data).trigger('change');
+        }
+
+        // get item
+        function setTabTitle(tabTitle, value){
+            if( value ){
+                tabTitle.html(value);
+            }else{
+                tabTitle.html('Tab');
+            }
+            tabTitle.append($.pixeGetAdminIcon('remove', {class: 'pixe-remove'}));
+        }
+        function getTabItem(value){
+            var tabItem = $('<div class="pixe-tab-input-item" ></div>');
+            var tabTitle = $('<div class="pixe-tab-input-title" ></div>');
+            tabTitle.appendTo(tabItem);
+            setTabTitle(tabTitle, value.title);
+
+            var tabContent = $('<div class="pixe-tab-input-content" ></div>');
+            tabContent.appendTo(tabItem);
+
+            for( var slug in settings.options ){
+                var option = settings.options[slug];
+                switch(option.type){
+                    case 'text':
+                        tabContent.append($.pixeInputWrap({
+                            title: option.title,
+                            content: $.pixeInput({
+                                innerSlug: slug,
+                                value: value[slug]
+                            }),
+                            width: '1-1'
+                        }));
+                        break;
+                    case 'textarea':
+                        tabContent.append($.pixeInputWrap({
+                            title: option.title,
+                            content: $.pixeTextarea({
+                                innerSlug: slug,
+                                value: value[slug]
+                            }),
+                            width: '1-1'
+                        }));
+                        break;
+                    case 'upload':
+                        tabContent.append($.pixeInputWrap({
+                            title: option.title,
+                            content: $.pixeUploadArea({
+                                innerSlug: slug,
+                                value: value[slug]
+                            }),
+                            width: '1-1'
+                        }));
+                        break;
+                    case 'checkbox': 
+                        tabContent.append($.pixeInputWrap({
+                            title: option.title,
+                            content: $.pixeCheckbox({ 
+                                innerSlug: slug,
+                                value: value[slug],
+                                defaultValue: option.default,
+                                activeValue: option['active-value'],
+                                inActiveValue: option['inactive-value']
+                            }),
+                            width: '1-1',
+                        }));
+                        break;
+                }
+            }
+
+            return tabItem;
+        }
+
+        // initialize value
+        if( settings.value ){
+            for( var i in settings.value ){
+                tabContent.append(getTabItem(settings.value[i]));
+            }
+        }
+
+        // events
+        tab.on('click', '.pixe-tab-input-title', function(){
+            var tabItem = $(this).closest('.pixe-tab-input-item');
+            
+            if( tabItem.hasClass('pixe-active') ){
+                tabItem.removeClass('pixe-active');
+            }else{
+                tabItem.addClass('pixe-active').siblings().removeClass('pixe-active');
+            }
+        });
+        tab.on('click', '.pixe-remove', function(e){
+            e.preventDefault();
+            e.stopPropagation();
+
+            var tabItem = $(this).closest('.pixe-tab-input-item');
+            tabItem.remove();
+            updateData();
+        });
+        addNew.on('click', function(){
+            var tabItem = getTabItem({});
+            tabContent.append(tabItem);
+            tabItem.addClass('pixe-active').siblings().removeClass('pixe-active');
+            updateData();
+        });
+
+
+        // update
+        tab.on('change', '[data-inner-slug]', function(e){
+            e.preventDefault();
+            e.stopPropagation();
+
+            updateData();
+
+            // if title is changed, update title
+            if( $(this).attr('data-inner-slug') == 'title' ){
+                var tabItem = $(this).closest('.pixe-tab-input-item');
+                var tabTitle = tabItem.children('.pixe-tab-input-title');
+                setTabTitle(tabTitle, $(this).val());
+            }
+        });
+
+        return tab;
+    }
+
     
     // bind save block
     $.fn.pixeSaveBlock = function(){
@@ -1455,16 +1685,19 @@
         settings = $.extend({
             slug: '',
             value: '',
-            defaultValue: 'no'
+            defaultValue: 'no',
+            activeValue: 'yes',
+            inActiveValue: 'no'
         }, settings);
 
         var html = '';
-        if( settings.defaultValue == 'yes' ){
+        if( settings.defaultValue == settings.activeValue ){
             html += '<div class="pixe-checkbox pixe-default-yes" >';
             html += '<label>';
-            html += '<input type="checkbox" value="no" ';
+            html += '<input type="checkbox" value="' + $.pixeEscAttr(settings.inActiveValue) + '" ';
             html += settings.slug? 'data-slug="' + $.pixeEscAttr(settings.slug) + '" ': '';
-            html += settings.value == 'no'? 'checked': '';
+            html += settings.innerSlug? 'data-inner-slug="' + $.pixeEscAttr(settings.innerSlug) + '" ': '';
+            html += settings.value == settings.inActiveValue? 'checked': '';
             html += ' />';
             html += '<span></span>';
             html += '</label>';
@@ -1472,9 +1705,10 @@
         }else{
             html += '<div class="pixe-checkbox pixe-default-no" >';
             html += '<label>';
-            html += '<input type="checkbox" value="yes" ';
+            html += '<input type="checkbox" value="' + $.pixeEscAttr(settings.activeValue) + '" ';
             html += settings.slug? 'data-slug="' + $.pixeEscAttr(settings.slug) + '" ': '';
-            html += settings.value == 'yes'? 'checked': '';
+            html += settings.innerSlug? 'data-inner-slug="' + $.pixeEscAttr(settings.innerSlug) + '" ': '';
+            html += settings.value == settings.activeValue? 'checked': '';
             html += ' />';
             html += '<span></span>';
             html += '</label>';
@@ -2380,6 +2614,7 @@
             html += '<input type="' + $.pixeEscAttr(settings.type) + '" ';
             html += (settings.value? 'value="' + $.pixeEscAttr(settings.value) + '" ': '');
             html += (settings.slug? 'data-slug= "' + $.pixeEscAttr(settings.slug) + '" ': '');
+            html += (settings.innerSlug? 'data-inner-slug= "' + $.pixeEscAttr(settings.innerSlug) + '" ': '');
             html += (settings.group? 'data-input-group= "' + $.pixeEscAttr(settings.group) + '" ': '');
             html += (settings.placeholder? 'placeholder="' + $.pixeEscAttr(settings.placeholder) + '"': '')
             html += ' />';
@@ -2396,12 +2631,14 @@
         settings = $.extend({
             class: '',
             slug: '',
+            innerSlug: '',
             value: '',
             placeholder: '',
         }, settings);
 
         var html  = '<textarea class="pixe-textarea ' + $.pixeEscAttr(settings.class? settings.class: '') + '" ';
             html += (settings.slug? 'data-slug= "' + $.pixeEscAttr(settings.slug) + '" ': '');
+            html += (settings.innerSlug? 'data-inner-slug= "' + $.pixeEscAttr(settings.innerSlug) + '" ': '');
             html += (settings.placeholder? 'placeholder="' + $.pixeEscAttr(settings.placeholder) + '"': '')
             html += ' >';
             html += $.pixeEscTextarea(settings.value? settings.value: '');
@@ -3119,6 +3356,7 @@
         settings = $.extend({
             class: '',
             slug: '',
+            innerSlug: '',
             value: '',
             title: 'Select from Media Library',
             caption: 'Choose or upload your media',
@@ -3129,6 +3367,7 @@
 
         var html  = '<div class="pixe-upload-area ' + $.pixeEscAttr(settings.class) + '" ';
             html += settings.slug? ' data-slug="' + $.pixeEscAttr(settings.slug) + '" ': '';
+            html += settings.innerSlug? ' data-inner-slug="' + $.pixeEscAttr(settings.innerSlug) + '" ': '';
             html += settings.value? ' data-value="' + $.pixeEscAttr(JSON.stringify(settings.value)) + '" ': '';
             html += settings.multiple? ' data-multiple="1" ': '';
             html += settings.mediaType? ' data-media-type="' + $.pixeEscAttr(settings.mediaType) + '" ': '';
@@ -3842,8 +4081,15 @@
         
         // update
         target.find(settings.selector + ' .pixe-options').each(function(){
-            $(this).empty().append(options);
-            $(this).closest('.pixe-combobox').trigger('initvalue');
+            var tab = $(this).attr('data-tab');
+
+            if( typeof(options) == 'object' && options[tab] ){
+                $(this).empty().append(options[tab]);
+                $(this).closest('.pixe-combobox').trigger('initvalue');
+            }else if( typeof(options) == 'string' ){
+                $(this).empty().append(options);
+                $(this).closest('.pixe-combobox').trigger('initvalue');
+            }
         });
     }
     $.pixeComboboxOption = {
