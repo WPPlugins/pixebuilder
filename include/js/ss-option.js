@@ -392,6 +392,43 @@
         }
     }
 
+    // side text
+    $.pixeStyleSelectorOption['side-text-layout'] = function(){
+        return {
+            'title': pixe_esc_html(__('Side Text Settings', 'pixebuilder')),
+            'device-selector': true,
+            'options': {
+                'v-align': {
+                    'title': 'Vertical Alignment',
+                    'type': 'radioicon',
+                    'options': 'v-alignment',
+                    'width': '1-1',
+                },
+                'h-align': {
+                    'title': 'Horizontal Alignment',
+                    'type': 'radioicon',
+                    'options': 'h-alignment',
+                    'width': '1-1',
+                },
+                'gap': {
+                    'title': 'Gap',
+                    'type': 'range-input',
+                    'range': 'margin',
+                    'width': '1-1',
+                },
+                'wrap': {
+                    'title': 'Text Wrap',
+                    'type': 'combobox',
+                    'options': {
+                        'wrap': pixe_esc_html(__('Wrap', 'pixebuilder')),
+                        'nowrap': pixe_esc_html(__('No Wrap', 'pixebuilder')),
+                    },
+                    'width': '1-1'
+                },
+            }
+        };
+    }
+
     // accordion
     $.pixeStyleSelectorOption['accordion-color'] = {
         'title': 'Text Color Settings',
@@ -480,7 +517,7 @@
                 'device-selector': false
             },
             'width': {
-                'title': ' Icon Size',
+                'title': 'Icon Size',
                 'type': 'range-input',
                 'range': 'font-size',
                 'width': '1-2',
@@ -496,7 +533,7 @@
                 'device-selector': false
             },
             'bg-width': {
-                'title': ' Icon Width',
+                'title': 'Icon Width',
                 'type': 'range-input',
                 'range': 'font-size',
                 'width': '1-2',
@@ -504,7 +541,7 @@
                 'device-selector': false
             },
             'bg-height': {
-                'title': ' Icon Height',
+                'title': 'Icon Height',
                 'type': 'range-input',
                 'range': 'font-size',
                 'width': '1-2',
@@ -1374,5 +1411,395 @@
             }
         }
     };
-     
-})(jQuery);	
+
+    // circular text
+    $.pixeStyleSelectorOption['circular-text'] = {
+        'title': 'Circular Text Settings',
+        'options': {
+            'text': {
+                'title': 'Text',
+                'type': 'textarea',
+                'top-description': 'Repeated around the circle. Keep 2-4 words',
+                'width': '1-1'
+            },
+            'separator': {
+                'title': 'Separator',
+                'type': 'combobox',
+                'options': {
+                    '': '• Bullet',
+                    'dot': '· Middle dot',
+                    'dash': '— Dash',
+                    'slash': '/ Slash',
+                    'star': '* Star',
+                    'none': 'None',
+                },
+                'width': '1-2',
+                'with-default': false
+            },
+            'repeat': {
+                'title': 'Repeat',
+                'type': 'combobox',
+                'options': {
+                    '': 'auto',
+                    '1x': '1x',
+                    '2x': '2x',
+                    '3x': '3x',
+                    '4x': '4x',
+                    '5x': '5x',
+                    '6x': '6x',
+                },
+                'width': '1-2',
+                'with-default': false
+            },
+            'facing': {
+                'title': 'Facing',
+                'type': 'combobox',
+                'options': {
+                    '': 'Outside',
+                    'inside': 'Inside',
+                },
+                'width': '1-2',
+                'with-default': false
+            },
+        }
+    }
+    $.pixeStyleSelectorOption['circular-text-icon'] = {
+        'title': 'Icon Settings',
+        'options': {
+            'icon': {
+                'title': 'Icon',
+                'type': 'icon',
+                'pointer-state': false,
+                'device-selector': false,
+            },
+            'width': {
+                'title': 'Icon Size',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-1',
+                'pointer-state': false,
+                'device-selector': false
+            },
+            'bg-width': {
+                'title': 'Icon BG Width',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-2',
+                'pointer-state': false,
+                'device-selector': false
+            },
+            'bg-height': {
+                'title': 'Icon BG Height',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-2',
+                'pointer-state': false,
+                'device-selector': false
+            },
+            'bg': {
+                'title': 'Icon BG Style',
+                'type': 'ssdisplay',
+                'ss-type': 'inline-bg-style',
+                'ss-icon': 'pixe-svg-color',
+                'width': '1-2'
+            },
+            'color': {
+                'title': 'Icon & Svg Color',
+                'type': 'colordisplay',
+                'width': '1-2',
+                'color-type': 'plain-color'
+            },
+        }
+    }
+    $.pixeStyleSelectorOption['circular-text-circle'] = {
+        'title': 'Circle Settings',
+        'options': {
+            'badge-size': {
+                'title': 'Badge Size',
+                'type': 'range-input',
+                'range': 'item-width',
+                'width': '1-2'
+            },
+            'bg-color': {
+                'title': 'BG Color',
+                'type': 'ssdisplay',
+                'ss-type': 'inline-bg-style',
+                'ss-icon': 'pixe-svg-color',
+                'width': '1-2'
+            },
+            'ring-width': {
+                'title': 'Ring Width',
+                'type': 'range-input',
+                'range': 'border',
+                'width': '1-2'
+            },
+            'ring-color': {
+                'title': 'Ring Color',
+                'type': 'colordisplay',
+                'color-type': 'plain-color',
+                'width': '1-2'
+            },
+            'ring-style': {
+                'title': 'Ring Style',
+                'type': 'combobox',
+                'options': {
+                    '': 'Solid',
+                    'dashed': 'Dashed',
+                    'dotted': 'Dotted',
+                    'double': 'Double',
+                },
+                'width': '1-2',
+                'with-default': false
+            },
+            'ring-inset': {
+                'title': 'Ring Inset',
+                'type': 'range-input',
+                'range': 'gap-minus',
+                'width': '1-2',
+                'with-default': false
+            },
+
+        }
+    }
+    $.pixeStyleSelectorOption['circular-text-animation'] = {
+        'title': 'Animation Settings',
+        'options': {
+            'rotate-text': {
+                'title': 'Rotate Text',
+                'type': 'checkbox',
+                'default': 'yes',
+                'width': '1-1'
+            },
+            'mode': {
+                'title': 'Mode',
+                'type': 'combobox',
+                'options': {
+                    '': 'Continuous Loop',
+                    'link': 'Scroll Linked'
+                },
+                'width': '1-1',
+                'with-default': false,
+                'condition': { 'rotate-text': '' }
+            },
+            'duration': {
+                'title': 'Duration Per Turn (ms)',
+                'type': 'range-input',
+                'min': 100,
+                'max': 10000,
+                'width': '1-1',
+                'condition': { 'mode': '', 'rotate-text': '' }
+            },
+            'scroll-speed': {
+                'title': 'Scroll Speed (ms)',
+                'type': 'range-input',
+                'min': 0,
+                'max': 200,
+                'decimal': 2,
+                'width': '1-1',
+                'condition': { 'mode': 'link', 'rotate-text': '' }
+            },
+            'direction': {
+                'title': 'Direction',
+                'type': 'combobox',
+                'options': {
+                    '': 'Clockwise',
+                    'counter-clockwise': 'Counter Clockwise'
+                },
+                'width': '1-1',
+                'with-default': false,
+                'condition': { 'rotate-text': '' }
+            },
+            'on-hover': {
+                'title': 'On Hover',
+                'type': 'combobox',
+                'options': {
+                    '': 'No Change',
+                    'pause': 'Pause',
+                    'reverse': 'Reverse',
+                    'speed-up': 'Speed Up'
+                },
+                'width': '1-1',
+                'with-default': false,
+                'condition': { 'rotate-text': '' }
+            }
+        }
+    }
+
+    // dismissible
+    $.pixeStyleSelectorOption['dismissible-settings'] = {
+        'title': 'Dismissible',
+        'type': 'tab',
+        'options': ['dismissible-behavior', 'dismissible-close', 'dismissible-position']
+    }
+    $.pixeStyleSelectorOption['dismissible-behavior'] = {
+        'title': 'Behavior',
+        'options': {
+            'enable-dismiss': {
+                'title': 'Enable Dismiss',
+                'type': 'checkbox',
+                'default': 'no',
+                'width': '1-1',
+                'description-bottom': 'Adds a close button and lets the visitor hide this container.'
+            },
+            'remember-choice': {
+                'title': 'Remember Choice',
+                'type': 'combobox',
+                'options': {
+                    '': "Don't remember (returns on reload)",
+                    'session': 'This session only',
+                    'day': 'For a number of days',
+                    'forever': 'Forever'
+                },
+                'with-default': false,
+                'width': '1-1',
+                'condition': { 'enable-dismiss': 'yes' }
+            },
+            'hide-for-days': {
+                'title': 'Hide For (days)',
+                'type': 'text',
+                'width': '1-1',
+                'condition': { 'enable-dismiss': 'yes', 'remember-choice': 'day' }
+            },
+            'storage-key': {
+                'title': 'Storage Key',
+                'type': 'text',
+                'placeholder': 'auto - container id + content hash',
+                'description-bottom': 'Leave empty for auto. Change it (or edit the text) to show the bar again to everyone who already dismissed it.',
+                'width': '1-1',
+                'condition': { 'enable-dismiss': 'yes', 'remember-choice': '!' }
+            },
+            'close-animation': {
+                'title': 'Close Animation',
+                'type': 'combobox',
+                'options': {
+                    '': 'Slide Up',
+                    'fade': 'Fade',
+                    'none': 'None'
+                },
+                'with-default': false,
+                'width': '1-2',
+                'condition': { 'enable-dismiss': 'yes' }
+            },
+            'duration': {
+                'title': 'Duration (ms)',
+                'type': 'range-input',
+                'min': 0,
+                'max': 2000,
+                'width': '1-2',
+                'condition': { 'enable-dismiss': 'yes', 'close-animation': ['', 'fade'] }
+            },
+            'stop-showing-after-views': {
+                'title': 'Stop Showing After N Views',
+                'type': 'checkbox',
+                'default': 'no',
+                'description-bottom': 'Hides itself once it has been seen enough times, even if the visitor never clicks close.',
+                'width': '1-1',
+                'condition': { 'enable-dismiss': 'yes' }
+            },
+            'show-times': {
+                'title': 'Show (times)',
+                'type': 'text',
+                'width': '1-2',
+                'condition': { 'enable-dismiss': 'yes', 'stop-showing-after-views': 'yes' }
+            },
+            'then-hide-for-days': {
+                'title': 'Then Hide For (days)',
+                'type': 'text',
+                'width': '1-2',
+                'condition': { 'enable-dismiss': 'yes', 'stop-showing-after-views': 'yes' }
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['dismissible-close'] = {
+        'title': 'Close Button',
+        'device-selector': true,
+        'pointer-state': true,
+        'options': {
+            'icon': {
+                'title': 'Icon',
+                'type': 'icon',
+                'pointer-state': false,
+                'device-selector': false,
+            },
+            'width': {
+                'title': 'Icon Size',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-1',
+                'pointer-state': false,
+            },
+            'bg-width': {
+                'title': 'Icon BG Width',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-2',
+                'pointer-state': false,
+            },
+            'bg-height': {
+                'title': 'Icon BG Height',
+                'type': 'range-input',
+                'range': 'font-size',
+                'width': '1-2',
+                'pointer-state': false,
+            },
+            'bg': {
+                'title': 'Icon BG Style',
+                'type': 'ssdisplay',
+                'ss-type': 'inline-bg-style',
+                'ss-icon': 'pixe-svg-color',
+                'width': '1-2'
+            },
+            'color': {
+                'title': 'Icon & SVG Color',
+                'type': 'colordisplay',
+                'width': '1-2',
+                'color-type': 'plain-color'
+            },
+            'show-button-after': {
+                'title': 'Show Button After (ms)',
+                'type': 'range-input',
+                'min': 0,
+                'max': 10000,
+                'width': '1-1',
+                'pointer-state': false,
+                'device-selector': false
+            },
+            'aria-label': {
+                'title': 'Accessible Label (aria label)',
+                'type': 'text',
+                'width': '1-1',
+                'pointer-state': false,
+                'device-selector': false
+            }
+        }
+    }
+    $.pixeStyleSelectorOption['dismissible-position'] = {
+        'title': 'Position',
+        'device-selector': true,
+        'options': {
+            'v-align': {
+                'title': 'Vertical Position',
+                'type': 'radioicon',
+                'options': 'v-alignment',
+                'width': '1-1'
+            },
+            'h-align': {
+                'title': 'Horizontal Position',
+                'type': 'radioicon',
+                'options': 'alignment',
+                'width': '1-1'
+            },
+            'margin': {
+                'title': 'Margin',
+                'type': 'margin'
+            },
+            'hide-on': {
+                'title': 'Hide Button On',
+                'type': 'hide-on-devices',
+                'width': '1-1',
+                'device-selector': false,
+                'description-bottom': 'Same widget as "display content" - switched-off icons are the devices that hide it.'
+            }
+        }
+    }
+})(jQuery);

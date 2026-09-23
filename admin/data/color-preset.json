@@ -1,0 +1,26 @@
+{
+    "active-preset": "default",
+    "preset": {
+        "default": {
+            "core": "yes",
+            "label": "Default Set",
+            "style": "--pixe--color--primary: #161616;--pixe--color--secondary: #828282;--pixe--color--heading: #000000;--pixe--color--text: #585858;--pixe--color--link: #070707;--pixe--color--link-hover: #737373;--pixe--color--border: #d3d3d3;--pixe--color--button-background: #1d1d1d;--pixe--color--button-text: #ffffff;--pixe--color--button-hover-background: #616161;--pixe--color--button-hover-text: #ffffff;",
+            "value": {
+                "primary": "rgb(22, 22, 22)",
+                "secondary": "rgb(130, 130, 130)",
+                "heading": "rgb(0, 0, 0)",
+                "text": "rgb(88, 88, 88)",
+                "link": "rgb(7, 7, 7)",
+                "link-hover": "rgb(115, 115, 115)",
+                "border": "rgb(211, 211, 211)",
+                "button-background": "rgb(29, 29, 29)",
+                "button-text": "rgb(255, 255, 255)",
+                "button-hover-background": "rgb(97, 97, 97)",
+                "button-hover-text": "rgb(255, 255, 255)"
+            }
+        }
+    },
+    "presetOrder": [
+        "default"
+    ]
+}

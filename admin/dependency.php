@@ -182,6 +182,7 @@
                 pixe_enqueue_lightbox();
             }
 
+            do_action('pixe_enqueue_scripts', $this->dependency);
         }
 
         // style

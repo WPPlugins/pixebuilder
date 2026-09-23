@@ -106,7 +106,7 @@
                 return;
             }
 
-            var t = this;
+            var t = $.pixeWrapper;
 
             if( !t.proRenderStyle || !t.proRenderStyle(wrapper, type, subtype) ){
                 switch(type){
@@ -158,6 +158,11 @@
                         }
                         $.pixeRenderElementStyles(wrapper.find('.pixe-column, .pixe-item'));
                         break;
+                    case 'dismissible':
+                        $.pixeRenderDismissible(wrapper);
+                        break;
+                    case 'pro':
+                        break;
                     default:
                         if( type == 'item' ){
                             t.renderStyle(wrapper, 'id', undefined, false);
@@ -169,6 +174,7 @@
                             t.renderStyle(wrapper, 'shape-divider', undefined, false);
                             t.renderStyle(wrapper, 'animation', undefined, false);
                             t.renderStyle(wrapper, 'hover-animation', undefined, false);
+                            t.renderStyle(wrapper, 'dismissible', undefined, false);
                             t.renderStyle(wrapper, 'pro', undefined, false);
                         }
 
@@ -218,7 +224,9 @@
                     'position': settings[deviceSlug + 'position'],
                     'z-index': settings[deviceSlug + 'z-index']
                 };
-                if( settings[deviceSlug + 'position'] == 'absolute' || settings[deviceSlug + 'position'] == 'fixed' ){
+                if( settings[deviceSlug + 'position'] == 'absolute' || 
+                    settings[deviceSlug + 'position'] == 'fixed' ||
+                    settings[deviceSlug + 'position'] == 'relative' ){
                     wrapCss['top'] = settings[deviceSlug + 'top'];
                     wrapCss['right'] = settings[deviceSlug + 'right'];
                     wrapCss['bottom'] = settings[deviceSlug + 'bottom'];
@@ -301,7 +309,6 @@
         // background
         setBackgroundStyle: function(wrapper){
             var settings = wrapper.data('settings');
-            delete settings['bg-style-display'];
 
             var id = '[data-id="' + settings._id + '"]';
             var bgStyle = settings['bg-style']? settings['bg-style']: {};
@@ -351,10 +358,6 @@
                     });
                 }
 
-                // for render function
-                if( css2 ){
-                    settings['bg-style-display'] = 1;
-                }
                 return css + css2;
             }
 
@@ -790,4 +793,4 @@
 
     }
 
-})(jQuery);	
+})(jQuery);

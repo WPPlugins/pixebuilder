@@ -43,12 +43,17 @@
             if( !empty($settings['bg-style']) ){
                 pixe_set_background_color_filter($settings['bg-style']);
             }
+
+            $bg_color = (!empty($settings['bg-style']) || !empty($settings['header-sticky']));
             
+            // dismissible
+            $dismissible = pixe_render_dismissible($settings);
+
             $ret = '<div class="pixe-wrapper' . esc_attr($extra_class) . '" ';
             $ret .= empty($settings['id'])? '': 'id="' . esc_attr($settings['id']) . '" ';
             $ret .= pixe_get_data_atts($atts);
             $ret .= ' >';
-            $ret .= pixe_get_background_media($settings, !empty($settings['bg-style-display']));
+            $ret .= pixe_get_background_media($settings, $bg_color);
             $ret .= '<div class="pixe-wrapper-content" ';
             $ret .= pixe_get_data_atts($content_atts);
             $ret .= ' >';
@@ -64,6 +69,7 @@
 
                 $ret .= empty($link_tag)? '': $link_tag . '</a>';
             }
+            $ret .= $dismissible;
             $ret .= '</div>'; // pixe-wrapper
 
             return $ret;

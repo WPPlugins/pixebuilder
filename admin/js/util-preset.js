@@ -1021,7 +1021,7 @@
                 'border-width': data[deviceSlug + 'number-border-width-hover'],
                 'border-radius': data[deviceSlug + 'number-border-radius-hover'],
             });
-            css += $.pixeSetCss(id + '.pixe-pagination a.pixe-number.pixe-active', {
+            css += $.pixeSetCss(id + '.pixe-pagination .pixe-number.pixe-active', {
                 width: data[deviceSlug + 'number-width-active'],
                 height: data[deviceSlug + 'number-height-active'],
                 'color': data[deviceSlug + 'number-color-active'],

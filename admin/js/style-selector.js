@@ -270,6 +270,7 @@
                 handlerClass: '.pixe-sselector',
                 frameSelector: '.pixe-popup'
             });
+            t.popupContent.pixeScrollNotice();
 
         },
 
@@ -1158,6 +1159,11 @@
                 }
                 
             }
+
+            // run scroll notice on refresh content
+            if( t.popupContent ){
+                t.popupContent.pixeScrollNotice();
+            }
         },
 
         tabOptionCustom: function(content, settings, device = '', pointer = ''){
@@ -1312,6 +1318,11 @@
 
             if( typeof(settings.bottom) == 'function' ){
                 settings.bottom(t, container);
+            }
+
+            // run scroll notice on refresh content
+            if( t.popupContent ){
+                t.popupContent.pixeScrollNotice();
             }
         },
 

@@ -66,12 +66,13 @@
             }
         }
         function add_edit_button_scripts(){
+            $current_screen = get_current_screen();
+            if( !$current_screen || $current_screen->base !== 'post' ) return;
+
             global $post;
             if( empty($post) ) return;
             if( !Pixe_Builder::can_use_builder($post) ) return;
 
-            $current_screen = get_current_screen();
-            
             // if enable gutenberg
             if( method_exists($current_screen, 'is_block_editor') && $current_screen->is_block_editor() ){
 ?><script>
@@ -114,6 +115,22 @@
                 clearInterval(toolbarInterval);
             }
         }, 500);
+    });
+})(jQuery);
+</script><?php
+            }else{
+?><script>
+(function($){
+
+    $(window).load(function(){
+        var pageTitleAction = $('.page-title-action').last();
+        if( !pageTitleAction.length || $('.pixe-edit-post-button').length ) return;
+
+        var switchButton = $('<a class="button button-primary pixe-edit-post-button" href="<?php echo esc_attr(Pixe_Builder::get_post_edit_url($post->ID)); ?>" >Edit with Pixe Builder</a>');
+        switchButton.prepend('<svg width="11" height="16" viewBox="0 0 11 16" fill="none" ><path d="M3.14604 0.145508C4.71758 0.145508 4.71758 0.145508 4.71758 0.145508V4.86131L1.37761 4.86135L0.00256348 4.86131C0.00256348 4.86131 0.00256348 4.86131 0.00256348 3.28937C0.00256348 0.145508 2.71651 0.145508 3.14604 0.145508Z" fill="currentColor"/><path d="M0 6.42896H4.71266C4.71266 6.42896 4.71659 11.1385 4.71659 14.2823C4.71659 15.8543 3.52467 15.8543 3.14505 15.8543C0.366262 15.8543 0.00157347 15.8543 0.00157347 15.8543L0 6.42896Z" fill="currentColor"/><path d="M6.28497 0.145508C6.28497 0.145508 7.85887 0.145508 9.42962 0.145508C11 0.145508 11 1.0015 11 1.71642C11 4.8582 11 7.15814 11 9.57086C11 11.1692 9.94168 11.1492 9.42845 11.1492C7.85651 11.1492 6.28497 11.1492 6.28497 11.1492V0.145508Z" fill="currentColor"/></svg>');
+        switchButton.css('margin-left', '6px');
+        switchButton.find('svg').css({ 'vertical-align': 'middle', 'margin-right': '6px' });
+        switchButton.insertAfter(pageTitleAction);
     });
 })(jQuery);
 </script><?php
@@ -187,4 +204,3 @@
             new Pixe_Switch_Editor();
         }
     }
-    

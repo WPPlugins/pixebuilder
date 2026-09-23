@@ -154,7 +154,7 @@
             if( !item.hasClass('pixe-item') ) return;
             if( !item.data('settings') ) return;
 
-            var t = this;
+            var t = $.pixeItem;
 
             // check css for pro featured
             if( !t.proRenderStyle || !t.proRenderStyle(item, type, subtype) ){
@@ -233,6 +233,8 @@
                     case 'mobile-margin':
                         t.setSpacingStyle(item);
                         break;
+                    case 'pro':
+                        break;
                     default:
                         if( type == 'item' ){
                             t.renderStyle(item, 'id', undefined, false);
@@ -308,7 +310,12 @@
                     }
                     $.pixeSetScrollMotionStyle(item);
                 }else if( settings[deviceSlug + 'position'] == 'absolute' || settings[deviceSlug + 'position'] == 'fixed' ){
-                    atts['width'] = !atts['width']? 'auto': atts['width'];
+                    atts['width'] = !atts['item-width']? 'auto': atts['item-width'];
+                    atts['top'] = settings[deviceSlug + 'top'];
+                    atts['right'] = settings[deviceSlug + 'right'];
+                    atts['bottom'] = settings[deviceSlug + 'bottom'];
+                    atts['left'] = settings[deviceSlug + 'left'];
+                }else if( settings[deviceSlug + 'position'] == 'relative' ){
                     atts['top'] = settings[deviceSlug + 'top'];
                     atts['right'] = settings[deviceSlug + 'right'];
                     atts['bottom'] = settings[deviceSlug + 'bottom'];

@@ -764,6 +764,16 @@
                     'width': '1-1',
                     'device-selector': false
                 },
+                'type': {
+                    'title': 'Scroll Type',
+                    'type': 'combobox',
+                    'options': {
+                        '': 'Inside Wrapper',
+                        'outside': 'Outside Wrapper'
+                    },
+                    'width': '1-1',
+                    'device-selector': false
+                },
                 'z-index': {
                     'title': 'Z-index',
                     'type': 'text', 
@@ -774,7 +784,7 @@
                 'top': {
                     'title': 'Top',
                     'type': 'range-input',
-                    'range': 'transform-p',
+                    'range': 'transform-v',
                     'width': '1-2',
                     'input-group': 'disable'
                 },
@@ -1137,6 +1147,16 @@
                     'width': '1-1',
                     'device-selector': false
                 },
+                'type': {
+                    'title': 'Scroll Type',
+                    'type': 'combobox',
+                    'options': {
+                        '': 'Inside Wrapper',
+                        'outside': 'Outside Wrapper'
+                    },
+                    'width': '1-1',
+                    'device-selector': false
+                },
                 'z-index': {
                     'title': 'Z-index',
                     'type': 'text', 
@@ -1147,7 +1167,7 @@
                 'top': {
                     'title': 'Top',
                     'type': 'range-input',
-                    'range': 'transform-p',
+                    'range': 'transform-v',
                     'width': '1-2',
                     'input-group': 'disable'
                 },
@@ -1708,7 +1728,12 @@
                 'scroll-motion': 'scroll-motion',
                 'content-hover-animation': 'content-hover-animation',
                 'propagate-hover-color': 'propagate-hover-color',
-                'save-block': 'save-block'
+                'save-block': 'save-block',
+                'dismissible': {
+                    'title': 'Dismissible',
+                    'slug': 'dismissible',
+                    'options': 'dismissible-settings',
+                },
             },
         }
     };
@@ -1879,7 +1904,12 @@
                 'animation': 'animation',
                 'content-hover-animation': 'content-hover-animation',
                 'propagate-hover-color': 'propagate-hover-color',
-                'save-block': 'save-block'
+                'save-block': 'save-block',
+                'dismissible': {
+                    'title': 'Dismissible',
+                    'slug': 'dismissible',
+                    'options': 'dismissible-settings',
+                },
             },
         }
     };

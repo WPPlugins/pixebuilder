@@ -122,7 +122,7 @@
 .pixe-accordion-title .pixe-plus{ display: flex; }
 .pixe-accordion-title .pixe-text-wrap{ display: flex; align-items: center; gap: 5px; }
 .pixe-accordion-title .pixe-text{ margin: 0; color: var(--pixe--color--heading); }
-.pixe-accordion-content{ display: none; background-position: center; background-size: cover; transition: background 300ms; }
+.pixe-accordion-content{ display: none; flex-wrap: wrap; background-position: center; background-size: cover; transition: background 300ms; }
 .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-plus{ display: none; }
 .pixe-accordion.pixe-active > .pixe-accordion-title .pixe-minus{ display: flex; }
 .pixe-accordion.pixe-active > .pixe-accordion-content{ display: flex; }

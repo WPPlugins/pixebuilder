@@ -90,7 +90,7 @@
         $term = false;
         if( !empty($pixe_terms) && !empty(current($pixe_terms)) ){
             $term = current($pixe_terms);
-        }else if( is_tax() ){
+        }else if( is_tax() || is_category() || is_tag() ){
             $term = get_queried_object();
         }
 
@@ -497,10 +497,7 @@
     function pixe_get_settings($type, $default_value = ''){
         $settings = array(
             'enable-autosave' => '',
-            // 'autosave_duration' => 120,
-            // 'revision' => true,
             'revision-amount' => 10,
-            'content-width' => '1140px'
         );
 
         if( empty($settings[$type]) ){

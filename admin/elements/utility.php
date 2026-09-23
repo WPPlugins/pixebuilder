@@ -87,7 +87,7 @@
 
         if( is_array($data) ){
             foreach($data as $item){ 
-                if( empty($item) ) continue;
+                if( empty($item) || empty($item['_type']) ) continue;
 
                 // editor content div
                 if( $is_editor ){

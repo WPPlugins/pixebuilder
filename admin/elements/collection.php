@@ -57,7 +57,7 @@
             $ret .= empty($settings['id'])? '': 'id="' . esc_attr($settings['id']) . '" ';
             $ret .= pixe_get_data_atts($atts);
             $ret .= ' >';
-            $ret .= empty($settings['bg-style-display'])? '': '<div class="pixe-bg-style" ></div>';
+            $ret .= empty($settings['bg-style'])? '': '<div class="pixe-bg-style" ></div>';
             $ret .= pixe_get_background_media($settings);
             $ret .= '<div class="pixe-collection-content" >';
             $ret .= empty($settings['_elements'])? '': pixe_get_builder_content($settings['_elements']);

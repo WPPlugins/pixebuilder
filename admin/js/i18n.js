@@ -28,6 +28,7 @@ const pixei18n = {
         default: __('Default', 'pixebuilder'),
     },
     title: {
+        previewSettings: __('Preview Settings', 'pixebuilder'),
     },
     alert: {
         warning: __('Warning', 'pixebuilder'),
@@ -125,5 +126,6 @@ const pixei18n = {
         variableDescription: __('Define colors, spacing, and typography once as reusable variables, then update your entire site from a single source of truth..', 'pixebuilder'),
     },
     description: {
+        previewNotice: __('Editor only — doesn\'t change your live page.', 'pixebuilder')
     }
 };

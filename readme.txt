@@ -2,23 +2,25 @@
 Contributors: pixebuilder
 Tags: page builder, drag and drop, website builder, gutenberg, landing page
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.1.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
-The fast, lightweight drag-and-drop WordPress page builder. Design pages and full websites with a clean visual editor — no code, no bloat.
+Free drag & drop page builder. Click any element to edit it in place or use a side panel. Clean pages that load only what they use.
 
 == Description ==
 
 https://www.youtube.com/watch?v=9CafcfKnTWY
 
-**PixeBuilder** is a modern, performance-first WordPress page builder built for agencies, freelancers, and developers who build sites every day.
+**PixeBuilder** is a free drag & drop page builder for WordPress. Click any element on your page and edit it right there with the on-click popup, or switch to a classic side panel when you want every setting in view.
 
-Start free with the core drag-and-drop editor. [Upgrade to Pro](https://pixebuilder.com/pricing/?utm_source=wordpress.org&utm_medium=plugin-readme&utm_campaign=upgrade-to-pro&utm_content=description-cta) to unlock the full element library (90+ elements), 400+ prebuilt blocks, 80+ complete pages, AI tools, WooCommerce support, Header & Footer Builder, and more — all backed by a 30-day money-back guarantee.
+Pages stay lean: PixeBuilder outputs clean HTML and loads only the CSS and JavaScript each page actually uses.
 
-Built by an experienced WordPress team with 14+ years of professional theme and plugin development.
+The free version is a complete builder, not a trial: no time limit, no credit card, unlimited sites. When a project needs more, [PixeBuilder Pro](https://pixebuilder.com/pricing/?utm_source=wordpress.org&utm_medium=plugin-readme&utm_campaign=upgrade-to-pro&utm_content=description-cta) adds 100+ elements, 400+ prebuilt blocks, 200+ prebuilt pages, AI writing and image tools, and a header, footer and popup builder, with a 30-day money-back guarantee.
+
+Built by a team with 14+ years of WordPress theme and plugin development.
 
 = Why Agencies and Freelancers Choose PixeBuilder =
 
@@ -52,25 +54,22 @@ The free PixeBuilder plugin gives you a complete, working page builder — not a
 
 Upgrade to a Pro plan to unlock the complete toolkit for professional and agency work.
 
-**Full Element Library (90+ elements)**
+**Full Element Library (100+ elements)**
 
-* 41 standard elements for flexible content layouts
-* 9 composite elements for advanced, pre-combined content sections
-* 18 query elements for dynamic post, taxonomy, and archive displays
-* 14 WooCommerce elements for shop, cart, and checkout pages
+* 43 standard elements for flexible content layouts
+* 10 composite elements for advanced, pre-combined content sections
+* 22 query elements for dynamic post, taxonomy, and archive displays
+* 16 WooCommerce elements for shop, cart, and checkout pages
 * 15 single WooCommerce elements for individual product page design
 
 **Prebuilt Templates & Assets**
 
 * 400+ premium prebuilt blocks — ready to drop into any page
-* 80+ complete prebuilt page templates — import and customize in minutes
+* 200+ complete prebuilt page templates — import and customize in minutes
 * Carousel and slider container — no third-party slider plugins required
 
 **Editor & Layout Power**
 
-* Multi-level nested columns with CSS Flexbox support
-* Dual editing modes: On-Click Popup and Side Panel
-* Device simulation with full responsive controls
 * Per-element device visibility controls
 * Content hover animations
 * Custom CSS per element
@@ -155,7 +154,7 @@ Yes. The free version is free forever — no trial period, no expiration, no cre
 
 = What is the difference between the free and Pro versions? =
 
-The free version gives you the core builder and 14 elements. Pro unlocks the full element library (90+ elements across standard, composite, query, and WooCommerce categories), 400+ prebuilt blocks, 80+ full prebuilt pages, AI Writing and Image Generation, the Header & Footer Builder, Popup Builder, Synced Blocks, WooCommerce layouts, Variable Presets, and priority support. See the full comparison at [pixebuilder.com/pricing/](https://pixebuilder.com/pricing/?utm_source=wordpress.org&utm_medium=plugin-readme&utm_campaign=upgrade-to-pro&utm_content=faq-difference).
+The free version gives you the core builder and 14 elements. Pro unlocks the full element library (100+ elements across standard, composite, query, and WooCommerce categories), 400+ prebuilt blocks, 200+ full prebuilt pages, AI Writing and Image Generation, the Header & Footer Builder, Popup Builder, Synced Blocks, WooCommerce layouts, Variable Presets, and priority support. See the full comparison at [pixebuilder.com/pricing/](https://pixebuilder.com/pricing/?utm_source=wordpress.org&utm_medium=plugin-readme&utm_campaign=upgrade-to-pro&utm_content=faq-difference).
 
 = Does PixeBuilder work with my theme? =
 
@@ -163,7 +162,7 @@ Yes. PixeBuilder works with any properly coded WordPress theme. Pro also include
 
 = Does PixeBuilder work with WooCommerce? =
 
-Yes. Pro plans include 14 WooCommerce elements for shop and archive pages plus 15 single product elements for individual product page design — giving you full control over your store's appearance.
+Yes. Pro plans include 16 WooCommerce elements for shop and archive pages plus 15 single product elements for individual product page design — giving you full control over your store's appearance.
 
 = Will PixeBuilder slow down my website? =
 
@@ -195,7 +194,7 @@ Yes, in Pro. The **AI Writing Assistant** lets you generate, rewrite, or polish 
 
 = Does it support custom CSS? =
 
-Yes. You can add custom CSS to any individual element directly within the editor settings.
+Yes, in Pro. Pro lets you add custom CSS to any individual element directly in the editor settings.
 
 = Is PixeBuilder compatible with the latest version of WordPress? =
 
@@ -207,13 +206,26 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Screenshots ==
 
-1. The PixeBuilder editor with the Side Panel open — editing a heading with the AI Writing Assistant and live Typography Presets.
-2. Container background controls with AI Image Generator and the built-in Stock Image browser.
-3. The prebuilt template library — import full website designs, blocks, custom blocks, and pages in one click.
+1. The PixeBuilder editor with the Side Panel open — editing a heading with the AI Writing Assistant (Pro) and live Typography Presets.
+2. Container background controls with AI Image Generator (Pro) and the built-in Stock Image browser.
+3. The prebuilt template library (Pro) — import full website designs, blocks, custom blocks, and pages in one click.
 4. Font Library — add and manage Google Fonts or upload custom fonts without leaving the editor.
 5. Typography Presets — define reusable Primary, Secondary, and heading styles across your whole site.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: Star Rating and Circular Text element previews
+* New: Scroll For More with scroll notice style
+* New: Side Text settings (moved from Pro)
+* New: Popup click anchor and dismissible option
+* New: Prev / Next post links for PixeSite
+* New: Initial color and pagination active color options
+* New: Edit with PixeBuilder button in the classic editor
+* Fix: Stylesheet conflict caused by plyr.css
+* Fix: Accordion, wrapper, scroll motion and background hover opacity issues
+* Fix: Queried term on category and tag archives
+* UI improvement & bug fixes
 
 = 1.0.5 =
 * UI improvement & bug fixes
@@ -235,8 +247,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.0.5 =
-UI improvement & bug fixes.
+= 1.1.0 =
+New elements and options, plus a fix for a stylesheet conflict. Recommended update.
 
 == Third Party / External Services ==
 

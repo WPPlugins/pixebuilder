@@ -12,26 +12,52 @@
         }
     }
 
-    // basic rules
+    // Popup rules that depend on the current visitor must be evaluated in the
+    // browser. Page caches store this data safely, but must not store the
+    // result of evaluating it for the visitor that warmed the cache.
     function pixe_get_popup_data($popup_id, $template_settings){
         $data = array(
             'popup-id' => $popup_id
         );
 
         if( !empty($template_settings['trigger']) ){
-            if( !empty($template_settings['trigger']['advance']) ){
-                unset($template_settings['trigger']['advance']);
+            $trigger = $template_settings['trigger'];
+
+            if( !empty($trigger['advance']) ){
+                $client_rules = array();
+                foreach( $trigger['advance'] as $rule ){
+                    if( empty($rule[0]) || $rule[0] == 'hide-for' ) continue;
+                    $client_rules[] = $rule;
+                }
+
+                if( !empty($client_rules) ){
+                    $trigger['advance'] = $client_rules;
+                }else{
+                    unset($trigger['advance']);
+                }
             }
-            $data['trigger'] = $template_settings['trigger'];
+            $data['trigger'] = $trigger;
+        }
+
+        $data['cookie-path'] = defined('COOKIEPATH') && COOKIEPATH ? COOKIEPATH : '/';
+        if( defined('COOKIE_DOMAIN') && COOKIE_DOMAIN ){
+            $data['cookie-domain'] = COOKIE_DOMAIN;
         }
         if( !empty($template_settings['popup']['page-scroll']) ){
             $data['scroll'] = 1;
+        }
+        if( empty($template_settings['popup']['overlay-close']) ){
+            $data['overlay-close'] = 1;
+        }
+        if( !empty($template_settings['close']['delay-time']) ){
+            $data['close-delay'] = $template_settings['close']['delay-time'];
         }
 
         return $data;
     }
 
-    // advance popup rules
+    // Server-side popup rules. Only rules based on the logged-in user remain
+    // here: all other advanced rules are evaluated per visitor in JavaScript.
     function pixe_check_popup_rules($popup_id, $template_settings){
         if( empty($template_settings['trigger']['advance']) ) return true;
 
@@ -42,25 +68,6 @@
             if( empty($rule[0]) ) continue;
 
             switch($rule[0]){
-                case 'arriving-from':
-                    $pattern = empty($rule[1])? '': '|' . $rule[1] . '|';
-                    $status = empty($rule[2])? 'show': $rule[2];
-                    $match = false;
-                    $referer = empty($_SERVER['HTTP_REFERER'])? '': sanitize_text_field(wp_unslash($_SERVER['HTTP_REFERER']));
-
-                    if( empty($referer) ){
-                        if( empty($pattern) ){
-                            $match = true;
-                        }
-                    }else if( preg_match($pattern, $referer) ){
-                        $match = true;
-                    }   
-
-                    if( $match && $status == 'hide' || !$match && $status == 'show' ){
-                        $display &= false;
-                    }
-                    break;
-
                 case 'hide-for':
                     $role = empty($rule[1])? '': $rule[1];
                     if( is_user_logged_in() && $role ){
@@ -71,104 +78,6 @@
                     }
                     break;
 
-                case 'os':
-                    $status = empty($rule[1])? 'is': $rule[1];
-                    $os = empty($rule[2])? '': $rule[2];
-
-                    if( !empty($os) ){
-                        $ua = empty($_SERVER['HTTP_USER_AGENT'])? '': sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT']));
-                        if( ($os == 'android' && preg_match('/android/i', $ua)) ||
-                            ($os == 'ios' && preg_match('/iphone|ipad|ipod/i', $ua)) ||
-                            ($os == 'macos' && preg_match('/macintosh|mac os x/i', $ua)) || 
-                            ($os == 'window' && preg_match('/windows/i', $ua)) ){
-                            if( $status == 'not' ) $display &= false; 
-                        }else{
-                            if( $status == 'is' ) $display &= false;
-                        }
-                    }
-                    break;
-
-                case 'browser':
-                    $status = empty($rule[1])? 'is': $rule[1];
-                    $browser = empty($rule[2])? '': $rule[2];
-
-                    if( !empty($browser) ){
-                        $ua = empty($_SERVER['HTTP_USER_AGENT'])? '': sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT']));
-                        if( ($browser == 'brave' && strpos($ua, 'Brave') !== false) ||
-                            ($browser == 'edge' && strpos($ua, 'Edg') !== false) ||
-                            ($browser == 'chrome' && strpos($ua, 'Chrome') !== false) ||
-                            ($browser == 'firefox' && strpos($ua, 'Firefox') !== false) ||
-                            ($browser == 'safari' && strpos($ua, 'Safari') !== false && strpos($ua, 'Chrome') === false) ){
-                            if( $status == 'not' ) $display &= false; 
-                        }else{
-                            if( $status == 'is' ) $display &= false;
-                        }
-                    }
-                    break;
-
-                case 'last-visit':
-                    $cookie_name = 'pixe-last-visit-' . $popup_id;
-                    $status = empty($rule[1])? '': $rule[1]; // match, before, after
-                    $date = empty($rule[2])? '': strtotime($rule[2]);
-                    
-                    if( !empty($_COOKIE[$cookie_name]) ){
-                        $last_visit = intval(wp_unslash($_COOKIE[$cookie_name]));
-
-                        if( ($status == 'match' && $date == $last_visit) ||
-                            ($status == 'before' && $last_visit < $date ) ||
-                            ($status == 'after' && $last_visit > $date ) ){
-                            // match do nothing
-                        }else{
-                            $display &= false;
-                        }
-                    }
-
-                    // update last visit cookie using javascript
-                    $cookie_path = defined('COOKIEPATH')? COOKIEPATH : '/';
-                    $cookie_domain = defined('COOKIE_DOMAIN')? COOKIE_DOMAIN : '';
-
-                    $current_time = strtotime(gmdate('Y-m-d'));
-                    $expire_date = $current_time + 31536000; // 1 year
-                    $expire_date_js = gmdate('D, d M Y H:i:s T', $expire_date);
-                    
-                    $cookie_js = "{$cookie_name}={$current_time}; expires={$expire_date_js}; path={$cookie_path}; domain={$cookie_domain}";
-                    wp_add_inline_script('pixe-inline', 'document.cookie = \'' . esc_js($cookie_js) . '\';');
-
-                    break;
-
-                case 'current-date':
-                    $today = strtotime(current_time('Y-m-d'));
-                    $status = empty($rule[1])? '': $rule[1]; // match, before, after
-                    $date = empty($rule[2])? '': strtotime($rule[2]);
-
-                    if( ($status == 'match' && $date == $today) ||
-                        ($status == 'before' && $today < $date ) ||
-                        ($status == 'after' && $today > $date ) ){
-                        // match do nothing
-                    }else{
-                        $display &= false;
-                    }
-                    break;
-
-                case 'cookie':
-                    $name = empty($rule[1])? '': $rule[1];
-                    $status = empty($rule[2])? '': $rule[2]; // match, contain, not-match, not-contain
-                    $value = empty($rule[3])? '': $rule[3];
-                    $cookie_val = empty($_COOKIE[$name])? '': sanitize_text_field(wp_unslash($_COOKIE[$name]));
-
-                    $is_match = ($cookie_val == $value);
-                    $is_contain = (strpos($cookie_val, $value) !== false);
-
-                    if( $status == 'match' ){
-                        if( !$is_match ) $display &= false;
-                    }else if( $status == 'contain' ){
-                        if( !$is_contain ) $display &= false;
-                    }else if( $status == 'not-match' ){
-                        if( $is_match ) $display &= false;
-                    }else if( $status == 'not-contain' ){
-                        if( $is_contain ) $display &= false;
-                    }
-                    break;
             }
         }
 
@@ -177,13 +86,15 @@
 
     // enqueue popup
     function pixe_print_popup_close($template_settings){
-        echo '<div class="pixe-close-popup" >';
-        if( !empty($template_settings['close']['icon']) ){
-            pixe_get_icon($template_settings['close']['icon'], array(), true);
-        }else{
-            pixe_icon_preset('close', array(), true);
+        if( empty($template_settings['close']['enable']) ){
+            echo '<div class="pixe-close-popup" >';
+            if( !empty($template_settings['close']['icon']) ){
+                pixe_get_icon($template_settings['close']['icon'], array(), true);
+            }else{
+                pixe_icon_preset('close', array(), true);
+            }
+            echo '</div>';
         }
-        echo '</div>';
     }
     function pixe_get_popup(){
         global $pixe_popup;
@@ -204,18 +115,7 @@
                     // translate content
                     pixe_translate_multilingual_strings('popup', $popup_id, $template_content);
 
-                    $close_button = '';
-                    if( empty($template_settings['close']['enable']) ){
-                        $close_button  = '<div class="pixe-close-popup" >';
-                        if( !empty($template_settings['close']['icon']) ){
-                            $close_button .= pixe_get_icon($template_settings['close']['icon']);
-                        }else{
-                            $close_button .= pixe_icon_preset('close');
-                        }
-                        $close_button .= '</div>';
-                    }
-
-                    
+                    // print
                     pixe_print_div_open(array(
                         'class' => 'pixe-popup-lb pixe-popup-wrap',
                         'data-atts' => pixe_get_popup_data($popup_id, $template_settings)
@@ -241,10 +141,170 @@
 $(document).ready(function(){
     var popupLb = $(document.body).children('.pixe-popup-lb');
 
+    function showPopupCloseButton(popup){
+        var closeButton = popup.find('.pixe-close-popup');
+        var delay = parseInt(popup.attr('data-close-delay')) || 0;
+
+        closeButton.css('visibility', 'hidden');
+        setTimeout(function(){
+            closeButton.css('visibility', '');
+        }, delay);
+    }
+
+    function getPopupCookie(name){
+        var cookies = document.cookie ? document.cookie.split(';') : [];
+
+        for( var i = 0; i < cookies.length; i++ ){
+            var cookie = cookies[i].replace(/^\s+/, '');
+            var separator = cookie.indexOf('=');
+            var cookieName = separator < 0 ? cookie : cookie.substring(0, separator);
+
+            try{
+                cookieName = decodeURIComponent(cookieName);
+            }catch(e){}
+
+            if( cookieName == name ){
+                var value = separator < 0 ? '' : cookie.substring(separator + 1);
+                try{
+                    return decodeURIComponent(value);
+                }catch(e){
+                    return value;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    function getPopupLocalDate(value){
+        if( !value ) return null;
+
+        var date = new Date(value + 'T00:00:00');
+        return isNaN(date.getTime()) ? null : Math.floor(date.getTime() / 1000);
+    }
+
+    function getPopupToday(){
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return Math.floor(today.getTime() / 1000);
+    }
+
+    function setPopupLastVisitCookie(popup, popupId, today){
+        var expires = new Date((today + 31536000) * 1000);
+        var cookie = 'pixe-last-visit-' + popupId + '=' + today + '; expires=' + expires.toUTCString();
+        var path = popup.attr('data-cookie-path') || '/';
+        var domain = popup.attr('data-cookie-domain');
+
+        cookie += '; path=' + path;
+        if( domain ) cookie += '; domain=' + domain;
+        document.cookie = cookie;
+    }
+
+    function matchesPopupAdvancedRules(popup, popupId, rules){
+        var display = true;
+        var ua = navigator.userAgent || '';
+        var today = getPopupToday();
+
+        $.each(rules, function(index, rule){
+            if( !rule || !rule[0] ) return;
+
+            switch(rule[0]){
+                case 'arriving-from':
+                    var pattern = rule[1] || '';
+                    var status = rule[2] || 'show';
+                    var match = false;
+
+                    if( !document.referrer ){
+                        match = !pattern;
+                    }else if( pattern ){
+                        try{
+                            match = new RegExp(pattern).test(document.referrer);
+                        }catch(e){}
+                    }
+
+                    if( (match && status == 'hide') || (!match && status == 'show') ) display = false;
+                    break;
+
+                case 'os':
+                    var osStatus = rule[1] || 'is';
+                    var os = rule[2] || '';
+                    var osMatch = (os == 'android' && /android/i.test(ua)) ||
+                        (os == 'ios' && /iphone|ipad|ipod/i.test(ua)) ||
+                        (os == 'macos' && /macintosh|mac os x/i.test(ua)) ||
+                        (os == 'window' && /windows/i.test(ua));
+
+                    if( os && ((osMatch && osStatus == 'not') || (!osMatch && osStatus == 'is')) ) display = false;
+                    break;
+
+                case 'browser':
+                    var browserStatus = rule[1] || 'is';
+                    var browser = rule[2] || '';
+                    var browserMatch = (browser == 'brave' && /brave/i.test(ua)) ||
+                        (browser == 'edge' && /edg/i.test(ua)) ||
+                        (browser == 'chrome' && /chrome/i.test(ua)) ||
+                        (browser == 'firefox' && /firefox/i.test(ua)) ||
+                        (browser == 'safari' && /safari/i.test(ua) && !/chrome/i.test(ua));
+
+                    if( browser && ((browserMatch && browserStatus == 'not') || (!browserMatch && browserStatus == 'is')) ) display = false;
+                    break;
+
+                case 'last-visit':
+                    var lastVisit = parseInt(getPopupCookie('pixe-last-visit-' + popupId), 10);
+                    var visitStatus = rule[1] || '';
+                    var visitDate = getPopupLocalDate(rule[2]);
+
+                    if( !isNaN(lastVisit) && visitDate !== null &&
+                        !((visitStatus == 'match' && visitDate == lastVisit) ||
+                        (visitStatus == 'before' && lastVisit < visitDate) ||
+                        (visitStatus == 'after' && lastVisit > visitDate)) ){
+                        display = false;
+                    }
+
+                    setPopupLastVisitCookie(popup, popupId, today);
+                    break;
+
+                case 'current-date':
+                    var dateStatus = rule[1] || '';
+                    var targetDate = getPopupLocalDate(rule[2]);
+
+                    if( targetDate !== null && !((dateStatus == 'match' && targetDate == today) ||
+                        (dateStatus == 'before' && today < targetDate) ||
+                        (dateStatus == 'after' && today > targetDate)) ){
+                        display = false;
+                    }
+                    break;
+
+                case 'cookie':
+                    var cookieValue = getPopupCookie(rule[1] || '');
+                    var compare = rule[2] || '';
+                    var expected = rule[3] || '';
+                    cookieValue = cookieValue === null ? '' : cookieValue;
+                    var isMatch = cookieValue == expected;
+                    var isContain = cookieValue.indexOf(expected) !== -1;
+
+                    if( (compare == 'match' && !isMatch) ||
+                        (compare == 'contain' && !isContain) ||
+                        (compare == 'not-match' && isMatch) ||
+                        (compare == 'not-contain' && isContain) ){
+                        display = false;
+                    }
+                    break;
+            }
+        });
+
+        return display;
+    }
+
+    function canOpenPopup(popup){
+        return popup.data('pixe-advance-match') !== false;
+    }
+
     popupLb.each(function(){
         var popup = $(this);
         var popupId = $(this).attr('data-popup-id');
         var trigger = popup.data('trigger')? popup.data('trigger'): {};
+        var advanceRules = trigger.advance || [];
+        popup.data('pixe-advance-match', matchesPopupAdvancedRules(popup, popupId, advanceRules));
 
         // show time hide day variables
         var sthd = false;
@@ -255,6 +315,8 @@ $(document).ready(function(){
 
         function openTriggerPopup(popup, trigger){
 
+            if( !canOpenPopup(popup) ) return;
+
             // do not display on specific device
             if( trigger && trigger['ignore-devices'] && trigger['ignore-devices'].indexOf(pixeDisplay) >= 0 ){
                 return;
@@ -263,6 +325,8 @@ $(document).ready(function(){
             // display popup
             if( popup.length ){
                 var scroll = popup.attr('data-scroll');
+
+                showPopupCloseButton(popup);
                 popup.fadeIn(200).css({ display: 'flex' });
 
                 if( !scroll ){
@@ -283,7 +347,7 @@ $(document).ready(function(){
             sthd = true;
 
             var showTime = trigger['show-time-hide-day'][0]? parseInt(trigger['show-time-hide-day'][0]): 1;
-            var hideDay = trigger['show-time-hide-day'][1]? parseInt(trigger['show-time-hide-day'][0]): 0;
+            var hideDay = trigger['show-time-hide-day'][1]? parseInt(trigger['show-time-hide-day'][1]): 0;
                 hideDay = hideDay * 24 * 60 * 60 * 1000;
 
             shownCount = parseInt(localStorage.getItem(shownCountKey) || '0');
@@ -302,7 +366,7 @@ $(document).ready(function(){
 
         // on page load
         if( trigger['on-page-load'] ){
-            var delay = parseFloat(trigger['on-page-load'][0]) * 1000;
+            var delay = parseFloat(trigger['on-page-load'][0]) * 1000 || 0;
             setTimeout(function(){
                 openTriggerPopup(popup, trigger);
             }, delay);
@@ -418,8 +482,12 @@ $(document).ready(function(){
     
     // display popup
     function openPopup(popup){
+        if( !canOpenPopup(popup) ) return;
+
         if( popup.length ){
             var scroll = popup.attr('data-scroll');
+            
+            showPopupCloseButton(popup);
             popup.fadeIn(200).css({ display: 'flex' });
 
             if( !scroll ){
@@ -459,10 +527,19 @@ $(document).ready(function(){
         }
 
         var targetPopup = $(this).closest('.pixe-popup-lb');
+
+        // only allow close button
+        if( $(this).hasClass('pixe-popup-bg') && !targetPopup.attr('data-overlay-close') ) return;
+        
+        // close
         targetPopup.fadeOut(200);  
         $(document.body).css('overflow', '').trigger('pixeclosepopup');
     });
-    
+    popupLb.on('click', '.pixe-popup-lb a[href*="#"]', function(e){
+        var targetPopup = $(this).closest('.pixe-popup-lb');    
+        targetPopup.fadeOut(200);
+        $(document.body).css('overflow', '').trigger('pixeclosepopup');
+    });
 });
 <?php
     }

@@ -40,19 +40,18 @@
 
     }
     function pixe_get_default_colors(){
-        return array(
-            'active-preset' => 'default',
-            'preset' => array('default' => array( 'core' => 1, 'label' => 'Default Set' )),
-            'presetOrder' => array('default')
-        );
+        $colors = file_get_contents(PIXE_LOCAL_URL . '/admin/data/color-preset.json');
+        return json_decode($colors, true);
     }
     function pixe_get_colors(){
         global $pixe_site;
         if( empty($pixe_site) ){
-            return get_option('pixe_colors', array());
+            $colors = get_option('pixe_colors', array());
         }else{
-            return get_option($pixe_site . 'pixe_colors', array());
+            $colors = get_option($pixe_site . 'pixe_colors', array());
         }
+
+        return empty($colors)? pixe_get_default_colors(): $colors;
     }
 
     // save custom variables

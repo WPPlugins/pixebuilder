@@ -3,6 +3,7 @@
 	if( !defined( 'ABSPATH' ) ) exit;
 
     function pixe_main_styles(){
+        $layout = pixe_get_main_settings('layout');
 ?>
 /* init value */
 .pixe-box-sizing{ box-sizing: border-box; -moz-box-sizing: border-box; -webkit-box-sizing: border-box; }
@@ -11,9 +12,10 @@
 .pixe-box-sizing *:after { box-sizing: inherit; -moz-box-sizing: inherit; -webkit-box-sizing: inherit; }
 
 :root{ 
-    --pixe--content--width: <?php echo esc_html(pixe_get_settings('content-width', '1140px')); ?>;
-    --pixe--body--background: <?php echo esc_html(pixe_get_settings('body-background', '#ffffff')); ?>; 
-    --pixe--content--background: <?php echo esc_html(pixe_get_settings('content-background', 'transparent')); ?>;
+    --pixe--content--width: <?php echo empty($layout['content-width'])? '1140px': esc_html($layout['content-width']); ?>;
+    --pixe--body--background: <?php echo empty($layout['body-background'])? '#ffffff': esc_html($layout['body-background']); ?>; 
+    --pixe--content--background: <?php echo empty($layout['content-background'])? 'transparent': esc_html($layout['content-background']); ?>;
+    --pixe--column--padding: <?php echo empty($layout['column-side-padding'])? '15px': esc_html($layout['column-side-padding']); ?>;
     --pixe--color--placeholder: var(--pixe--color--text);
 }
 html body{ background: var(--pixe--body--background); margin: 0; }
@@ -25,8 +27,6 @@ html body{ background: var(--pixe--body--background); margin: 0; }
 .pixe-editor{ position: relative; font-size: 17px; line-height: 1.7; display: flex; flex-wrap: wrap; align-items: flex-start; width: 100%; max-width: 100%;
     background: var(--pixe--content--background); color: var(--pixe--color--text);
     transition: background 300ms, border 300ms, box-shadow 300ms; }
-.pixe-editor a[href^="tel"], 
-.pixe-editor a[href^="mailto"]{ color: inherit !important; -webkit-text-fill-color: inherit !important; text-decoration: none !important; }
 .pixe-editor p, .pixe-editor pre, .pixe-editor ul, .pixe-editor ol{ margin-bottom: 20px; margin-top: 0px; }
 .pixe-editor h1,.pixe-editor h2,.pixe-editor h3,.pixe-editor h4,.pixe-editor h5,.pixe-editor h6{ margin: 0 0 20px 0; color: var(--pixe--color--heading); line-height: 1.2; }
 h1{ font-size: 32px; font-weight: 600; } h2{ font-size: 28px; font-weight: 600; } h3{ font-size: 22px; font-weight: 600; }
@@ -134,7 +134,7 @@ body.admin-bar .pixe-popup-lb{ top: 32px; }
 .pixe-wrapper-link{ position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 999; }
 .pixe-column{ position: relative; display: flex; max-width: 100%; transition: transform 300ms, opacity 300ms; }
 .pixe-column.pixe-no-transition{ transition: none; }
-.pixe-column-content{ position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; width: 100%; max-width: 100%; padding: 15px;
+.pixe-column-content{ position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; width: 100%; max-width: 100%; padding: 15px var(--pixe--column--padding, 15px);
     margin-left: auto; margin-right: auto; transition: box-shadow 300ms, border-radius 300ms, border 300ms; }
 .pixe-column-link{ position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 999; }
 .pixe-column[data-type="query"] > .pixe-column-content{ padding: 0; }
@@ -176,12 +176,16 @@ h4.pixe-inline, h5.pixe-inline, h6.pixe-inline{ margin-bottom: 0; }
 .pixe-inline .aligncenter{ display: block; margin-left: auto; margin-right: auto; }
 .pixe-inline .alignleft{ float: left; margin: 0.5em 1em 0.5em 0; }
 .pixe-inline .alignright{ float: right; margin: 0.5em 0 0.5em 1em; }
-.pixe-inline-icon{ display: inline-block; vertical-align: middle; color: var(--pixe--color--primary); transition: color 300ms; }
-.pixe-inline-icon svg{ display: block; width: 100%; height: auto; fill: inherit; transition: fill 300ms; }
+.pixe-inline-icon{ display: inline-block; vertical-align: middle; color: var(--pixe--color--primary); transition: color 300ms; --pixe--svg--color: currentColor; }
+.pixe-inline-icon svg{ display: block; width: 100%; height: auto; }
 .pixe-inline-icon img{ display: block; } 
 .pixe-inline-icon i{ display: block; }
 .pixe-detail{ display: flex; align-items: center; gap: 10px; }
 .material-symbols-outlined{ font-size: inherit; }
+.pixe-editor .pixe-inline a[href^="tel"],  
+.pixe-editor .pixe-inline a[href^="mailto"],
+.pixe-editor .pixe-text a[href^="tel"],  
+.pixe-editor .pixe-text a[href^="mailto"]{ color: inherit; -webkit-text-fill-color: inherit; text-decoration: none; }
 
 /* filter */
 .pixe-filter{ display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; 
@@ -272,7 +276,6 @@ body .pixe-display-block.pixe-hide-desktop{ display: none; }
 body .pixe-display-flex.pixe-hide-desktop{ display: none; }
 <?php
         // layout css
-        $layout = pixe_get_main_settings('layout');
         if( !empty($layout['style']) ){
             pixe_print_esc_css($layout['style']);
         }

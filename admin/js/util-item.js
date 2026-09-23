@@ -14,6 +14,93 @@
         });
     }
 
+    // Render the dismiss button without dismissing content in the editor.
+    $.pixeRenderDismissible = function(item){
+        var settings = item.data('settings') || {};
+        var dismissible = settings['dismissible'] || {};
+
+        item.children('.pixe-dismissible-close').remove();
+
+        if( dismissible['enable-dismiss'] != 'yes' ){
+            $.pixeAddIconDependency(item, []);
+            $.pixeAddDependency(item, 'dismissible', false);
+            ['desktop', 'tablet', 'mobile'].forEach(function(device){
+                $.pixeAddCss(item, 'dismissible', '', device);
+            });
+            return;
+        }
+
+        var icon = dismissible['icon'];
+        var iconHtml = icon? $.pixeGetIcon(icon): $.pixeGetIconPreset('close');
+        var button = $('<span role="button" tabindex="0" class="pixe-dismissible-close"></span>');
+        button.attr('aria-label', dismissible['aria-label'] || 'Close');
+        button.append(iconHtml);
+
+        item.append(button);
+
+        var id = '[data-id="' + settings._id + '"]';
+        var selector = id + ' > .pixe-dismissible-close';
+
+        function getCss(deviceName){
+            function value(key, pointer){
+                return dismissible[$.pixeGetStateSlug(key, deviceName, pointer)];
+            }
+            var bg = value('bg') || {};
+            var hoverBg = value('bg', 'hover') || {};
+            var css = $.pixeSetCss(selector, {
+                'width': value('bg-width'),
+                'height': value('bg-height'),
+                'font-size': value('width'),
+                'color': value('color'),
+                'margin': value('margin'),
+                'background': bg.color,
+                'border': bg.border,
+                'shadow': bg.shadow
+            });
+            css += $.pixeSetCss(selector + ':hover', {
+                'color': value('color', 'hover'),
+                'background': hoverBg.color,
+                'border': hoverBg.border,
+                'shadow': hoverBg.shadow
+            });
+            css += $.pixeSetCss(selector + ' > .pixe-icon', {
+                'font-size': value('width'),
+                'color': value('color'),
+                'fill': value('color')
+            });
+            css += $.pixeSetCss(selector + ':hover > .pixe-icon', {
+                'color': value('color', 'hover'),
+                'fill': value('color', 'hover')
+            });
+
+            var hidden = dismissible['hide-on'] || [];
+            var custom = hidden.length? 'display:' + (hidden.indexOf(deviceName) >= 0? 'none': 'inline-flex') + ';': '';
+            var vertical = value('v-align');
+            var horizontal = value('h-align');
+            if( vertical ){
+                custom += 'top:' + (vertical == 'bottom'? 'auto': vertical == 'center'? '50%': '0') + ';';
+                custom += 'bottom:' + (vertical == 'bottom'? '0': 'auto') + ';';
+            }
+            if( horizontal ){
+                custom += 'left:' + (horizontal == 'right'? 'auto': horizontal == 'center'? '50%': '0') + ';';
+                custom += 'right:' + (horizontal == 'right'? '0': 'auto') + ';';
+            }
+            if( vertical || horizontal ){
+                var effectiveVertical = vertical || dismissible['v-align'];
+                var effectiveHorizontal = horizontal || dismissible['h-align'];
+                custom += 'transform:translate(' + (effectiveHorizontal == 'center'? '-50%': '0') + ',' + (effectiveVertical == 'center'? '-50%': '0') + ');';
+            }
+            return css + $.pixeSetCss(selector, { 'custom': custom });
+        }
+
+        $.pixeAddCss(item, 'dismissible', getCss('desktop'));
+        $.pixeAddCss(item, 'dismissible', getCss('tablet'), 'tablet');
+        $.pixeAddCss(item, 'dismissible', getCss('mobile'), 'mobile');
+
+        $.pixeAddDependency(item, 'dismissible');
+        $.pixeAddIconDependency(item, [icon]);
+    }
+
     // settings bar action ( remove / advance settings )
     $.pixeStyleSettingsAction = function(item, content){
         content.on('click', '.pixe-remove', function(){
@@ -347,17 +434,15 @@
         var updateMedia = (['pos-x', 'pos-y'].indexOf(subtype) === -1);
         var media = settings['bg-media'];
         
-        var id;
+        var id = '[data-id="' + settings._id + '"]';
         var background;
         if( contentSelector ){
-            id = '[data-id="' + settings._id + '"] > ' + contentSelector;
             background = item.children(contentSelector).children('.pixe-bg-style');
         }else{
-            id = '[data-id="' + settings._id + '"]';
             background = item.children('.pixe-bg-style');
         }
-
         background.removeClass('pixe-has-tablet pixe-has-mobile');
+
         if( updateMedia ){ background.empty(); }
         if( !media ) return;
 
@@ -382,15 +467,24 @@
             var bgClass = devices[slug];
             var deviceCss;
 
+            var deviceId = id;
+            if( slug.indexOf('-hover') >= 0 ){
+                deviceId += ':hover';
+            }
+            if( contentSelector ){
+                deviceId += ' > ' + contentSelector;
+            }
+            deviceId += ' > .pixe-bg-style';
+
             if( !media[slug].type ){
                 bg = $.pixeGetBackgroundImage(bgClass, media[slug]);
-                deviceCss = $.pixeGetBackgroundImageCss(id, slug, media);
+                deviceCss = $.pixeGetBackgroundImageCss(deviceId, slug, media);
    
                 // check if parallax is enabled
                 if( settings['bg-media'][slug]['parallax-speed'] ){ hasParallax = true; }
             }else if( media[slug].type == 'video' ){
                 bg = $.pixeGetBackgroundVideo(bgClass, media[slug]);
-                deviceCss = $.pixeGetBackgroundVideoCss(id, slug, media[slug]);
+                deviceCss = $.pixeGetBackgroundVideoCss(deviceId, slug, media[slug]);
 
                 hasVideo = true;
             }else if( media[slug].type == 'map' ){
@@ -453,12 +547,6 @@
         if( !settings ) return '';
         
         var ret = '';
-        var state = devices.indexOf('-hover') >= 0? 'hover': '';
-        if( state == 'hover' ){
-            id = id + ':hover > .pixe-bg-style';
-        }else{
-            id = id + ' > .pixe-bg-style'
-        }
         
         if( !settings['video-type'] ){
             ret += $.pixeSetCss(id + ' .pixe-bg-video iframe', {
@@ -519,14 +607,7 @@
         if( !media ) return '';
         
         var ret = '';
-        var device = devices.replace('-hover', '');
-        var state = devices.indexOf('-hover') >= 0? 'hover': '';
-        if( state == 'hover' ){
-            id = id + ':hover > .pixe-bg-style';
-        }else{
-            id = id + ' > .pixe-bg-style'
-        }
-        
+        var device = devices.replace('-hover', '');        
         var display = media['display'];
 
         if( !media['image'] ){

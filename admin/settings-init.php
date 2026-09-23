@@ -42,6 +42,9 @@
             $controls = json_decode($controls, true);
             update_option('pixe_controls', $controls, true);
 
+            // color preset
+            update_option('pixe_colors', pixe_get_default_colors(), true);
+
             // template
             $templates = file_get_contents(PIXE_LOCAL_URL . '/admin/data/templates.json');
             $templates = json_decode($templates, true);

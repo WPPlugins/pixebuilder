@@ -369,7 +369,12 @@ $.pixeGLightbox = function(container){
                 GLightbox({
                     elements: [{ href: this.href }],
                     touchNavigation: true,
-                    loop: false
+                    loop: false,
+                    plyr: {
+                        config: {
+                            iconUrl: <?php echo wp_json_encode(PIXE_URL . '/plugins/glightbox/dist/plyr.svg'); ?>
+                        }
+                    }
                 }).open();
 
                 return false;
@@ -384,7 +389,12 @@ $.pixeGLightbox = function(container){
             selector: '.pixe-lightbox[data-lightbox-group="' + groups[i] + '"]',
             touchNavigation: true,
             loop: true,
-            zoomable: true
+            zoomable: true,
+            plyr: {
+                config: {
+                    iconUrl: <?php echo wp_json_encode(PIXE_URL . '/plugins/glightbox/dist/plyr.svg'); ?>
+                }
+            }
         });
     }
 }
@@ -2091,7 +2101,6 @@ $.fn.pixeSelectBox = function(){
         var select = $(this);
         if( select.is('[multiple]') ) return;
 
-        console.log($(this), $(this).val());
         function setPlaceholder(){
             if( !select.val() ){
                 select.addClass('pixe-empty');

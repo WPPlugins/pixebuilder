@@ -263,6 +263,82 @@
         'advance': $.pixeItemAdvanceSettings
     });
 
+    // side text
+    $.pixeRegisterElementSettings('side-text', {
+        'left': {
+            'title': 'Left',
+            'section': {
+                'left-icon': {
+                    'slug': 'left-icon',
+                    'title': 'Left Text Icon',
+                    'options': 'link-icon'
+                },
+                'left-link': {
+                    'slug': 'left-link',
+                    'title': 'Left Text Link',
+                    'options': 'button-link'
+                },
+                'left-typo': {
+                    'slug': 'left-typo',
+                    'title': 'Left Text Typo',
+                    'options': 'typography'
+                },
+                'left-color': {
+                    'slug': 'left-color',
+                    'title': 'Left Text Color',
+                    'options': 'link-text-color'
+                },
+                'left-shadow': {
+                    'slug': 'left-color',
+                    'title': 'Left Text Shadow',
+                    'options': 'link-text-shadow'
+                },
+                'left-stroke': {
+                    'slug': 'left-color',
+                    'title': 'Left Text Stroke',
+                    'options': 'link-text-stroke'
+                },
+                'spacing': 'spacing',
+            }
+        },
+        'right': {
+            'title': 'Right',
+            'section': {
+                'right-icon': {
+                    'slug': 'right-icon',
+                    'title': 'Right Text Icon',
+                    'options': 'link-icon'
+                },
+                'right-link': {
+                    'slug': 'right-link',
+                    'title': 'Right Text Link',
+                    'options': 'button-link'
+                },
+                'right-typo': {
+                    'slug': 'right-typo',
+                    'title': 'Right Text Typo',
+                    'options': 'typography'
+                },
+                'right-color': {
+                    'slug': 'right-color',
+                    'title': 'Right Text Color',
+                    'options': 'link-text-color'
+                },
+                'right-shadow': {
+                    'slug': 'right-color',
+                    'title': 'Right Text Shadow',
+                    'options': 'link-text-shadow'
+                },
+                'right-stroke': {
+                    'slug': 'right-color',
+                    'title': 'Right Text Stroke',
+                    'options': 'link-text-stroke'
+                },
+            }
+        },
+        'advance': $.pixeItemAdvanceSettings
+    });
+
     // spacer
     $.pixeRegisterElementSettings('spacer', {
         'general': {
@@ -723,6 +799,11 @@
             'title': 'General',
             'section': {
                 'alignment': 'text-align',
+                'icon': {
+                    'slug': 'icon',
+                    'title': 'Image / Icon',
+                    'options': 'link-icon'
+                },
                 'comment': {
                     'slug': 'comment',
                     'title': 'Comment Settings',
@@ -1049,6 +1130,57 @@
                 'spacing': 'spacing'
             }
         },
+        'advance': $.pixeItemTextAdvanceSettings
+    });
+
+    // circular text
+    $.pixeRegisterElementSettings('circular-text', {
+        'general': {
+            'title': 'General',
+            'section': {
+                'alignment': 'text-align-d',
+                'content': {
+                    'title': 'Circular Text Settings',
+                    'slug': 'layout',
+                    'options': 'circular-text'
+                },
+                'icon': {
+                    'title': 'Icon Settings',
+                    'slug': 'icon',
+                    'options': 'circular-text-icon'
+                },
+                'link': {
+                    'title': 'Link Settings',
+                    'slug': 'link',
+                    'options': 'button-link'
+                },
+                'circle': {
+                    'title': 'Circle Settings',
+                    'slug': 'circle',
+                    'options': 'circular-text-circle'
+                },
+                'anim': {
+                    'title': 'Animation Settings',
+                    'slug': 'anim',
+                    'options': 'circular-text-animation'
+                }
+            }
+        },
+        'style': {
+            'title': 'Style',
+            'section': {
+                'typo': {
+                    'slug': 'typo',
+                    'title': 'Circular Text Typo',
+                    'options': 'typography'
+                },
+                'color': {
+                    'slug': 'color',
+                    'title': 'Text Color',
+                    'options': 'link-text-color'
+                }
+            }
+        },
         'advance': $.pixeItemAdvanceSettings
     });
 
@@ -1145,7 +1277,7 @@
                 'spacing': 'spacing'
             }
         },
-        'advance': $.pixeItemAdvanceSettings
+        'advance': $.pixeItemTextAdvanceSettings
     });
 
     // post title
@@ -1644,7 +1776,7 @@
                 'title-spacing': {
                     'title': 'Title Spacing',
                     'slug': 'title-spacing',
-                    'options': 'spacing'
+                    'options': 'accordion-spacing'
                 },
                 'text-color': {
                     'title': 'Title Color',
@@ -1700,22 +1832,22 @@
                 'bg-color': {
                     'title': 'Background Color',
                     'slug': 'content-bg-style',
-                    'options': 'bg-color'
+                    'options': 'button-color'
                 },
                 'bg-border': {
                     'title': 'Background Border',
                     'slug': 'content-bg-style',
-                    'options': 'bg-border'
+                    'options': 'button-border'
                 },
                 'bg-shadow': {
                     'title': 'Background Shadow',
                     'slug': 'content-bg-style',
-                    'options': 'bg-shadow'
+                    'options': 'button-shadow'
                 },
                 'bg-mask': {
                     'title': 'Background Mask',
                     'slug': 'content-bg-style',
-                    'options': 'bg-mask'
+                    'options': 'button-mask'
                 },
             }
         },

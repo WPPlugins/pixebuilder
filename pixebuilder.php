@@ -3,7 +3,7 @@
 	Plugin Name: PixeBuilder
 	Plugin URI: https://pixebuilder.com
 	Description: Advanced page builder
-	Version: 1.0.5
+	Version: 1.1.0
 	Author: PixeBuilder
 	Author URI: https://pixebuilder.com/about-us/
 	License: GPLv3
@@ -14,7 +14,7 @@
 	if( !defined( 'ABSPATH' ) ) exit;
 
 	// define necessary variable for the site.
-	define('PIXE_VERSION', '1.0.5');
+	define('PIXE_VERSION', '1.1.0');
 	define('PIXE_URL', plugins_url('', __FILE__));
 	define('PIXE_LOCAL_URL', dirname(__FILE__));
 	define('PIXE_PRICING_URL', 'https://pixebuilder.com/pricing');
@@ -47,6 +47,7 @@
 	include_once(PIXE_LOCAL_URL . '/admin/elements/utility.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/collection.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/wrapper.php');
+	include_once(PIXE_LOCAL_URL . '/admin/elements/dismissible.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/column.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/item.php');
 	include_once(PIXE_LOCAL_URL . '/admin/elements/preset.php');
@@ -116,7 +117,9 @@
 			if( isset($_GET['activate-multi']) ){ // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce not required
 				return;
 			}
-
+			
+			do_action('pixe_getting_start_redirect');
+			
 			wp_safe_redirect(admin_url('admin.php?page=pixe_plugin_settings_getting_started'));
 			exit;
 		}

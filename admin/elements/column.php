@@ -72,9 +72,9 @@
                 'scroll-motion' => pixe_scroll_motion_atts($settings),
             ));
             $ret .= ' >';
-            $ret .= '<div class="pixe-column-content" >'; 
+            $ret .= '<div class="pixe-column-content" >';
             $ret .= pixe_get_shape_divider($settings);
-            $ret .= pixe_get_background_media($settings, !empty($settings['bg-style-display']));
+            $ret .= pixe_get_background_media($settings, !empty($settings['bg-style']));
             $ret .= empty($settings['_elements'])? '': pixe_get_builder_content($settings['_elements']);
             $ret .= '</div>'; // pixe-column-content
 
@@ -86,6 +86,7 @@
 
                 $ret .= empty($link_tag)? '': $link_tag . '</a>';
             }
+            $ret .= pixe_render_dismissible($settings);
             $ret .= '</div>'; // pixe-column
 
             // set next pointer to the term query

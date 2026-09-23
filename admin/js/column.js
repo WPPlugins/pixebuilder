@@ -169,7 +169,7 @@
         renderStyle: function(column, type, subtype, renderCss = true){
             if( !column.data('settings') ) return;
             
-            var t = this;
+            var t = $.pixeColumn;
 
             // check css for pro featured
             if( !t.proRenderStyle || !t.proRenderStyle(column, type, subtype) ){
@@ -221,6 +221,9 @@
                     case 'hover-animation':
                         $.pixeSetHoverAnimationStyle(column);
                         break;
+                    case 'dismissible':
+                        $.pixeRenderDismissible(column);
+                        break;
                     case 'propagate-hover':
                         var settings = column.data('settings');
                         if( settings['propagate-hover'] ){
@@ -247,6 +250,8 @@
                             column.addClass('pixe-mbgext-' + settings['mobile-extend-background']);
                         }
                         break;
+                    case 'pro':
+                        break;
                     default:
                         if( type == 'item' ){
                             t.renderStyle(column, 'id', undefined, false);
@@ -259,6 +264,7 @@
                             t.renderStyle(column, 'shape-divider', undefined, false);
                             t.renderStyle(column, 'animation', undefined, false);
                             t.renderStyle(column, 'hover-animation', undefined, false);
+                            t.renderStyle(column, 'dismissible', undefined, false);
                             t.renderStyle(column, 'extend-background', undefined, false);
                             t.renderStyle(column, 'pro', undefined, false);
                         }
@@ -327,7 +333,9 @@
                     }
 
                     $.pixeSetScrollMotionStyle(column);
-                }else if( settings[deviceSlug + 'position'] == 'absolute' || settings[deviceSlug + 'position'] == 'fixed' ){
+                }else if( settings[deviceSlug + 'position'] == 'absolute' || 
+                          settings[deviceSlug + 'position'] == 'fixed' || 
+                          settings[deviceSlug + 'position'] == 'relative' ){
                     wrapCss['top'] = settings[deviceSlug + 'top'];
                     wrapCss['right'] = settings[deviceSlug + 'right'];
                     wrapCss['bottom'] = settings[deviceSlug + 'bottom'];
@@ -465,7 +473,6 @@
         // background
         setBackgroundStyle: function(column){
             var settings = column.data('settings');
-            delete settings['bg-style-display'];
 
             var value = settings['bg-style'];
             if( !value ){
@@ -507,10 +514,6 @@
                     'border': value[deviceSlug + 'border-hover']
                 });
 
-                // for render function
-                if( css2 ){
-                    settings['bg-style-display'] = 1;
-                }
                 return css + css2;
             }
 
@@ -764,7 +767,7 @@
             // only media and style div
             }else{
                 var hasMedia = content.children('.pixe-bg-style').children().length;
-                var hasStyle = settings['bg-style-display'];
+                var hasStyle = !!settings['bg-style'];
 
                 settings['no-content'] = 1;
                 settings['has-bg'] = (hasMedia || hasStyle);
@@ -1266,4 +1269,4 @@
 
     }
 
-})(jQuery);	
+})(jQuery);

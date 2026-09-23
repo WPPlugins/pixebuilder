@@ -1458,6 +1458,9 @@
         // init variable to be in right format
         $.pixeVariableInit(['editorSettings', 'typoPreset', 'colorPreset', 'controlPreset', 'variablePreset', 'buttonPreset']);
 
+        // render header footer script if any
+        $.pixeEditorPartScript.init();
+
         // find editor area
         window.pixeEditor = $('#pixe-editor');
         if( !window.pixeEditor.length ){

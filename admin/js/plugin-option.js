@@ -36,6 +36,13 @@
                 'variable-type': 'none',
                 'description-top': 'Maximum width of the inner content column.'
             },
+            'column-side-padding': {
+                'title': 'Column Side Padding',
+                'type': 'range-input',
+                'range': 'gap',
+                'width': '1-1',
+                'description-top': 'Default left and right column spacing.'
+            },
             'bg-section-open': {
                 'title': 'Background',
                 'type': 'div-open',

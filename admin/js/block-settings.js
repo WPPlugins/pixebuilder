@@ -496,9 +496,19 @@
             t.getPrebuiltTemplateItems(pbSettings, type);
 
             // load more on scroll
-            container.on('scroll', function(){
+            var isSettingsPage = container.closest('.pixe-plugin-settings-content').length > 0;
+            var scrollTarget = isSettingsPage? $(window): container;
+            if( isSettingsPage ) scrollTarget.off('scroll.pixePrebuilt');
+            scrollTarget.on('scroll.pixePrebuilt', function(){
+                if( isSettingsPage && !$.contains(document, container[0]) ){
+                    scrollTarget.off('scroll.pixePrebuilt');
+                    return;
+                }
                 if( pbSettings.loadMore ){
-                    if( $(this).scrollTop() + $(this).innerHeight() + 30 > this.scrollHeight ){
+                    var nearBottom = isSettingsPage?
+                        $(window).scrollTop() + $(window).height() + 30 > container.offset().top + container.outerHeight():
+                        container.scrollTop() + container.innerHeight() + 30 > container[0].scrollHeight;
+                    if( nearBottom ){
                         t.getPrebuiltTemplateItems(pbSettings, type);
                     }
                 }
@@ -722,6 +732,9 @@
                     complete.lb.on('click', '.pixe-close', function(){
                         complete.close();
                     });
+                },
+                onError: function(){
+                    loading.close();
                 }
             });
         },

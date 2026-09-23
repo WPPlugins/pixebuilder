@@ -27,6 +27,17 @@
         }
     }
 
+    // editor part script
+    $.pixeEditorPartScript = {
+        init: function(){
+            for( var slug in $.pixeEditorPartScript ){
+                if( slug != 'init' && typeof($.pixeEditorPartScript[slug]) == 'function' ){
+                    $.pixeEditorPartScript[slug]();
+                }
+            }
+        }, 
+    }
+
     // editor area
     $.pixeEditorArea = {
 
@@ -589,7 +600,7 @@
 
             // settings & action
             if( !t.templateSettings ) return;
-            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>View Settings</span></div>');
+            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>Preview Settings</span></div>');
             if( $.pixeStyleSelectorOption['template-part-admin-settings'] ){
                 t.templateSettings.append('<div class="pixe-action" data-action="admin" >Admin Settings</div>');
             }
@@ -671,7 +682,7 @@
 
             // settings & action
             if( !t.templateSettings ) return;
-            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>View Settings</span></div>');
+            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>Preview Settings</span></div>');
             if( $.pixeStyleSelectorOption['template-part-admin-settings'] ){
                 t.templateSettings.append('<div class="pixe-action" data-action="admin" >Admin Settings</div>');
             }
@@ -841,7 +852,7 @@
             // settings & action
             if( !t.templateSettings ) return;
             t.templateSettings.append('<div class="pixe-action" data-action="header" >' + $.pixeEditorElementIcon('view-layout') + '<span>Header Settings</span></div>');
-            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>View Settings</span></div>');
+            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>Preview Settings</span></div>');
             
             if( $.pixeStyleSelectorOption['template-part-admin-settings'] ){
                 t.templateSettings.append('<div class="pixe-action" data-action="admin" >Admin Settings</div>');
@@ -928,7 +939,7 @@
             // settings & action
             if( !t.templateSettings ) return;
             t.templateSettings.append('<div class="pixe-action" data-action="footer" >' + $.pixeEditorElementIcon('view-layout') + '<span>Footer Settings</span></div>');
-            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>View Settings</span></div>');
+            t.templateSettings.append('<div class="pixe-action" data-action="view" >' + $.pixeEditorElementIcon('view-settings') + '<span>Preview Settings</span></div>');
             if( $.pixeStyleSelectorOption['template-part-admin-settings'] ){
                 t.templateSettings.append('<div class="pixe-action" data-action="admin" >Admin Settings</div>');
             }
@@ -1231,7 +1242,7 @@
 
     // template part view 
     $.pixeStyleSelectorOption['template-view-settings'] = {
-        'title': 'View Settings',
+        'title': pixei18n.title.previewSettings,
         'options': {
             'page-margin': {
                 'title': 'Page Margin',
@@ -1291,14 +1302,14 @@
             },
             'description': {
                 'type': 'description',
-                'description': 'Page Builder View Setting only applies to the backend for viewing purposes; it won\'t affect the frontend.'
+                'description': 'Page Builder Preview Setting only applies to the backend for viewing purposes; it won\'t affect the frontend.'
             }
         }
     };
 
     // post template
     $.pixeStyleSelectorOption['post-template-view'] = {
-        'title': 'View Settings',
+        'title': pixei18n.title.previewSettings,
         'options': {
             'padding': {
                 'title': 'Padding',
@@ -1337,7 +1348,7 @@
             },
             'description': {
                 'type': 'description',
-                'description': 'Page Builder View Setting only applies to the backend for viewing purposes; it won\'t affect the frontend.'
+                'description': pixei18n.description.previewNotice
             }
         }
     };

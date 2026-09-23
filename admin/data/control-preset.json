@@ -150,7 +150,7 @@
                 "fl-size": "23px"
             },
             "style": {
-                "desktop": "[data-pagination-preset=\"bg-pagination\"].pixe-pagination{gap: 5px;font-size: 13px;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination .pixe-number{width: 38px;height: 38px;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination a.pixe-number:hover{color: #ffffff;background-color: #2e2e2e;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: #ffffff;background-color: #2e2e2e;}",
+                "desktop": "[data-pagination-preset=\"bg-pagination\"].pixe-pagination{gap: 5px;font-size: 13px;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination .pixe-number{width: 38px;height: 38px;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination a.pixe-number:hover{color: #ffffff;background-color: #2e2e2e;}[data-pagination-preset=\"bg-pagination\"].pixe-pagination .pixe-number.pixe-active{color: #ffffff;background-color: #2e2e2e;}",
                 "tablet": "",
                 "mobile": ""
             }
@@ -177,7 +177,7 @@
                 }
             },
             "style": {
-                "desktop": "[data-pagination-preset=\"plain-pagination\"].pixe-pagination{gap: 0px;}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-number{width: 35px;background-color: rgba(0, 0, 0, 0);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(38, 38, 38);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: rgb(38, 38, 38);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-nav-np{width: 38px;}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-sep{width: 1px;height: 22px;background: rgb(207, 207, 207);}",
+                "desktop": "[data-pagination-preset=\"plain-pagination\"].pixe-pagination{gap: 0px;}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-number{width: 35px;background-color: rgba(0, 0, 0, 0);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(38, 38, 38);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-number.pixe-active{color: rgb(38, 38, 38);}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-nav-np{width: 38px;}[data-pagination-preset=\"plain-pagination\"].pixe-pagination .pixe-sep{width: 1px;height: 22px;background: rgb(207, 207, 207);}",
                 "tablet": "",
                 "mobile": ""
             }
@@ -202,7 +202,7 @@
                 "np-color-hover": "rgb(61, 61, 61)"
             },
             "style": {
-                "desktop": "[data-pagination-preset=\"circle-pagination\"].pixe-pagination .pixe-number{width: 38px;height: 38px;border-radius: 19px 19px 19px 19px;}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(255, 255, 255);background-color: rgb(38, 38, 38);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: rgb(255, 255, 255);background-color: rgb(38, 38, 38);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-nav-np:hover{color: rgb(61, 61, 61);fill: rgb(61, 61, 61);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-nav-np.pixe-active{color: rgb(61, 61, 61);fill: rgb(61, 61, 61);}",
+                "desktop": "[data-pagination-preset=\"circle-pagination\"].pixe-pagination .pixe-number{width: 38px;height: 38px;border-radius: 19px 19px 19px 19px;}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(255, 255, 255);background-color: rgb(38, 38, 38);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination .pixe-number.pixe-active{color: rgb(255, 255, 255);background-color: rgb(38, 38, 38);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-nav-np:hover{color: rgb(61, 61, 61);fill: rgb(61, 61, 61);}[data-pagination-preset=\"circle-pagination\"].pixe-pagination a.pixe-nav-np.pixe-active{color: rgb(61, 61, 61);fill: rgb(61, 61, 61);}",
                 "tablet": "",
                 "mobile": ""
             }
@@ -227,7 +227,7 @@
                 "np-color-hover": "rgb(44, 44, 44)"
             },
             "style": {
-                "desktop": "[data-pagination-preset=\"dotted-pagination\"].pixe-pagination .pixe-number{background-color: rgba(0, 0, 0, 0);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-number.pixe-active{color: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-nav-np:hover{color: rgb(44, 44, 44);fill: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination .pixe-sep{width: 5px;height: 5px;border-radius: 5px 5px 5px 5px;background: rgb(203, 203, 203);}",
+                "desktop": "[data-pagination-preset=\"dotted-pagination\"].pixe-pagination .pixe-number{background-color: rgba(0, 0, 0, 0);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-number:hover{color: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination .pixe-number.pixe-active{color: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination a.pixe-nav-np:hover{color: rgb(44, 44, 44);fill: rgb(44, 44, 44);}[data-pagination-preset=\"dotted-pagination\"].pixe-pagination .pixe-sep{width: 5px;height: 5px;border-radius: 5px 5px 5px 5px;background: rgb(203, 203, 203);}",
                 "tablet": "",
                 "mobile": ""
             }

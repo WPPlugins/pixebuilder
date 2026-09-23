@@ -1419,6 +1419,8 @@
                     bgSelector = id + ' > .pixe-accordion';
                 }else if( state == '-hover' ){
                     bgSelector = id + ' > .pixe-accordion:hover';
+                }else if( state == '-active' ){
+                    bgSelector = id + ' > .pixe-accordion.pixe-active';
                 }
 
                 ret += $.pixeSetCss(bgSelector, {
@@ -1605,8 +1607,6 @@
                 pixeResetTabState(tabTitle, tabContent);
                 break;
         }
-
-        console.log(type);
 
         pixeSetTabStyle(item);
     }
