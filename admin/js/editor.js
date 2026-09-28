@@ -1586,15 +1586,15 @@
 
             // locked element
             if( target.closest('.pixe-collection, .pixe-item').hasClass('pixe-locked') ){
-                var message = pixei18n.upgrade.renewContent2;
+                var message = pixei18n.upgrade.proLockContent;
                     message += '<div class="pixe-button-wrap" >';
-                    message += $.pixeProUpgradeButton('renewLicense', '?source=locked-editor-element', 'recycle');
+                    message += $.pixeProUpgradeButton('seeProPlans', '?source=locked-editor-element', 'bolt');
                     message += '<input class="pixe-cancel" type="button" value="Cancel">';
                     message += '</div>';
 
                 $.pixeConfirmationBox({
                     icon: 'info',
-                    title: pixei18n.upgrade.renewTitle,
+                    title: pixei18n.upgrade.proLockTitle,
                     message: message,
                     extraClass: 'pixe-confirmation-upgrade',
                     confirmText: false,

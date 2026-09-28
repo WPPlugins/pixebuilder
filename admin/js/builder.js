@@ -1447,11 +1447,11 @@
             if( type == 'element' ){
                 var headWrap = '<div class="pixe-head-wrap" >';
                 headWrap += $.pixeGetAdminIcon('bolt-2');
-                headWrap += '<div class="pixe-head" ><div class="pixe-title" >' + pixei18n.upgrade.renewTitle + '</div></div>';
+                headWrap += '<div class="pixe-head" ><div class="pixe-title" >' + pixei18n.upgrade.proLockTitle + '</div></div>';
                 headWrap += '</div>';
                 content.append(headWrap);
-                content.append('<div class="pixe-content" >' + pixei18n.upgrade.renewContent + '</div>');
-                content.append($.pixeProUpgradeButton('', '?source=builder-elem&elem=' + $.pixeEscAttr(slug), 'recycle'));
+                content.append('<div class="pixe-content" >' + pixei18n.upgrade.proLockContent + '</div>');
+                content.append($.pixeProUpgradeButton('seeProPlans', '?source=builder-elem&elem=' + $.pixeEscAttr(slug), 'bolt'));
             }
         },
 

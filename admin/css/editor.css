@@ -184,6 +184,10 @@ body:not(.pixe-preview) .pixe-editor.pixe-header.pixe-transparent-header{ positi
 .pixe-padding-resize .pixe-resize{ display: flex; flex-direction: column; gap: 5px; margin-left: 8px; margin-right: 20px; }
 .pixe-padding-resize .pixe-action{ cursor: pointer; }
 .pixe-padding-resize svg{ display: block; }
+/* bg mask clips the element's own toolbar, drop the mask while its toolbar is hovered */
+.pixe-wrapper:has(> .pixe-wrapper-toolbar:hover),
+.pixe-column:has(> .pixe-column-toolbar:hover),
+.pixe-item:has(> .pixe-item-toolbar:hover){ -webkit-mask-image: none !important; mask-image: none !important; }
 /* wrapper toolbar */
 .pixe-wrapper-toolbar{ display: none; position: absolute; top: 5px; right: 5px; flex-direction: row-reverse; align-items: center; gap: 10px;
     z-index: 1125; max-width: 36px; height: 36px; padding-left: 10px; padding-right: 8px; overflow: hidden; background: #0487ff;
@@ -295,6 +299,8 @@ body.pixe-is-dragging .pixe-wrapper .pixe-column.pixe-empty .pixe-column-content
     -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
 .pixe-column-resize:hover,
 .pixe-column-toolbar:hover{ z-index: 1235; }
+/* item with its own position + z-index traps its toolbar in a low stacking context, drop the column toolbar below it */
+.pixe-column:has(> .pixe-column-content > .pixe-item:hover) > .pixe-column-toolbar{ z-index: 1; }
 .pixe-column-toolbar.pixe-type-2{ padding: 0px 12px 0px 12px; }
 .pixe-column-toolbar .pixe-action{  flex-shrink: 0; cursor: pointer; transition: opacity 300ms; }
 .pixe-column-toolbar .pixe-drag{ cursor: move; padding-top: 8px; padding-bottom: 8px; }

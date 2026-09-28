@@ -1,10 +1,10 @@
 === PixeBuilder – Drag & Drop Page Builder & Website Builder ===
 Contributors: pixebuilder
-Tags: page builder, drag and drop, website builder, gutenberg, landing page
+Tags: page builder, drag and drop, website builder, landing page, visual editor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -22,33 +22,31 @@ The free version is a complete builder, not a trial: no time limit, no credit ca
 
 Built by a team with 14+ years of WordPress theme and plugin development.
 
-= Why Agencies and Freelancers Choose PixeBuilder =
+= Why PixeBuilder =
 
-**Superior Interface, Faster Workflow**
-A clean, distraction-free editor designed for speed. Intuitive controls, a logical layout, and less clicking means you spend time building — not hunting through menus.
+**Two ways to edit, one click apart**
+Click any element to open a compact settings popup right on the canvas, or switch to the Side Panel when you want every setting in view. Change modes at any time.
 
-**Dual Editing Modes — Work Your Way**
-Switch between **On-Click Popup** mode for instant inline editing and the classic **Side Panel** mode for full settings access — whichever fits the task in front of you.
+**Pages that load only what they use**
+A resource manager loads only the CSS and JavaScript each page needs, and the output is clean HTML. Your pages stay lean as your site grows.
 
-**Performance by Default — Clean HTML Output**
-PixeBuilder's smart resource manager only loads the CSS and JavaScript that each individual page actually uses. The result: lean, semantic HTML output and fast load times with zero bloat.
+**Set your styles once, use them everywhere**
+Add Google Fonts or upload your own in the Font Library, then save typography and color presets and reuse them on every page.
 
-**A Design System That Scales**
-Manage global Colors, Fonts, and Icons from one place. The built-in **Variable Manager** lets you define spacing, typography, radius, and shadow tokens with **Fixed or Fluid modes** — including CSS `clamp()` output for fluid responsive scaling across any viewport range. **Variable Presets** (Pro) let you save and switch between full design configurations in seconds.
+= What's Free =
 
-**Built for Real-World Projects**
-From query-driven post archives to full WooCommerce stores, PixeBuilder has dedicated elements and templates for the exact layouts professional builders need.
+The free plugin is a complete page builder, not a demo: no time limit, no credit card, unlimited sites.
 
-= What's Included in the Free Version =
-
-The free PixeBuilder plugin gives you a complete, working page builder — not a locked demo.
-
-* Core drag-and-drop visual editor
-* 14 page builder elements
-* Responsive design controls
-* Lightweight, clean HTML output — no bloat
-* Regular plugin updates
-* Access to documentation and the community
+* Drag & drop visual editor with On-Click Popup and Side Panel editing modes
+* 14 core elements for text, images, video, buttons, icons, tabs, accordions, tables, maps and more
+* Multi-level nested columns
+* Desktop, tablet and mobile preview
+* Font Library: Google Fonts or your own uploaded fonts
+* Typography presets and color presets, reused site-wide
+* Parallax backgrounds
+* Page transitions
+* Clean HTML output that loads only the CSS and JavaScript a page uses
+* Works with any well-coded theme
 
 = What Pro Unlocks =
 
@@ -74,7 +72,7 @@ Upgrade to a Pro plan to unlock the complete toolkit for professional and agency
 * Content hover animations
 * Custom CSS per element
 * Revision history with undo/redo
-* Parallax and scroll effects
+* Scroll motion effects
 
 **Site-Wide Design Tools**
 
@@ -85,10 +83,9 @@ Upgrade to a Pro plan to unlock the complete toolkit for professional and agency
 * Post and taxonomy archive templates
 * Template parts and conditional theme management
 
-**Global Design System**
+**Pro Design Presets**
 
-* Global color, Font Library, and Icon presets
-* Bullet and Navigation style presets
+* Icon, Button, Bullet and Navigation style presets
 * Variable Manager — design tokens for spacing, typography, radius, and shadows, with Fixed and Fluid modes (CSS `clamp()` output)
 * Variable Presets — save and instantly switch between complete design configurations
 
@@ -98,13 +95,12 @@ Upgrade to a Pro plan to unlock the complete toolkit for professional and agency
 * **AI Image Generation** — create custom visuals for any image element, gallery, or section background without leaving the canvas
 * **Stock Image Browser** — insert Pexels photos directly into your layouts
 
-**Integrations**
+**WooCommerce, Forms & More**
 
-* WooCommerce (shop, single product, cart, checkout layouts)
+* WooCommerce shop, single product, cart and checkout layouts
 * Contact Form Builder
-* Google Maps, Google Fonts, YouTube, Vimeo
 * PayPal button element
-* Privacy / password-protected content sections
+* Password-protected content sections
 
 = Free vs Pro =
 
@@ -152,6 +148,10 @@ The **free version is free, forever.** No time limit, no credit card required. I
 
 Yes. The free version is free forever — no trial period, no expiration, no credit card required. It includes the core drag-and-drop editor and 14 elements with no limitations on how long you can use it.
 
+= How is PixeBuilder different from other page builders? =
+
+Two things you'll notice first. You can edit any element in place with the on-click popup or in a classic side panel, whichever suits the task. And each page loads only the CSS and JavaScript it uses, so pages stay lean as your site grows. The free version has no time limit and works on unlimited sites.
+
 = What is the difference between the free and Pro versions? =
 
 The free version gives you the core builder and 14 elements. Pro unlocks the full element library (100+ elements across standard, composite, query, and WooCommerce categories), 400+ prebuilt blocks, 200+ full prebuilt pages, AI Writing and Image Generation, the Header & Footer Builder, Popup Builder, Synced Blocks, WooCommerce layouts, Variable Presets, and priority support. See the full comparison at [pixebuilder.com/pricing/](https://pixebuilder.com/pricing/?utm_source=wordpress.org&utm_medium=plugin-readme&utm_campaign=upgrade-to-pro&utm_content=faq-difference).
@@ -166,7 +166,7 @@ Yes. Pro plans include 16 WooCommerce elements for shop and archive pages plus 1
 
 = Will PixeBuilder slow down my website? =
 
-No. PixeBuilder uses a smart resource manager that only loads the CSS and JavaScript files that a given page actually uses. Pages built with PixeBuilder output clean, semantic HTML with no unnecessary scripts or styles.
+PixeBuilder is built to keep pages light: its resource manager loads only the CSS and JavaScript a page actually uses, and the output is clean HTML. Overall speed still depends on your theme, hosting and other plugins.
 
 = Can I use PixeBuilder on multiple websites? =
 
@@ -178,7 +178,7 @@ Yes. Pro plans include a 30-day money-back guarantee. See [pixebuilder.com/prici
 
 = Can I save and reuse my designs? =
 
-Yes. **Synced (Global) Blocks** let you save any section as a reusable block that updates everywhere on your site when edited. You can also save designs as **Custom Blocks** or **Custom Page Templates** to reuse across different projects.
+Yes, with Pro. **Synced (Global) Blocks** let you save any section as a reusable block that updates everywhere on your site when edited. You can also save designs as **Custom Blocks** or **Custom Page Templates** to reuse across different projects.
 
 = What are the dual editing modes? =
 
@@ -186,7 +186,7 @@ PixeBuilder offers two ways to edit elements on your canvas. **On-Click Popup** 
 
 = What is the Variable Manager? =
 
-The Variable Manager is PixeBuilder's design token system. It lets you define reusable values for spacing, typography, color, border radius, and shadows. Spacing variables support **Fixed or Fluid modes** — fluid mode generates CSS `clamp()` values that automatically scale between a minimum and maximum viewport width, giving you responsive design control without writing CSS.
+The Variable Manager (Pro) is PixeBuilder's design token system. It lets you define reusable values for spacing, typography, color, border radius, and shadows. Spacing variables support **Fixed or Fluid modes** — fluid mode generates CSS `clamp()` values that automatically scale between a minimum and maximum viewport width, giving you responsive design control without writing CSS.
 
 = Does it support AI tools? =
 
@@ -206,13 +206,20 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Screenshots ==
 
-1. The PixeBuilder editor with the Side Panel open — editing a heading with the AI Writing Assistant (Pro) and live Typography Presets.
-2. Container background controls with AI Image Generator (Pro) and the built-in Stock Image browser.
-3. The prebuilt template library (Pro) — import full website designs, blocks, custom blocks, and pages in one click.
-4. Font Library — add and manage Google Fonts or upload custom fonts without leaving the editor.
-5. Typography Presets — define reusable Primary, Secondary, and heading styles across your whole site.
+1. Font Library — add Google Fonts or upload your own fonts without leaving the editor.
+2. Typography Presets — define reusable Primary, Secondary and heading styles for your whole site.
+3. Side Panel mode keeps every setting in view (shown with the AI Writing Assistant, Pro).
+4. Container background controls with the AI Image Generator and Stock Image browser (Pro).
+5. The template library with 400+ blocks and 200+ prebuilt pages (Pro).
 
 == Changelog ==
+
+= 1.1.1 =
+* New: "Allow Unfiltered HTML" option for users with the unfiltered_html capability (off by default)
+* Improvement: Clearer Pro license notices for sites that never activated Pro
+* Improvement: Admin menu icon color
+* Fix: Item toolbar hidden under the column toolbar on positioned items
+* Fix: Element toolbar hidden under Background > Mask in the editor
 
 = 1.1.0 =
 * New: Star Rating and Circular Text element previews
@@ -247,8 +254,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.1.0 =
-New elements and options, plus a fix for a stylesheet conflict. Recommended update.
+= 1.1.1 =
+Adds an optional Allow Unfiltered HTML setting, clearer Pro license notices and editor toolbar fixes.
 
 == Third Party / External Services ==
 

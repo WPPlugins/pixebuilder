@@ -136,6 +136,13 @@
                 'extra-class': 'pixe-custom-checkbox',
                 'description-top': 'These file types carry security risks — enable only for trusted roles.'
             },
+            'unfiltered-html': {
+                'title': 'Allow Unfiltered HTML',
+                'type': 'checkbox',
+                'default': 'no',
+                'width': '1-1',
+                'description-top': 'Allow users with the WordPress unfiltered_html capability to add unrestricted HTML, including scripts and embeds, in the page builder. Enable only for trusted users.'
+            },
             'context-menu': {
                 'title': 'Context Menu',
                 'type': 'checkbox',

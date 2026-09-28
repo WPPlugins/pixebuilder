@@ -147,6 +147,10 @@
             case 'text':
             case 'content':
             case 'svg':
+                $general_settings = get_option('pixe_general', array());
+                if( isset($general_settings['unfiltered-html']) && $general_settings['unfiltered-html'] === 'yes' && current_user_can('unfiltered_html') ){
+                    break;
+                }
                 $item = wp_kses($item, pixe_get_allowed_content());
                 break;
 
