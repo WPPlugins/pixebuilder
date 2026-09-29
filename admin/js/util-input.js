@@ -349,6 +349,7 @@
             case 'range-input':
                 input = $.pixeInputWrap({
                     title: option.title + resetButton,
+                    tipText: option['tip-text'],
                     width: option.width,
                     class: option.class,
                     descriptionTop: option['description-top'],
@@ -706,6 +707,7 @@
             case 'radioicon':
                 input = $.pixeInputWrap({
                     title: option.title? option.title + resetButton: '',
+                    tipText: option['tip-text'],
                     class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],

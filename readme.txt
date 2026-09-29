@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, visual editor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -214,6 +214,11 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.1.2 =
+* New: Header margin option for sticky and floating modes
+* New: Newsletter (CF) element preview
+* Improvement: Show help tips on range and icon-choice options in the editor
+
 = 1.1.1 =
 * New: "Allow Unfiltered HTML" option for users with the unfiltered_html capability (off by default)
 * Improvement: Clearer Pro license notices for sites that never activated Pro
@@ -254,8 +259,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.1.1 =
-Adds an optional Allow Unfiltered HTML setting, clearer Pro license notices and editor toolbar fixes.
+= 1.1.2 =
+Adds a header margin option for sticky and floating modes, a Newsletter (CF) element preview and editor help tips.
 
 == Third Party / External Services ==
 

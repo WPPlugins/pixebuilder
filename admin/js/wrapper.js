@@ -347,10 +347,21 @@
                     var styleSticky = settings['header-sticky'];
                     var bgSticky = styleSticky['styling']? styleSticky['styling']: {};
 
+                    // margin left & right shrinks the wrapper, same as the normal wrapper margin
+                    var stickyCustom = '';
+                    if( styleSticky['margin'] ){
+                        stickyCustom += styleSticky['margin'].left? ' - ' + styleSticky['margin'].left: '';
+                        stickyCustom += styleSticky['margin'].right? ' - ' + styleSticky['margin'].right: '';
+                        if( stickyCustom ){
+                            stickyCustom = 'max-width: calc(100%' + stickyCustom + ');';
+                        }
+                    }
+
                     css += $.pixeSetCss('.pixe-float-header ' + id, {
+                        'margin': styleSticky['margin'],
                         'padding': styleSticky['padding'],
                         'shadow': bgSticky['shadow'],
-                        'custom': $.pixeBgColorFilterCss(bgSticky)
+                        'custom': stickyCustom + $.pixeBgColorFilterCss(bgSticky)
                     });
                     css2 += $.pixeSetCss('.pixe-float-header ' + id + ' > .pixe-bg-style', {
                         'background-color': bgSticky['color'],

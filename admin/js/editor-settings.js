@@ -1454,6 +1454,10 @@
                 'title': 'Padding in Sticky Mode',
                 'type': 'padding'
             },
+            'margin': {
+                'title': 'Margin in Sticky Mode',
+                'type': 'margin'
+            },
             'styling': {
                 'title': 'Sticky BG Style',
                 'type': 'ssdisplay',
@@ -1480,6 +1484,10 @@
             'padding': {
                 'title': 'Padding in Floating Mode',
                 'type': 'padding'
+            },
+            'margin': {
+                'title': 'Margin in Floating Mode',
+                'type': 'margin'
             },
             'styling': {
                 'title': 'Floating BG Style',
