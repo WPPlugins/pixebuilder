@@ -157,6 +157,13 @@
                 'width': '1-1',
                 'description-top': 'Animate page scrolling when navigating to anchor links.'
             },
+            'load-jquery': {
+                'title': 'Load jQuery',
+                'type': 'checkbox',
+                'default': 'no',
+                'width': '1-1',
+                'description-top': 'Enable if custom scripts (HTML Code element, theme or other plugins) need jQuery. Turning it off makes pages lighter.'
+            },
         },
         'page-transition': {
             'enable-preloader': {

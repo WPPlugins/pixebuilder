@@ -35,6 +35,9 @@
 
         // set post states ( end text in post list page )
         function set_post_states($post_states, $post){
+            // The Customizer can request post states before admin screen functions load.
+            if( !function_exists('get_current_screen') ) return $post_states;
+
             $screen = get_current_screen();
             if( $screen && $screen->id === 'edit-page' ){
                 $use_pixe_builder = get_post_meta($post->ID, 'use-pixe-builder', true);

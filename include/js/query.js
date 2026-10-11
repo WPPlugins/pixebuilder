@@ -387,7 +387,7 @@
 
             pixeRenderPostDate(item, slug);
         });
-        content.on('input', '[data-slug="custom-format"]', $.pixeDebounce(function(){
+        content.on('input', '[data-slug="custom-format"]', Pixe.debounce(function(){
             var slug = $(this).attr('data-slug');
             var value = $(this).val();
 

@@ -708,7 +708,7 @@
             var action = $(this).attr('data-action');
             var itemHistory = new $.pixeEditHistory(item);
             var ssType, ssSlug;
-            var debounceRender = $.pixeDebounce(function(i, j, k){
+            var debounceRender = Pixe.debounce(function(i, j, k){
                 pixeRenderGoogleMap(i, j, k);
             });
 
@@ -778,7 +778,7 @@
             }
             
             // iframe api ( start - end time )
-            $.pixeVideo.initMedia(html);
+            Pixe.video.initMedia(html[0]);
             $.pixeAddDependency(item, 'video-js');
         }
         function getOverlay(){
@@ -842,7 +842,7 @@
             var button = $(this);
             var action = $(this).attr('data-action');
             var itemHistory = new $.pixeEditHistory(item);
-            var debounceRender = $.pixeDebounce(function(i, j, k){
+            var debounceRender = Pixe.debounce(function(i, j, k){
                 pixeRenderVideo(i, j, k);
             });
             var ssType, ssSlug;
@@ -1174,7 +1174,7 @@
                 if( !subtype || renderGroup.indexOf(subtype) != -1 ){
                     renderHtml = true;
                 }else if( ['image-height', 'tablet-image-height', 'mobile-image-height'].indexOf(subtype) != -1 ){
-                    item.children('.pixe-item-content').children('.pixe-item-gallery-images').trigger('changeheight');
+                    item.children('.pixe-item-content').children('.pixe-item-gallery-images').each(function(){ this.dispatchEvent(new Event('changeheight')); });
                 }
                 break;
   
@@ -1231,7 +1231,7 @@
         var settings = item.data('settings');
         
         var gallery = item.children('.pixe-item-content').children('.pixe-item-gallery-images');
-        new $.pixeGalleryLayout(gallery);
+        if( gallery.length ){ Pixe.initListingLayout(gallery[0], true); }
 
         // dependency
         $.pixeAddDependency(item, 'lightbox');

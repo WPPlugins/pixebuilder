@@ -185,7 +185,7 @@
                     iconSelector: id + ' .pixe-inline-icon',
                     icon: icon,
                     textAlign: settings[device + slug + '-text-align'],
-                    selectorCustom: $.pixeGetTextColorCss(settings[device + slug + '-color'])
+                    selectorCustom: $.pixeGetTextColorCss(settings[slug + '-color'], device)
                 }, device);
 
                 // hover color
@@ -193,7 +193,7 @@
                     color: icon[device + 'color-hover']
                 });
                 ret += $.pixeSetCss($.pixeGetHoverSelector(id + ' .pixe-inline:hover', item), {
-                    custom: $.pixeGetTextColorCss(settings[device + slug + '-color'], undefined, '-hover')
+                    custom: $.pixeGetTextColorCss(settings[slug + '-color'], device, '-hover')
                 });
                 
                 return ret;

@@ -537,7 +537,7 @@
                 });
 
                 // update search
-                sidebar.on('input', '.pixe-search-input input', $.pixeDebounce(function(){
+                sidebar.on('input', '.pixe-search-input input', Pixe.debounce(function(){
                     pbSettings.offset = 0;
                     pbSettings.search = $(this).val();
 
@@ -616,7 +616,7 @@
         importPopup(siteId){
             var t = this;
 
-            $.pixeConfirmationBox({
+            var popup = $.pixeConfirmationBox({
                 title: pixei18n.alert.importSiteTitle,
                 message: pixei18n.alert.importSiteContent,
                 extraClass: 'pixe-confirmation-site-import',
@@ -640,6 +640,13 @@
                     }
                 }
             });
+
+            // templates (header, footer) only render with pro
+            if( typeof(pixePP) === 'undefined' ){
+                var templateInput = popup.find('input[value="template"]');
+                templateInput.prop({ checked: false, disabled: true });
+                templateInput.closest('li').addClass('pixe-disabled').append('<div class="pixe-caption" >' + pixei18n.alert.importSiteTemplatePro + '</div>');
+            }
 
         },
         getPrebuiltSitePopup: function(siteId, isFree = false){

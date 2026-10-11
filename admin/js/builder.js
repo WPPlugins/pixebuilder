@@ -2136,7 +2136,7 @@
             $.pixeBlockSettings.getPrebuiltTemplateItems(pbSettings, type);
 
             // search
-            header.find('.pixe-admin-settings-search input').on('input', $.pixeDebounce(function(){
+            header.find('.pixe-admin-settings-search input').on('input', Pixe.debounce(function(){
                 pbSettings.offset = 0;
                 pbSettings.search = $(this).val();
 

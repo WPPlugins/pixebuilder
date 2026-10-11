@@ -162,6 +162,7 @@
     function pixe_plugin_settings_script_data($types = array()){
         $ret = array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
+            'svgIconUrls' => pixe_svg_icon_urls(),
             'nonce' => wp_create_nonce('pixe-editor')
         );
 

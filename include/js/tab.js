@@ -81,6 +81,12 @@
                 pixeSetTableLayout(item);
                 pixeSetTableControls(item);
                 break;
+
+            // header / footer switched from the settings panel
+            case 'layout':
+                pixeSetTableLayout(item);
+                pixeSetTableControls(item);
+                break;
         }
 
         pixeSetTableStyle(item);
@@ -115,6 +121,45 @@
         var footerBorder = settings['footer-border'] || {};
         var footerBg = settings['footer-bg'] || {};
 
+        // small screen layout
+        var mobileMode = layout['mobile-mode'];
+        if( mobileMode == 'switch' && (layout.header == 'no' || !(col >= 3)) ){
+            mobileMode = 'scroll';
+        }
+        var mobileDevice = (layout['mobile-device'] == 'tablet')? 'tablet': 'mobile';
+        function getMobileCss(device){
+            var ret = '';
+            if( device != mobileDevice ) return ret;
+
+            if( mobileMode == 'scroll' ){
+                ret += $.pixeSetCss(id + '.pixe-table-' + device + '-scroll .pixe-table-scroll > table', {
+                    'min-width': layout['mobile-min-width']
+                });
+                if( layout['mobile-sticky'] == 'yes' ){
+                    ret += $.pixeSetCss(id + ':where(.pixe-table-sticky) :where(.pixe-table-scroll > table > * > tr > :first-child)', {
+                        background: layout['mobile-sticky-bg']
+                    });
+                }
+            }
+            return ret;
+        }
+        function getSwitchCss(){
+            var ret = '';
+            if( mobileMode != 'switch' ) return ret;
+
+            ret += $.pixeSetCss(id + ' .pixe-table-switch [data-col]', {
+                color: layout['switch-color'],
+                background: layout['switch-bg'],
+                'border-color': layout['switch-bg']
+            });
+            ret += $.pixeSetCss(id + ' .pixe-table-switch [data-col].pixe-active', {
+                color: layout['switch-active-color'],
+                background: layout['switch-active-bg'],
+                'border-color': layout['switch-active-bg']
+            });
+            return ret;
+        }
+
         function getRowSelector(rowIndex){
             var hasHeader = layout.header != 'no';
             var hasFooter = layout.footer != 'no';
@@ -128,6 +173,12 @@
             }
         }
 
+        // border radius is ignored by a table with collapsed borders, so round tables use separate borders
+        // ( cells already have no top / left border, so the lines look the same ) and clip the cell backgrounds
+        var hasRadius = ['', 'tablet-', 'mobile-'].some(function(device){
+            return border[device + 'border'] && border[device + 'border'].radius;
+        });
+
         function getCss(device = ''){
             var ret = '';
 
@@ -135,6 +186,11 @@
                 border: border[device + 'border'],
                 shadow: border[device + 'shadow']
             });
+            if( !device && hasRadius ){
+                ret += $.pixeSetCss(id + '.pixe-item-table table', {
+                    'custom': 'border-collapse: separate;border-spacing: 0;overflow: hidden;'
+                });
+            }
             
             // header
             ret += $.pixeSetCss(id + ' table > thead', {
@@ -202,9 +258,18 @@
             return ret;
         }
 
-        $.pixeAddCss(item, 'item', getCss());
-        $.pixeAddCss(item, 'item', getCss('tablet-'), 'tablet');
-        $.pixeAddCss(item, 'item', getCss('mobile-'), 'mobile');
+        $.pixeAddCss(item, 'item', getCss() + getSwitchCss());
+        $.pixeAddCss(item, 'item', getCss('tablet-') + getMobileCss('tablet'), 'tablet');
+        $.pixeAddCss(item, 'item', getCss('mobile-') + getMobileCss('mobile'), 'mobile');
+
+        item.removeClass('pixe-table-tablet-scroll pixe-table-mobile-scroll pixe-table-tablet-switch pixe-table-mobile-switch pixe-table-sticky');
+        if( mobileMode == 'scroll' || mobileMode == 'switch' ){
+            item.addClass('pixe-table-' + mobileDevice + '-' + mobileMode);
+            if( mobileMode == 'scroll' && layout['mobile-sticky'] == 'yes' ){
+                item.addClass('pixe-table-sticky');
+            }
+        }
+        pixeSetTableSwitch(item, mobileMode == 'switch');
 
         $.pixeTypoStyle.setPresetData(item.find('table > thead'), headTypo);
         $.pixeTypoStyle.setPresetData(item.find('table > tbody'), bodyTypo);
@@ -212,6 +277,47 @@
         $.pixeAddTypoDependency(item, [headTypo, bodyTypo, footerTypo]);
 
         $.pixeItem.renderCss(item);
+    }
+
+    // column selector of the switch columns layout ( shown in the tablet / mobile viewport )
+    function pixeSetTableSwitch(item, enable){
+        var container = item.children('.pixe-item-content');
+        var rows = container.find('table').first().children('thead, tbody, tfoot').children('tr');
+
+        container.children('.pixe-table-switch').remove();
+        rows.children('th, td').removeClass('pixe-col-active');
+        if( !enable ) return;
+
+        var headCells = rows.first().children('th, td');
+        var active = parseInt(item.data('switch-col'));
+        if( !active || active >= headCells.length ){ active = 1; }
+
+        function getLabel(index){
+            var content = headCells.eq(index).children('[data-tab-slug="content"]').clone();
+            content.find('style, script').remove();
+            var label = $.trim(content.text());
+            return label? label: 'Column ' + index;
+        }
+
+        var nav = $('<div class="pixe-table-switch" ></div>');
+        headCells.each(function(index){
+            if( index == 0 ) return;
+            $('<span></span>').attr('data-col', index).text(getLabel(index)).toggleClass('pixe-active', index == active).appendTo(nav);
+        });
+        nav.on('mouseenter', function(){
+            $(this).children('[data-col]').each(function(){
+                $(this).text(getLabel(parseInt($(this).attr('data-col'))));
+            });
+        });
+        nav.on('click', '[data-col]', function(){
+            item.data('switch-col', parseInt($(this).attr('data-col')));
+            pixeSetTableSwitch(item, true);
+        });
+        container.prepend(nav);
+
+        rows.each(function(){
+            $(this).children('th, td').eq(active).addClass('pixe-col-active');
+        });
     }
 
     // add table settings & controls
@@ -241,7 +347,7 @@
         container.append(html);
         container.append('<div class="pixe-tab-new pixe-svg-preset pixe-svg-tab-new" data-action="new-col" ></div>');
         container.append('<div class="pixe-tab-settings pixe-svg-preset pixe-svg-tab-settings pixe-right-settings" data-action="body-settings" ></div>');
-        table.off().on('mouseover', $.pixeThrottling(function(){
+        table.off().on('mouseover', Pixe.throttle(function(){
             var tableHeight = $(this).outerHeight();
             container.children('[data-action="new-col"]').css('top', tableHeight / 2);
             container.children('[data-action="body-settings"]').css('top', tableHeight / 2);
@@ -371,6 +477,7 @@
         }
 
         pixeSetTableHistory(item, historyAction);
+        pixeSetTableStyle(item);
     }
     function pixeGetTableRowSettings(item, type, button){
         var content = $('<div class="pixe-ssettings" ></div>');
@@ -680,6 +787,13 @@
 
         trBody.wrapAll('<tbody></tbody>');
 
+        // scrolling area of the horizontal scroll layout
+        table.each(function(){
+            if( !$(this).parent().hasClass('pixe-table-scroll') ){
+                $(this).wrap('<div class="pixe-table-scroll" ></div>');
+            }
+        });
+
     }
     function pixeGetTableCell(tabData, tabContent){
         tabData = !tabData? {}: tabData;
@@ -772,6 +886,8 @@
         switch(type){
             case 'item':
                 container.attr('data-accordion', settings._id);
+                var cleanupAccordion = container.data('accordion-cleanup');
+                if( cleanupAccordion ){ cleanupAccordion(); }
                 container.off().empty();
                 
                 // init tab data if empty
@@ -799,7 +915,7 @@
                 }
 
                 container.append(getItemSettings());
-                container.pixeItemAccordion(true);
+                container.data('accordion-cleanup', Pixe.initAccordion(container[0], true));
 
                 // add new
                 container.on('click', '.pixe-tab-new', function(){
@@ -1536,7 +1652,7 @@
                 tabTitle.append(getTitleSettings());
                 container.append(tabTitle);
                 container.append(tabContent);
-                container.pixeItemTab();
+                Pixe.initTabs(container[0]);
 
                 // add new
                 tabTitle.on('click', '.pixe-tab-new', function(){
@@ -2066,6 +2182,13 @@
             item.addClass('pixe-style-vertical');
         }else{
             item.removeClass('pixe-style-vertical');
+        }
+
+        // vertical title position
+        if( tabAlignment == 'vertical' && settings['vertical-title-position'] == 'right' ){
+            item.addClass('pixe-title-right');
+        }else{
+            item.removeClass('pixe-title-right');
         }
 
         // title alignment

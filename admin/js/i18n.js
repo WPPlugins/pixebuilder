@@ -44,6 +44,7 @@ const pixei18n = {
             '<li><label><input type="checkbox" checked value="typo" />' + __('Override Typography Presets', 'pixebuilder') + '</label></li>' +
             '<li><label><input type="checkbox" checked value="controls" />' + __('Override Controls Presets (e.g. Bullet, Navigation, Pagination)', 'pixebuilder') + '</label></li>' +
             '</ul>',
+        importSiteTemplatePro: __('Header & footer templates need PixeBuilder Pro — your theme\'s header and footer will be used.', 'pixebuilder'),
         importing: __('Import in Progress', 'pixebuilder'),
         importingContent: __('Please allow 20 seconds to 2 minutes for the background import to complete. Your site performance may be briefly affected. You can find the new content under Pages, Posts, or Templates.', 'pixebuilder'),
         importingComplete: __('Import Complete!', 'pixebuilder'),

@@ -73,28 +73,26 @@
 
     function video_script(){
 ?>
-$(document).ready(function(){ 
-    $('.pixe-item-video .pixe-video').each(function(){
-        var video = $(this);
-        
-
-        video.find('.pixe-overlay-background').on('click', function(){
-            var overlay = $(this);
-            overlay.fadeOut(200, function(){
-                overlay.remove();
+Pixe.ready(function(){
+        document.querySelectorAll('.pixe-item-video .pixe-video').forEach(function(video){
+            video.querySelectorAll('.pixe-overlay-background').forEach(function(overlay){
+                overlay.addEventListener('click', function(){
+                    if( typeof(overlay.animate) === 'function' ){
+                        var animation = overlay.animate([{ opacity: getComputedStyle(overlay).opacity }, { opacity: 0 }], { duration: 200, easing: 'ease-in-out' });
+                        animation.onfinish = function(){ overlay.remove(); };
+                    }else{
+                        overlay.remove();
+                    }
+                    var iframe = video.querySelector('iframe');
+                    if( iframe ){
+                        Pixe.video.playVideo(iframe);
+                    }else{
+                        var html5Video = video.querySelector('video');
+                        if( html5Video ){ html5Video.play(); }
+                    }
+                });
             });
-
-            var iframe = video.find('iframe');
-            if( iframe.length ){
-                $.pixeVideo.playVideo(iframe);
-            }else{
-                var html5Video = video.find('video');
-                if( html5Video.length ){
-                    html5Video.get(0).play();
-                }
-            }
         });
-    });
 });
 <?php
     }

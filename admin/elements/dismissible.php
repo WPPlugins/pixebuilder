@@ -28,12 +28,12 @@
 
     function pixe_dismissible_script(){
 ?>
-$(function(){
-    $('[data-dismissible]').each(function(){
-        var button = $(this), container = button.closest('.pixe-wrapper, .pixe-column');
-        if( !container.length || button.data('dismissible-ready') ) return;
-        button.data('dismissible-ready', true);
-        var options = button.data('dismissible'), key = options['storage-key'];
+Pixe.ready(function(){
+    document.querySelectorAll('[data-dismissible]').forEach(function(button){
+        var container = button.closest('.pixe-wrapper, .pixe-column');
+        if( !container || button.pixeDismissibleReady ) return;
+        button.pixeDismissibleReady = true;
+        var options = JSON.parse(button.getAttribute('data-dismissible')), key = options['storage-key'];
         var mode = options['remember-choice'] || '';
         var day = 86400000, now = Date.now();
         function number(name, fallback){
@@ -51,23 +51,23 @@ $(function(){
         var views = read('localStorage', key + '-views');
         if( views.until && views.until <= now ) views = {};
         if( dismissed.forever || dismissed.until > now || (options['stop-showing-after-views'] === 'yes' && views.until > now) ){
-            container.hide();
+            container.style.display = 'none';
             return;
         }
         function hide(){
             var animation = options['close-animation'] || 'slide-up';
             var duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches? 0: number('duration', 300);
-            if( animation === 'none' ) container.hide();
-            else if( animation === 'fade' ) container.fadeOut(duration);
-            else container.slideUp(duration);
+            if( animation === 'none' ) container.style.display = 'none';
+            else if( animation === 'fade' ) Pixe.animate(container, {opacity: 0}, duration, function(){ container.style.display = 'none'; });
+            else Pixe.slideUp(container, duration);
         }
-        button.on('keydown.pixeDismissible', function(event){
+        button.addEventListener('keydown', function(event){
             if( event.key !== 'Enter' && event.key !== ' ' ) return;
             event.preventDefault();
             event.stopPropagation();
-            if( !event.repeat ) button.trigger('click');
+            if( !event.repeat ) button.click();
         });
-        button.on('click.pixeDismissible', function(event){
+        button.addEventListener('click', function(event){
             event.preventDefault();
             event.stopPropagation();
             if( mode !== '' ){
@@ -78,12 +78,12 @@ $(function(){
         });
         function updateVisibility(){
             var hidden = options['hide-on'] || [];
-            button.toggle(hidden.indexOf(window.pixeDisplay || 'desktop') < 0);
+            button.style.display = hidden.indexOf(window.pixeDisplay || 'desktop') < 0? '': 'none';
         }
-        button.hide();
+        button.style.display = 'none';
         setTimeout(function(){
             updateVisibility();
-            $(window).on('resize', updateVisibility);
+            window.addEventListener('resize', updateVisibility);
         }, number('show-button-after', 0));
         if( options['stop-showing-after-views'] === 'yes' ){
             var observer = new IntersectionObserver(function(entries){
@@ -95,9 +95,10 @@ $(function(){
                 }
                 write('localStorage', key + '-views', views);
             });
-            observer.observe(container[0]);
+            observer.observe(container);
         }
     });
+
 });
 <?php
     }

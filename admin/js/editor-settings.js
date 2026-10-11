@@ -625,7 +625,7 @@
                 
                 // create history action
                 var actionHistory = new $.pixeEditHistory(pixeData.editorSettings, { type: 'object' });
-                var widthHistory = $.pixeDebounce(function(width){  
+                var widthHistory = Pixe.debounce(function(width){
                     $.pixeColumn.setWidth(queryColumn, width);
                 });
 

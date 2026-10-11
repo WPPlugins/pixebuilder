@@ -271,6 +271,98 @@
         }
     }
 
+    // svg icon sets, one json file each in plugins/<pack>/svg/ built by src/svg-icons/build.mjs
+    function pixe_svg_icon_sets(){
+        return array(
+            'fas' => 'fontawesome/svg/fas.json',
+            'far' => 'fontawesome/svg/far.json',
+            'fab' => 'fontawesome/svg/fab.json',
+            'lucide' => 'lucide/svg/lucide.json',
+            'material-symbols' => 'materialsymbol/svg/material-symbols.json'
+        );
+    }
+
+    // set => file url for the editor, the version busts the browser cache on update
+    function pixe_svg_icon_urls(){
+        $ret = array();
+        foreach( pixe_svg_icon_sets() as $set => $file ){
+            $ret[$set] = PIXE_URL . '/plugins/' . $file . '?ver=' . PIXE_VERSION;
+        }
+        return $ret;
+    }
+
+    // name => array(width, height, d) or alias => name, decoded once per request
+    function pixe_get_svg_icon_set($set){
+        static $data = array();
+
+        if( !isset($data[$set]) ){
+            $sets = pixe_svg_icon_sets();
+            $file = empty($sets[$set])? '': PIXE_LOCAL_URL . '/plugins/' . $sets[$set];
+            $json = ($file && is_file($file))? file_get_contents($file): false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+            $data[$set] = $json? json_decode($json, true): array();
+            if( !is_array($data[$set]) ) $data[$set] = array();
+        }
+
+        return $data[$set];
+    }
+
+    // inline svg for a font icon (font-awesome, lucide, material-symbols) from plugins/*/svg/*.json
+    // returns false when the glyph is not in the svg data
+    function pixe_get_svg_icon($type, $value){
+        if( !is_string($value) ) return false;
+        $value = trim($value);
+
+        if( $type == 'font-awesome' ){
+            // "fas fa-house", a value with any extra class (fa-spin...) is not in the svg data
+            $styles = array('fa' => 'fas', 'fas' => 'fas', 'fa-solid' => 'fas', 'far' => 'far', 'fa-regular' => 'far', 'fab' => 'fab', 'fa-brands' => 'fab');
+            $classes = preg_split('/\s+/', $value);
+            if( count($classes) != 2 || empty($styles[$classes[0]]) || strpos($classes[1], 'fa-') !== 0 ) return false;
+            $set = $styles[$classes[0]];
+            $name = substr($classes[1], 3);
+        }else if( $type == 'lucide' ){
+            if( strpos($value, 'lucide-') !== 0 ) return false;
+            $set = 'lucide';
+            $name = substr($value, 7);
+        }else if( $type == 'material-symbols' ){
+            $set = 'material-symbols';
+            $name = $value;
+        }else{
+            return false;
+        }
+        if( !preg_match('/^[a-z0-9][a-z0-9_-]*$/', $name) ) return false;
+
+        // an alias holds the name of its icon
+        $icons = pixe_get_svg_icon_set($set);
+        $glyph = $name;
+        for( $i = 0; $i < 3 && is_string($glyph); $i++ ){
+            if( empty($icons[$glyph]) ) return false;
+            $glyph = $icons[$glyph];
+        }
+        if( !is_array($glyph) ) return false;
+
+        // the lucide font glyph sits centered in one line height, pixe-svg-lucide makes the svg that box
+        if( $type == 'lucide' ){
+            $class = 'pixe-svg-glyph pixe-svg-lucide';
+            $paint = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+        }else{
+            $class = 'pixe-svg-glyph';
+            $paint = 'fill="currentColor"';
+        }
+
+        return '<svg class="' . $class . '" viewBox="0 0 ' . intval($glyph[0]) . ' ' . intval($glyph[1]) . '" ' .
+                'width="' . round($glyph[0] / $glyph[1], 4) . 'em" height="1em" aria-hidden="true" focusable="false" >' .
+            '<path d="' . esc_attr($glyph[2]) . '" ' . $paint . ' /></svg>';
+    }
+
+    // a class value missing from the svg data (e.g. an Elegant Font "icon_tools" saved as font-awesome by an older converter)
+    // prints as <i class> so an icon font loaded by the theme or another plugin can still show it, '' when nothing is left
+    // material symbols values are glyph names, not classes, so they have no fallback
+    function pixe_get_icon_class_fallback($type, $value){
+        if( $type == 'material-symbols' || !is_string($value) || trim($value) === '' ) return '';
+
+        return '<i class="' . esc_attr(trim($value)) . '" aria-hidden="true" ></i>';
+    }
+
     // get icon from icon object
     function pixe_get_icon($icon, $atts = array(), $echo = false){
         if( $icon == 'none' ) return '';
@@ -282,17 +374,16 @@
         $extra_class  = empty($atts['icon-class'])? 'pixe-icon': $atts['icon-class'];
         $extra_class .= empty($atts['class'])? '': ' ' . $atts['class'];
         
+        // font icons render as inline svg, there is no icon font
         if( !empty($icon['type']) && !empty($icon['value']) ){
-            if( $icon['type'] == 'font-awesome' || $icon['type'] == 'lucide' ){
-                $extra_class .= ' pixe-type-font';
-                echo '<span class="' . esc_attr($extra_class) . '" >';
-                echo '<i class="' . esc_attr($icon['value']) . '" aria-hidden="true" ></i>';
-                echo '</span>';
-            }else if( $icon['type'] == 'material-symbols' ){
-                $extra_class .= ' pixe-type-font';
-                echo '<span class="' . esc_attr($extra_class) . '" >';
-                echo '<i class="material-symbols-outlined" aria-hidden="true" >' . esc_html($icon['value']) . '</i>';
-                echo '</span>';
+            if( in_array($icon['type'], array('font-awesome', 'lucide', 'material-symbols')) ){
+                $svg = pixe_get_svg_icon($icon['type'], $icon['value']);
+                if( empty($svg) ){
+                    $svg = pixe_get_icon_class_fallback($icon['type'], $icon['value']);
+                }
+                if( !empty($svg) ){
+                    echo '<span class="' . esc_attr($extra_class . ' pixe-type-font') . '" >' . $svg . '</span>';
+                }
             }else if( !empty($icon['value']['type']) && $icon['value']['type'] == 'svg' ){
                 $extra_class .= ' pixe-type-svg';
                 echo '<span class="' . esc_attr($extra_class) . '" >';
@@ -693,13 +784,13 @@
                         $embed_atts .= 'autoplay=1&mute=1&controls=0&showinfo=0&rel=0&loop=1&playlist=' . $match[1];
                     }else{
                         if( isset($settings['autoplay']) && $settings['autoplay'] == 'yes' ){
-                            $embedAtts .= ($embedAtts? '&': '') . 'autoplay=1';
+                            $embed_atts .= ($embed_atts? '&': '') . 'autoplay=1';
                         }
                         if( isset($settings['loop']) && $settings['loop'] == 'yes' ){
-                            $embedAtts .= ($embedAtts? '&': '') . 'loop=1';
+                            $embed_atts .= ($embed_atts? '&': '') . 'loop=1&playlist=' . $match[1];
                         }
                         if( isset($settings['muted']) && $settings['muted'] == 'yes' ){
-                            $embedAtts .= ($embedAtts? '&': '') . 'mute=1';
+                            $embed_atts .= ($embed_atts? '&': '') . 'mute=1';
                         }
                     }
                     if( !empty($embed_atts) ){
@@ -740,13 +831,13 @@
                         $embed_url .= '&background=1';
                     }else{
                         if( isset($settings['loop']) && $settings['loop'] == 'yes' ){
-                            $embedAtts .= ($embedAtts? '&': '') . 'loop=1';
+                            $embed_url .= '&loop=1';
                         }
                         if( isset($settings['muted']) && $settings['muted'] == 'yes' ){
-                            $embedAtts .= ($embedAtts? '&': '') . 'muted=1';
+                            $embed_url .= '&muted=1';
                         } 
                         if( isset($settings['autoplay']) && $settings['autoplay'] == 'yes' ){
-                            $embedAtts .= ($embedAtts? '&': '') . 'autoplay=1';
+                            $embed_url .= '&autoplay=1';
                         } 
                     }
                     $iframe  = '<iframe ';

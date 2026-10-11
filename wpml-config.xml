@@ -13,6 +13,7 @@
         <custom-field action="copy">pixe-builder-settings</custom-field>
         <custom-field action="copy">pixe-builder-styles</custom-field>
         <custom-field action="copy">pixe-builder-dependency</custom-field>
+        <custom-field action="copy">use-pixe-builder</custom-field>
     </custom-fields>
     <custom-fields-texts>
         <key name="pixe-builder-main">

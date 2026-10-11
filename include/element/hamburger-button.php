@@ -73,93 +73,86 @@
 
     function hamburger_button_script(){
 ?>
-$(document).ready(function(){
-    $('.pixe-hamburger-button').each(function(){
-        let touched = false;
-        var button = $(this);
+Pixe.ready(function(){
+        document.querySelectorAll('.pixe-hamburger-button').forEach(function(button){
+            // a tap fires touchstart and then a compatibility click, act on the touch and drop that click
+            var touchTime = 0;
 
-        // hover animation
-        if( button.hasClass('pixe-hover-slide') ){
-            var lineDelay = 150;
-            function hoverSlideEnter(e){
-                if( touched ) return;
-                if( button.hasClass('pixe-active') || button.hasClass('pixe-hover') ) return;
-
-                var delay = 0;
-                button.addClass('pixe-hover');
-                button.children().each(function(){
-                    var line = $(this);
+            // Hover animation.
+            if( button.classList.contains('pixe-hover-slide') ){
+                button.addEventListener('mouseenter', function(){
+                    if( (touchTime && Date.now() - touchTime < 1000) || button.classList.contains('pixe-active') || button.classList.contains('pixe-hover') ) return;
+                    var delay = 0;
+                    button.classList.add('pixe-hover');
+                    Array.from(button.children).forEach(function(line){
+                        setTimeout(function(){ line.classList.add('pixe-hover'); }, delay);
+                        delay += 150;
+                    });
                     setTimeout(function(){
-                        line.addClass('pixe-hover');
-                    }, delay);
-                    delay += lineDelay;
+                        button.classList.remove('pixe-hover');
+                        Array.from(button.children).forEach(function(line){ line.classList.remove('pixe-hover'); });
+                    }, delay + 300);
                 });
-
-                // end animation
-                setTimeout(function(){
-                    button.removeClass('pixe-hover');
-                    button.children().removeClass('pixe-hover');
-                }, delay + 300)
             }
 
-            button.on('mouseenter', hoverSlideEnter)
-        }
+            // Restore the lines when the popup closes.
+            function returnButton(){
+                Array.from(button.children).forEach(function(line){
+                    if( line.matches('span') ){
+                        line.style.transform = '';
+                        line.style.opacity = '';
+                    }
+                });
+                setTimeout(function(){ button.classList.remove('pixe-active'); }, 400);
+                document.body.removeEventListener('pixeclosepopup', returnButton);
+            }
 
-        // click animation
-        if( button.hasClass('pixe-active-morph') ){
-            button.on('click touchstart', function(e){
-                if( e.type == 'touchstart' ){
-                    touched = true;
+            function activate(e){
+                if( e.type === 'touchstart' ){
+                    touchTime = Date.now();
+                }else if( touchTime && Date.now() - touchTime < 1000 ){
+                    touchTime = 0;
+                    e.preventDefault();
+                    return;
                 }else{
-                    if( touched ){
-                        touched = false;
-                        return false;
-                    }                       
-                }
-                
-                function returnButton(){
-                    button.children('span').css({ transform: '', opacity: '' });
-                    setTimeout(function(){
-                        button.removeClass('pixe-active');
-                    }, 400);
-
-                    $(document.body).off('pixeclosepopup', returnButton);
+                    touchTime = 0;
                 }
 
-                // click animation
-                if( !button.hasClass('pixe-active') ){
-                    button.removeClass('pixe-hover');
-                    button.addClass('pixe-active');
-
-                    // move children to center
-                    var h = button.outerHeight();
-                    var borderTop = parseFloat(button.css('border-top-width'));
-                    button.children().each(function(){
-                        $(this).removeClass('pixe-hover');
-
-                        var css = {};
-                        var yPos = (h / 2) - ($(this).outerHeight() / 2) - borderTop - $(this).position().top;
-                        var transform = 'translateY(' + yPos + 'px)';
-                        if( $(this).is(':first-child') ){
+                if( !button.classList.contains('pixe-active') ){
+                    button.classList.remove('pixe-hover');
+                    button.classList.add('pixe-active');
+                    var lines = Array.from(button.children);
+                    lines.forEach(function(line){ line.classList.remove('pixe-hover'); });
+                    var buttonRect = button.getBoundingClientRect();
+                    // Measure all lines before transforming any of them.
+                    var positions = lines.map(function(line){
+                        var rect = line.getBoundingClientRect();
+                        return buttonRect.top + buttonRect.height / 2 - rect.top - rect.height / 2;
+                    });
+                    lines.forEach(function(line, index){
+                        var transform = 'translateY(' + positions[index] + 'px)';
+                        if( index === 0 ){
                             transform += ' rotate(135deg)';
-                        }else if( $(this).is(':last-child') ){
+                        }else if( index === lines.length - 1 ){
                             transform += ' rotate(-135deg)';
                         }else{
-                            css.opacity = 0;
+                            line.style.opacity = '0';
                         }
-
-                        css.transform = transform;
-                        $(this).css(css);
+                        line.style.transform = transform;
                     });
-
                 }
+                document.body.addEventListener('pixeclosepopup', returnButton);
+            }
 
-                $(document.body).on('pixeclosepopup', returnButton);
-            });
-        }
-    });
-    
-})
+            if( button.classList.contains('pixe-active-morph') ){
+                button.addEventListener('click', activate);
+                button.addEventListener('touchstart', activate, {passive: true});
+                button.addEventListener('touchend', function(){
+                    if( touchTime ){ touchTime = Date.now(); }
+                }, {passive: true});
+            }
+        });
+});
 <?php
     }
     \Pixe_Dependency::get()->register_script('hamburger-button', 'Pixebuilder\Element\hamburger_button_script');

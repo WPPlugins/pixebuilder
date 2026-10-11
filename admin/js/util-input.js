@@ -4363,7 +4363,7 @@
             if( Object.keys(pixeData.typoPreset.customFont).length ){
                 html += '<div class="pixe-head" >Custom Fonts</div>';
                 for( var key in pixeData.typoPreset.customFont ){
-                    html += '<div class="pixe-option" data-value="' + $.pixeEscAttr(key) + '" >' + $.pixeEscHtml(key) + '</div>';
+                    html += '<div class="pixe-option" data-value="' + $.pixeEscAttr(key) + '" >' + $.pixeEscHtml($.pixeCustomFontLabel(key)) + '</div>';
                 }
             }
             if( Object.keys(pixeData.typoPreset.googleFont).length ){

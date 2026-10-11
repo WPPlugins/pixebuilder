@@ -167,6 +167,7 @@
                 'id' => $this->id,
                 'siteTitle' => get_bloginfo('name'),
                 'ajaxUrl' => admin_url('admin-ajax.php'),
+                'svgIconUrls' => pixe_svg_icon_urls(),
                 'adminUrl' => admin_url('admin.php'),
                 'aiConnectorUrl' => admin_url('options-connectors.php'),
                 'nonce' => wp_create_nonce('pixe-editor'),
@@ -295,6 +296,9 @@
 
             // prevent content display loop
             if( is_admin() || !empty($pixe_builder_loop) ) return $content;
+
+            // blog / search / archive loops show the post content only; builder css is loaded per singular page
+            if( !is_singular() ) return $content;
 
             // only display page builder inside main query content
             if( is_main_query() ){ 

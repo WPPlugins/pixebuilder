@@ -133,52 +133,47 @@
     // register tab script
     function accordion_core_script(){
 ?>
-$.fn.pixeItemAccordion = function(refreshAction = false){
-    var item = $(this);
-    var event = 'click';
-    var action = item.attr('data-action');
-    if( action == 'hover' || action == 'toggle-hover' ){
-        event = 'mouseenter';
+Pixe.initAccordion = function(item, refreshAction = false){
+    var action = item.getAttribute('data-action');
+    var event = action === 'hover' || action === 'toggle-hover'? 'mouseover': 'click';
+    var animations = new Map();
+
+    function setOpen(accordion, open){
+        var panel = Array.from(accordion.children).find(function(child){ return child.matches('.pixe-accordion-content'); });
+        if( !panel ) return;
+        // slide first, it reads the current display before the active class changes it
+        animations.set(panel, open? Pixe.slideDown(panel, 300, 'flex'): Pixe.slideUp(panel));
+        accordion.classList.toggle('pixe-active', open);
     }
 
-    function open(accordion){
-        accordion.children('.pixe-accordion-content').css('display', 'flex').hide().slideDown(300);
-        accordion.addClass('pixe-active');
-    }
-    function close(accordion){
-        accordion.children('.pixe-accordion-content').css('display', 'flex').slideUp(300);
-        accordion.removeClass('pixe-active');
-    }
-
-    item.on(event, '.pixe-accordion-title', function(e){
-        if( !$(this).parent().parent().is(item) ) return; // prevent nested accordion items
-        if( $(e.target).is('[data-tab-type]') ) return; // prevent action when clicking at settings
-
-        var accordion = $(this).parent('.pixe-accordion');
-        if( accordion.hasClass('pixe-active') ){
-            close(accordion);
-        }else{
-            open(accordion);
-        }
-
-        // refresh action for builder
-        if( refreshAction ){
-            action = item.attr('data-action');
-        }
-
-        // close other active accordion
-        if( !action || action == 'hover' ){
-            accordion.siblings('.pixe-active').each(function(){
-                close($(this));
+    function activate(e){
+        if( !(e.target instanceof Element) ) return;
+        var title = e.target.closest('.pixe-accordion-title');
+        if( !title || title.parentElement.parentElement !== item ) return;
+        if( event === 'mouseover' && e.relatedTarget instanceof Node && title.contains(e.relatedTarget) ) return;
+        if( e.target.closest('[data-tab-type]') ) return;
+        var accordion = title.parentElement;
+        if( !accordion.matches('.pixe-accordion') ) return;
+        setOpen(accordion, !accordion.classList.contains('pixe-active'));
+        if( refreshAction ){ action = item.getAttribute('data-action'); }
+        if( !action || action === 'hover' ){
+            Array.from(item.children).forEach(function(sibling){
+                if( sibling !== accordion && sibling.matches('.pixe-accordion.pixe-active') ){ setOpen(sibling, false); }
             });
         }
-    });
-}
+    }
+    function cleanup(){
+        item.removeEventListener(event, activate);
+        Array.from(animations.values()).forEach(function(finish){ finish(); });
+    }
+    item.addEventListener(event, activate);
+    return cleanup;
+};
 <?php
     }
     function accordion_script(){
 ?>
-$(document).ready(function(){ $('.pixe-item-accordion').each(function(){ $(this).pixeItemAccordion(); }); });
+Pixe.ready(function(){ document.querySelectorAll('.pixe-item-accordion').forEach(function(element){ Pixe.initAccordion(element); }); });
 <?php
     }
     \Pixe_Dependency::get()->register_core_script('accordion', 'Pixebuilder\Element\accordion_core_script');

@@ -58,50 +58,31 @@
     }
     function pixe_print_transition_script(){
 ?>
-(function($){
-    $(window).on('pageshow', function(){
-        var container = $('#pixe-page-transition');
-        var duration = parseInt(container.attr('data-duration'));
-        var delay = parseInt(container.attr('data-delay')) || 0;
-
-        // delay
+(function(){
+    window.addEventListener('pageshow', function(){
+        var container = document.getElementById('pixe-page-transition');
+        if( !container ) return;
+        var duration = parseInt(container.getAttribute('data-duration')) || 800;
+        var delay = parseInt(container.getAttribute('data-delay')) || 0;
         setTimeout(function(){
-
-            // prevent breaking on back button
-            if( container.hasClass('pixe-out') ){
-                container.removeClass('pixe-out pixe-out-start');
-                container.addClass('pixe-in-start');
-
-                setTimeout(function(){
-                    container.addClass('pixe-in');
-                }, 10);
-            }else{
-                container.addClass('pixe-in');
-            }
-
-            // after finish animation
-            if( !duration ){ duration = 800; }
-            setTimeout(function(){
-                container.removeClass('pixe-in-start pixe-in');
-                container.addClass('pixe-out-start');
-            }, duration);
-            
+            if( container.classList.contains('pixe-out') ){
+                container.classList.remove('pixe-out', 'pixe-out-start');
+                container.classList.add('pixe-in-start');
+                setTimeout(function(){ container.classList.add('pixe-in'); }, 10);
+            }else{ container.classList.add('pixe-in'); }
+            setTimeout(function(){ container.classList.remove('pixe-in-start', 'pixe-in'); container.classList.add('pixe-out-start'); }, duration);
         }, delay);
-
-        // out animation
-        $(document.body).on('click', 'a', function(e){
-			var link = $(this);
-			
-            if( e.ctrlKey ) return;
-            if( link.is('[href^="tel:"], [href^="mailto:"], [href^="#"], [href^="mailto:"], [target="_blank"], [download]') ) return;
-            if( link.is('.pixe-lightbox') ) return;
-            if( link.is('.remove, .ajax_add_to_cart, .comment-reply-link') ) return;
-            if( link.prop("hash") && $(link.prop("hash")).length ) return;
-        
-			container.addClass('pixe-out');
-		});
     });
-})(jQuery);
+    document.addEventListener('click', function(e){
+        var link = e.target.closest('a');
+        var container = document.getElementById('pixe-page-transition');
+        if( !link || !container || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0 ) return;
+        if( link.matches('[href^="tel:"], [href^="mailto:"], [href^="#"], [target="_blank"], [download], .pixe-lightbox, .remove, .ajax_add_to_cart, .comment-reply-link') ) return;
+        if( !link.hasAttribute('href') ) return;
+        if( link.hash && document.getElementById(decodeURIComponent(link.hash.slice(1))) ) return;
+        container.classList.add('pixe-out');
+    });
+})();
 <?php
     }
 

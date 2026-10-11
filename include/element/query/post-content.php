@@ -25,7 +25,8 @@
         
         static function render_content($settings){
 
-            if( have_posts() ){ the_post(); }
+            // Pixe_Template::the_content() may already be in the loop; calling have_posts() again would end it
+            if( !in_the_loop() && have_posts() ){ the_post(); }
 
             ob_start();
             the_content();

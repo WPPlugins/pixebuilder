@@ -505,6 +505,7 @@
             foreach($data['menus'] as $menu){
                 pixe_import_menu($menu);
             }
+            pixe_assign_import_menu_location($data['menus']);
         }
         
     }
@@ -582,6 +583,36 @@
         }
 
         return $template_id;
+    }
+    // assign imported menu to the theme menu location if it is empty
+    function pixe_assign_import_menu_location($menus){
+        $registered = get_registered_nav_menus();
+        if( isset($registered['primary']) ){
+            $location = 'primary';
+        }else if( count($registered) == 1 ){
+            $location = key($registered);
+        }else{
+            return;
+        }
+
+        $locations = get_nav_menu_locations();
+        if( !empty($locations[$location]) ) return;
+
+        // use header menu if available
+        $first_menu = reset($menus);
+        $menu_slug = $first_menu['slug'];
+        foreach($menus as $menu){
+            if( strpos($menu['slug'], 'header') !== false ){
+                $menu_slug = $menu['slug'];
+                break;
+            }
+        }
+
+        $menu = get_term_by('slug', $menu_slug, 'nav_menu');
+        if( !empty($menu) ){
+            $locations[$location] = $menu->term_id;
+            set_theme_mod('nav_menu_locations', $locations);
+        }
     }
     function pixe_import_menu($menu){
         global $pixe_menu_map, $pixe_menu_parent_backfill, $pixe_post_map;
@@ -794,6 +825,11 @@
         }else{
             $options = empty($_POST['options'])? array(): map_deep(wp_unslash($_POST['options']), 'sanitize_text_field');
             $options[] = 'page';
+
+            // templates (header, footer) only render with pro, use the theme ones instead
+            if( !defined('PIXE_PRO_VERSION') ){
+                $options = array_values(array_diff($options, array('template')));
+            }
             if( in_array('post', $options) ){
                 $options[] = 'product';
             }

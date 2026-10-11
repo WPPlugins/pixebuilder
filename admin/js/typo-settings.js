@@ -102,7 +102,7 @@
 
             function getCustomTitle(title = '', active = false){
                 var html  = '<div class="' + (active? 'pixe-active': '') + '" data-font-id="' + $.pixeEscAttr(title) + '" >';
-                    html += '<span class="pixe-text" >' + $.pixeEscHtml(title) + '</span>';
+                    html += '<span class="pixe-text" >' + $.pixeEscHtml($.pixeCustomFontLabel(title)) + '</span>';
                     html += '</div>';
                 return html;
             }
@@ -182,6 +182,10 @@
 
                     // add data
                     pixeData.typoPreset.customFont[name] = [];
+                    pixeData.typoPreset.customFontData[name] = {
+                        slug: $.pixeCustomFontSlug(name, pixeData.typoPreset.customFontData),
+                        fallback: ''
+                    };
                     
                     // add item
                     var item = $(getCustomTitle(name));
@@ -290,6 +294,7 @@
             return newName;
         },
         getCustomFontHeader: function(activeFont){
+            var fontData = pixeData.typoPreset.customFontData[activeFont] || {};
             var html  = '<div class="pixe-preset-item-header" >';
                 html += '<label>Custom Font</label>';
                 html += '<div class="pixe-actions" >';
@@ -300,8 +305,9 @@
                 html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove'});
                 html += '</div>';
                 html += '<div class="pixe-name" >';
-                html += '<span>' + $.pixeEscHtml(activeFont) + '</span>';
+                html += '<span>' + $.pixeEscHtml($.pixeCustomFontLabel(activeFont)) + '</span>';
                 html += '<div class="pixe-input" style="display: none;" ><input type="text" data-field="name" value="' + $.pixeEscAttr(activeFont) + '" /></div>';
+                html += '<div class="pixe-input" style="display: none; margin-top: 8px;" ><input type="text" data-field="fallback" value="' + $.pixeEscAttr(fontData.fallback || '') + '" placeholder="Fallback font: &quot;Helvetica&quot;, sans-serif" /></div>';
                 html += '</div>';
                 html += '</div>';
 
@@ -316,6 +322,11 @@
                 var newName = t.getNextCustomFontName(oldName);
 
                 pixeData.typoPreset.customFont[newName] = $.pixeClone(pixeData.typoPreset.customFont[oldName]);
+                var fontData = pixeData.typoPreset.customFontData;
+                fontData[newName] = {
+                    slug: $.pixeCustomFontSlug(newName, fontData),
+                    fallback: (fontData[oldName] && fontData[oldName].fallback) || ''
+                };
 
                 var item = $(getCustomTitle(newName));
                 customFont.append(item);
@@ -364,7 +375,15 @@
                     return;
                 }
 
+                var fontData = pixeData.typoPreset.customFontData;
+                if( !fontData[oldName] ){
+                    fontData[oldName] = { slug: $.pixeCustomFontSlug(oldName, fontData), fallback: '' };
+                }
+                fontData[oldName].fallback = content.find('[data-field="fallback"]').val().trim();
+
                 if( name != oldName ){
+                    fontData[name] = fontData[oldName];
+                    delete fontData[oldName];
                     pixeData.typoPreset.customFont[name] = pixeData.typoPreset.customFont[oldName];
                     delete pixeData.typoPreset.customFont[oldName];
                     t.activeFont = name;
@@ -372,15 +391,16 @@
                     customFont.find('[data-font-id="' + oldName + '"]')
                         .attr('data-font-id', name)
                         .find('.pixe-text')
-                        .html(name);
+                        .text($.pixeCustomFontLabel(name));
                 }
 
+                customFont.find('[data-font-id="' + name + '"] .pixe-text').text($.pixeCustomFontLabel(name));
                 t.getCustomFontContent(content, t.activeFont);
                 t.updateData();
             });
 
             // submit/cancel font name edits with keyboard
-            content.on('keydown', '[data-field="name"]', function(e){
+            content.on('keydown', '[data-field="name"], [data-field="fallback"]', function(e){
                 if( e.key == 'Enter' ){
                     content.find('.pixe-preset-item-header .pixe-submit').trigger('click');
                 }
@@ -403,6 +423,9 @@
                         updateEmptyState();
                         
                         delete pixeData.typoPreset.customFont[fontId];
+                        if( pixeData.typoPreset.customFontData ){
+                            delete pixeData.typoPreset.customFontData[fontId];
+                        }
                         t.activeFont = Object.keys(pixeData.typoPreset.customFont)[0] || '';
                         t.getCustomFontContent(content, t.activeFont);
                         customFont.find('[data-font-id="' + t.activeFont + '"]').addClass('pixe-active').siblings().removeClass('pixe-active');
@@ -1071,7 +1094,7 @@
             });
 
             // save action
-            var updateData = $.pixeDebounce(function(){ t.updateData(); }, 1000);
+            var updateData = Pixe.debounce(function(){ t.updateData(); }, 1000);
 
             // on change
             form.on('change', '[data-slug]', function(){

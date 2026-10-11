@@ -1,6 +1,142 @@
 (function($){
     "use strict";
 
+    // table
+    $.pixeRegisterElementSettings('table', {
+        'general': {
+            'title': 'General',
+            'section': {
+                'layout': {
+                    'slug': 'layout',
+                    'title': 'Table Settings',
+                    'options': 'table-layout'
+                },
+                'border': {
+                    'slug': 'border',
+                    'title': 'Table Border',
+                    'options': 'text-box-bg-border'
+                },
+                'shadow': {
+                    'slug': 'border',
+                    'title': 'Table Shadow',
+                    'options': 'text-box-bg-shadow'
+                },
+                'spacing': 'spacing'
+            }
+        },
+        'content': {
+            'title': 'Content',
+            'section': {
+                'head-alignment': {
+                    'title': 'Head Alignment',
+                    'options': {
+                        'head-align': {
+                            'type': 'radioicon',
+                            'options': 'alignment',
+                            'width': '1-1'
+                        }
+                    }
+                },
+                'head-color': {
+                    'slug': 'head-color',
+                    'title': 'Head Text Color',
+                    'options': 'inline-text-color'
+                },
+                'head-typo': {
+                    'slug': 'head-typo',
+                    'title': 'Head Typography',
+                    'options': 'typography'
+                },
+                'head-spacing': {
+                    'slug': 'head-spacing',
+                    'title': 'Head Cell Padding',
+                    'options': 'padding'
+                },
+                'head-bg': {
+                    'slug': 'head-bg',
+                    'title': 'Head Background Color',
+                    'options': 'table-bg'
+                },
+                'head-border': {
+                    'slug': 'head-border',
+                    'title': 'Head Cell Borders',
+                    'options': 'table-section-border'
+                },
+                'body-alignment': {
+                    'title': 'Body Alignment',
+                    'options': {
+                        'body-align': {
+                            'type': 'radioicon',
+                            'options': 'alignment',
+                            'width': '1-1'
+                        }
+                    }
+                },
+                'body-color': {
+                    'slug': 'body-color',
+                    'title': 'Body Text Color',
+                    'options': 'inline-text-color'
+                },
+                'body-typo': {
+                    'slug': 'body-typo',
+                    'title': 'Body Typography',
+                    'options': 'typography'
+                },
+                'body-spacing': {
+                    'slug': 'body-spacing',
+                    'title': 'Body Cell Padding',
+                    'options': 'padding'
+                },
+                'body-bg': {
+                    'slug': 'body-bg',
+                    'title': 'Body Background Color',
+                    'options': 'table-body-bg'
+                },
+                'body-border': {
+                    'slug': 'body-border',
+                    'title': 'Body Cell Borders',
+                    'options': 'table-section-border'
+                },
+                'footer-alignment': {
+                    'title': 'Foot Alignment',
+                    'options': {
+                        'footer-align': {
+                            'type': 'radioicon',
+                            'options': 'alignment',
+                            'width': '1-1'
+                        }
+                    }
+                },
+                'footer-color': {
+                    'slug': 'footer-color',
+                    'title': 'Foot Text Color',
+                    'options': 'inline-text-color'
+                },
+                'footer-typo': {
+                    'slug': 'footer-typo',
+                    'title': 'Foot Typography',
+                    'options': 'typography'
+                },
+                'footer-spacing': {
+                    'slug': 'footer-spacing',
+                    'title': 'Foot Cell Padding',
+                    'options': 'padding'
+                },
+                'footer-bg': {
+                    'slug': 'footer-bg',
+                    'title': 'Foot Background Color',
+                    'options': 'table-bg'
+                },
+                'footer-border': {
+                    'slug': 'footer-border',
+                    'title': 'Foot Cell Borders',
+                    'options': 'table-section-border'
+                }
+            }
+        },
+        'advance': $.pixeItemAdvanceSettings
+    });
+
     // table of contents
     $.pixeRegisterElementSettings('table-of-contents', {
         'title': {
@@ -1871,6 +2007,17 @@
                                 '': '<svg width="16" height="14" viewBox="0 0 16 14" ><path d="M2.85433 10.3333L4.41683 11.8958C4.56961 12.0486 4.646 12.2396 4.646 12.4687C4.646 12.6979 4.56961 12.8958 4.41683 13.0625C4.25016 13.2292 4.05225 13.3125 3.82308 13.3125C3.59391 13.3125 3.396 13.2292 3.22933 13.0625L0.250163 10.0833C0.166829 10 0.107802 9.90972 0.0730794 9.8125C0.0383572 9.71528 0.0209961 9.61111 0.0209961 9.5C0.0209961 9.38889 0.0383572 9.28472 0.0730794 9.1875C0.107802 9.09028 0.166829 9 0.250163 8.91667L3.25016 5.91667C3.41683 5.75 3.61127 5.67014 3.8335 5.67708C4.05572 5.68403 4.25016 5.77083 4.41683 5.9375C4.56961 6.10417 4.64947 6.29861 4.65641 6.52083C4.66336 6.74305 4.5835 6.9375 4.41683 7.10417L2.85433 8.66667H8.00016C8.23627 8.66667 8.43419 8.74653 8.59391 8.90625C8.75364 9.06597 8.8335 9.26389 8.8335 9.5C8.8335 9.73611 8.75364 9.93403 8.59391 10.0937C8.43419 10.2535 8.23627 10.3333 8.00016 10.3333H2.85433ZM13.146 5.33333H8.00016C7.76405 5.33333 7.56614 5.25347 7.40641 5.09375C7.24669 4.93403 7.16683 4.73611 7.16683 4.5C7.16683 4.26389 7.24669 4.06597 7.40641 3.90625C7.56614 3.74653 7.76405 3.66667 8.00016 3.66667H13.146L11.5835 2.10417C11.4307 1.95139 11.3543 1.76042 11.3543 1.53125C11.3543 1.30208 11.4307 1.10417 11.5835 0.9375C11.7502 0.770833 11.9481 0.6875 12.1772 0.6875C12.4064 0.6875 12.6043 0.770833 12.771 0.9375L15.7502 3.91667C15.8335 4 15.8925 4.09028 15.9272 4.1875C15.962 4.28472 15.9793 4.38889 15.9793 4.5C15.9793 4.61111 15.962 4.71528 15.9272 4.8125C15.8925 4.90972 15.8335 5 15.7502 5.08333L12.7502 8.08333C12.5835 8.25 12.3891 8.32986 12.1668 8.32292C11.9446 8.31597 11.7502 8.22917 11.5835 8.0625C11.4307 7.89583 11.3509 7.70139 11.3439 7.47917C11.337 7.25694 11.4168 7.0625 11.5835 6.89583L13.146 5.33333Z" /></svg>',
                                 'vertical': '<svg width="14" height="16" viewBox="0 0 14 16" ><path d="M4.5 8.83337C4.26389 8.83337 4.06597 8.75351 3.90625 8.59379C3.74653 8.43407 3.66667 8.23615 3.66667 8.00004V2.85421L2.10417 4.41671C1.95139 4.56949 1.76042 4.64587 1.53125 4.64587C1.30208 4.64587 1.10417 4.56949 0.9375 4.41671C0.770833 4.25004 0.6875 4.05212 0.6875 3.82296C0.6875 3.59379 0.770833 3.39587 0.9375 3.22921L3.91667 0.250041C4 0.166707 4.09028 0.10768 4.1875 0.0729574C4.28472 0.0382351 4.38889 0.020874 4.5 0.020874C4.61111 0.020874 4.71528 0.0382351 4.8125 0.0729574C4.90972 0.10768 5 0.166707 5.08333 0.250041L8.08333 3.25004C8.25 3.41671 8.32986 3.61115 8.32292 3.83337C8.31597 4.0556 8.22917 4.25004 8.0625 4.41671C7.89583 4.56949 7.70139 4.64935 7.47917 4.65629C7.25694 4.66324 7.0625 4.58337 6.89583 4.41671L5.33333 2.85421V8.00004C5.33333 8.23615 5.25347 8.43407 5.09375 8.59379C4.93403 8.75351 4.73611 8.83337 4.5 8.83337ZM9.5 15.9792C9.38889 15.9792 9.28472 15.9618 9.1875 15.9271C9.09028 15.8924 9 15.8334 8.91667 15.75L5.91667 12.75C5.75 12.5834 5.67014 12.3889 5.67708 12.1667C5.68403 11.9445 5.77083 11.75 5.9375 11.5834C6.10417 11.4306 6.29861 11.3507 6.52083 11.3438C6.74305 11.3368 6.9375 11.4167 7.10417 11.5834L8.66667 13.1459V8.00004C8.66667 7.76393 8.74653 7.56601 8.90625 7.40629C9.06597 7.24657 9.26389 7.16671 9.5 7.16671C9.73611 7.16671 9.93403 7.24657 10.0937 7.40629C10.2535 7.56601 10.3333 7.76393 10.3333 8.00004V13.1459L11.8958 11.5834C12.0486 11.4306 12.2396 11.3542 12.4687 11.3542C12.6979 11.3542 12.8958 11.4306 13.0625 11.5834C13.2292 11.75 13.3125 11.948 13.3125 12.1771C13.3125 12.4063 13.2292 12.6042 13.0625 12.7709L10.0833 15.75C10 15.8334 9.90972 15.8924 9.8125 15.9271C9.71528 15.9618 9.61111 15.9792 9.5 15.9792Z" /></svg>',
                             }
+                        },
+                        'vertical-title-position': {
+                            'title': 'Title Position',
+                            'type': 'combobox',
+                            'width': '1-1',
+                            'with-default': false,
+                            'options': {
+                                '': 'Left',
+                                'right': 'Right'
+                            },
+                            'condition': { 'tab-alignment': 'vertical' }
                         },
                         'tab-action': {
                             'title': 'Tab Action',

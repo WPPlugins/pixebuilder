@@ -3,6 +3,12 @@
     // prevent direct file access
 	if( !defined( 'ABSPATH' ) ) exit;
     
+    // front end: load jQuery for custom scripts that need it
+    function pixe_load_jquery(){
+        $general = get_option('pixe_general', array());
+        return !empty($general['load-jquery']) && $general['load-jquery'] === 'yes';
+    }
+
     function pixe_settings_init(){
 		// general settings
 		$general = get_option('pixe_general', array());

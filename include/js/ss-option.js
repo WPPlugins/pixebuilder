@@ -269,6 +269,81 @@
                 'type': 'checkbox',
                 'default': 'yes',
                 'width': '1-2'
+            },
+            'mobile-mode': {
+                'title': 'Small Screen Layout',
+                'type': 'combobox',
+                'options': {
+                    'scroll': 'Horizontal Scroll',
+                    'switch': 'Switch Columns'
+                },
+                'width': '1-1'
+            },
+            'mobile-device': {
+                'title': 'Apply On',
+                'type': 'combobox',
+                'options': {
+                    'mobile': 'Mobile',
+                    'tablet': 'Tablet & Mobile'
+                },
+                'with-default': false,
+                'default': 'mobile',
+                'width': '1-1',
+                'condition': { 'mobile-mode': ['scroll', 'switch'] }
+            },
+            'mobile-min-width': {
+                'title': 'Table Min Width',
+                'type': 'range-input',
+                'range': 'item-width',
+                'width': '1-1',
+                'condition': { 'mobile-mode': ['scroll', 'switch'] }
+            },
+            'mobile-sticky': {
+                'title': 'Sticky First Column',
+                'type': 'checkbox',
+                'default': 'no',
+                'width': '1-1',
+                'condition': { 'mobile-mode': ['scroll', 'switch'] }
+            },
+            'mobile-sticky-bg': {
+                'title': 'Sticky Column BG',
+                'type': 'colordisplay',
+                'color-type': 'plain-color',
+                'width': '1-2',
+                'condition': { 'mobile-mode': ['scroll', 'switch'], 'mobile-sticky': 'yes' }
+            },
+            'switch-description': {
+                'type': 'description',
+                'description': 'Switch Columns needs the header row and at least 3 columns, otherwise Horizontal Scroll is used with the settings above.',
+                'condition': { 'mobile-mode': 'switch' }
+            },
+            'switch-color': {
+                'title': 'Button Text',
+                'type': 'colordisplay',
+                'color-type': 'plain-color',
+                'width': '1-2',
+                'condition': { 'mobile-mode': 'switch' }
+            },
+            'switch-bg': {
+                'title': 'Button BG',
+                'type': 'colordisplay',
+                'color-type': 'plain-color',
+                'width': '1-2',
+                'condition': { 'mobile-mode': 'switch' }
+            },
+            'switch-active-color': {
+                'title': 'Active Button Text',
+                'type': 'colordisplay',
+                'color-type': 'plain-color',
+                'width': '1-2',
+                'condition': { 'mobile-mode': 'switch' }
+            },
+            'switch-active-bg': {
+                'title': 'Active Button BG',
+                'type': 'colordisplay',
+                'color-type': 'plain-color',
+                'width': '1-2',
+                'condition': { 'mobile-mode': 'switch' }
             }
         }
     }

@@ -183,9 +183,18 @@
             'options': {
                 'auto': 'Auto',
                 'min-height': 'Min Height',
-                'full-screen': 'Full Screen'
+                'full-screen': 'Full Screen',
+                'custom': 'Custom',
+                'custom-min-height': 'Custom Min Height'
             },
             'width': '1-1'
+        },
+        'custom-height': {
+            'title': 'Custom Height',
+            'type': 'text',
+            'placeholder': 'calc(100vh - 80px)',
+            'width': '1-1',
+            'condition': {'height': ['custom', 'custom-min-height']}
         },
         'min-height': {
             'title': 'Min Height',
@@ -1695,6 +1704,7 @@
                         'content-width': 'content-width',
                         'boxed-content-width': 'boxed-content-width',
                         'height': 'height',
+                        'custom-height': 'custom-height',
                         'min-height': 'min-height',
                         'full-screen-offset': 'full-screen-offset',
                         'overflow': 'overflow'
@@ -1863,6 +1873,7 @@
                         },
                         'boxed-content-width': 'boxed-content-width',
                         'height': 'height',
+                        'custom-height': 'custom-height',
                         'min-height': 'min-height',
                         'full-screen-offset': 'full-screen-offset',
                         'overflow': 'overflow'
@@ -1947,6 +1958,7 @@
                     'device-selector': true,
                     'options': {
                         'height': 'height',
+                        'custom-height': 'custom-height',
                         'min-height': 'min-height',
                         'full-screen-offset': 'full-screen-offset',
                         'overflow': 'overflow'
@@ -1991,6 +2003,7 @@
                         },
                         'boxed-content-width': 'boxed-content-width',
                         'height': 'height',
+                        'custom-height': 'custom-height',
                         'min-height': 'min-height',
                         'full-screen-offset': 'full-screen-offset',
                         'overflow': 'overflow'

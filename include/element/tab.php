@@ -21,6 +21,9 @@
 
         static function item_class($settings){
             if( !empty($settings['tab-alignment']) && $settings['tab-alignment'] == 'vertical' ){
+                if( !empty($settings['vertical-title-position']) && $settings['vertical-title-position'] == 'right' ){
+                    return 'pixe-style-vertical pixe-title-right';
+                }
                 return 'pixe-style-vertical';
             }
             return '';
@@ -101,7 +104,10 @@
 .pixe-item-tab.pixe-style-vertical{ display: flex; width: 100%; }
 .pixe-item-tab.pixe-style-vertical .pixe-item-tab-content{ flex-grow: 1; }
 .pixe-item-tab.pixe-style-vertical .pixe-item-tab-title{ flex-direction: column; flex-shrink: 0; }
+.pixe-item-tab.pixe-style-vertical .pixe-item-tab-title .pixe-text-wrap{ flex-direction: column; flex-wrap: nowrap; }
 .pixe-item-tab.pixe-style-vertical .pixe-item-tab-title [data-tab]{ width: 100%; }
+.pixe-item-tab.pixe-style-vertical.pixe-title-right{ flex-direction: row-reverse; }
+.pixe-item-tab.pixe-style-vertical.pixe-title-right .pixe-item-tab-title [data-tab]{ justify-content: flex-end; text-align: right; }
 <?php pixe_device_css('mobile', 'media-tag', true);  ?>
     .pixe-item-tab.pixe-style-vertical{ flex-wrap: wrap; }
     .pixe-item-tab.pixe-style-vertical .pixe-item-tab-title{ width: 100%; }
@@ -113,33 +119,48 @@
     // register tab script
     function tab_core_script(){
 ?>
-$.fn.pixeItemTab = function(){
-    $(this).each(function(){
-        var tab = $(this);
-        var action = $(this).attr('data-action');
-        var event = 'click';
-        if( action == 'hover' ){
-            event = 'mouseenter';
-        }
-
-        $(this).children('.pixe-item-tab-title').on(event, '[data-tab]', function(){
-            if( $(this).hasClass('pixe-active') ){ return; }
-
-            var activeTitle = $(this);
-            var tabId = activeTitle.attr('data-tab');
-            activeTitle.addClass('pixe-active').siblings().removeClass('pixe-active');
-
-            var activeContent = tab.children('.pixe-item-tab-content').children('[data-tab="' + tabId + '"]');
-            activeContent.css({display: 'flex'}).animate({opacity: 1}, 300);
-            activeContent.siblings().css({display: 'none', opacity: 0}).removeClass('pixe-active');
+Pixe.initTabs = function(tab){
+    if( tab.pixeTabsCleanup ){ tab.pixeTabsCleanup(); }
+    var event = tab.getAttribute('data-action') === 'hover'? 'mouseover': 'click';
+    var animations = new Map();
+    function activate(e){
+        if( !(e.target instanceof Element) ) return;
+        // look the parts up on every event, the editor re-renders the title wrap
+        var titles = Array.from(tab.children).find(function(child){ return child.matches('.pixe-item-tab-title'); });
+        var contents = Array.from(tab.children).find(function(child){ return child.matches('.pixe-item-tab-content'); });
+        if( !titles || !contents ) return;
+        titles = titles.querySelector(':scope > .pixe-text-wrap') || titles;
+        var title = e.target.closest('[data-tab]');
+        if( !title || title.parentElement !== titles || title.classList.contains('pixe-active') ) return;
+        if( event === 'mouseover' && e.relatedTarget instanceof Node && title.contains(e.relatedTarget) ) return;
+        Array.from(titles.children).forEach(function(sibling){ sibling.classList.toggle('pixe-active', sibling === title); });
+        var id = title.getAttribute('data-tab');
+        Array.from(contents.children).forEach(function(panel){
+            if( animations.has(panel) ){ animations.get(panel)(); }
+            var active = panel.getAttribute('data-tab') === id;
+            panel.classList.toggle('pixe-active', active);
+            panel.style.display = active? 'flex': 'none';
+            panel.style.opacity = active? '1': '0';
+            if( active && typeof(panel.animate) === 'function' ){
+                var animation = panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-in-out' });
+                function finish(){
+                    animation.onfinish = null;
+                    animation.cancel();
+                    animations.delete(panel);
+                }
+                animations.set(panel, finish);
+                animation.onfinish = finish;
+            }
         });
-    });
-}
+    }
+    tab.addEventListener(event, activate);
+    tab.pixeTabsCleanup = function(){ tab.removeEventListener(event, activate); };
+};
 <?php
     }
     function tab_script(){
 ?>
-$(document).ready(function(){ $('.pixe-item-tab').pixeItemTab(); });
+Pixe.ready(function(){ document.querySelectorAll('.pixe-item-tab').forEach(function(element){ Pixe.initTabs(element); }); });
 <?php
     }
     \Pixe_Dependency::get()->register_core_script('tab', 'Pixebuilder\Element\tab_core_script');

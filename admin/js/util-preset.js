@@ -276,26 +276,16 @@
             }
 
             // bind search
-            searchInput.on('input', 'input[type="text"]', $.pixeDebounce(function(){
+            searchInput.on('input', 'input[type="text"]', Pixe.debounce(function(){
                 var keyword = $(this).val();
                 
-                if( settings.type == 'font-awesome' ){
+                var list = (settings.type == 'font-awesome')? t.fontAwesome: (settings.type == 'lucide')? t.lucide: (settings.type == 'material-symbols')? t.materialSymbols: false;
+                if( list ){
                     if( !keyword ){
-                        t.fontAwesome.children().show();
+                        list.children().show();
                     }else{
-                        t.fontAwesome.children().hide().filter('[class*="' + keyword + '"]').show();
-                    }
-                }else if( settings.type == 'lucide' ){
-                    if( !keyword ){
-                        t.lucide.children().show();
-                    }else{
-                        t.lucide.children().hide().filter('[class*="' + keyword + '"]').show();
-                    }
-                }else if( settings.type == 'material-symbols' ){
-                    if( !keyword ){
-                        t.materialSymbols.children().show();
-                    }else{
-                        t.materialSymbols.children().hide().filter(':pixecontainsi("' + keyword + '")').show();
+                        keyword = keyword.toLowerCase();
+                        list.children().hide().filter(function(){ return $(this).attr('data-value').indexOf(keyword) >= 0; }).show();
                     }
                 }
             }));
@@ -305,10 +295,8 @@
                 $(this).removeClass('pixe-active');
 
                 var value = '';
-                if( settings.type == 'font-awesome' || settings.type == 'lucide' ){
-                    value = $(this).attr('class');
-                }else if( settings.type == 'material-symbols' ){
-                    value = $(this).html();
+                if( settings.type == 'font-awesome' || settings.type == 'lucide' || settings.type == 'material-symbols' ){
+                    value = $(this).attr('data-value');
                 }else{
                     value = $(this).data('value');
                 }
@@ -318,18 +306,32 @@
             });
         },
 
+        // the list fills in once its svg sets are loaded
+        getSvgIconList: function(sets, items){
+            var list = $('<div class="pixe-icon-list pixe-scrollbar"></div>');
+
+            $.pixeSvgIcons.load(sets, function(){
+                var html = '';
+                for( var i in items ){
+                    var glyph = $.pixeSvgIcons.glyph(items[i].set, items[i].name);
+                    if( glyph ){
+                        html += '<span data-value="' + items[i].value + '" title="' + items[i].name + '" >' + $.pixeSvgIcons.svg(items[i].set, glyph) + '</span>';
+                    }
+                }
+                list.append(html);
+            });
+
+            return list;
+        },
         getLucideIcons: function(){
             var t = this;
 
             if( !t.lucide ){
-                t.lucide = $('<div class="pixe-icon-list pixe-scrollbar"></div>');
-
-                var html = '';
+                var items = [];
                 for( var i in $.pixeLucide ){
-                    html += '<i class="lucide-' + $.pixeLucide[i] + '" ></i>';
+                    items.push({ set: 'lucide', name: $.pixeLucide[i], value: 'lucide-' + $.pixeLucide[i] });
                 }
-
-                t.lucide.append(html);
+                t.lucide = t.getSvgIconList(['lucide'], items);
             }
 
             return t.lucide;
@@ -338,16 +340,13 @@
             var t = this;
 
             if( !t.fontAwesome ){
-                t.fontAwesome = $('<div class="pixe-icon-list pixe-scrollbar"></div>');
-
-                var html = '';
+                var items = [];
                 for( var prefix in $.pixeFontAwesome ){
                     for( var i in $.pixeFontAwesome[prefix] ){
-                        html += '<i class="' + prefix + ' fa-' + $.pixeFontAwesome[prefix][i] + '" ></i>';
+                        items.push({ set: prefix, name: $.pixeFontAwesome[prefix][i], value: prefix + ' fa-' + $.pixeFontAwesome[prefix][i] });
                     }
                 }
-
-                t.fontAwesome.append(html);
+                t.fontAwesome = t.getSvgIconList(['fas', 'far', 'fab'], items);
             }
 
             return t.fontAwesome;
@@ -356,14 +355,11 @@
             var t = this; 
 
             if( !t.materialSymbols ){
-                t.materialSymbols = $('<div class="pixe-icon-list pixe-scrollbar"></div>');
-
-                var html = '';
+                var items = [];
                 for( var i in $.pixeMaterialSymbols ){
-                    html += '<span class="material-symbols-outlined" >' + $.pixeMaterialSymbols[i] + '</span>';
+                    items.push({ set: 'material-symbols', name: $.pixeMaterialSymbols[i], value: $.pixeMaterialSymbols[i] });
                 }
-
-                t.materialSymbols.append(html);
+                t.materialSymbols = t.getSvgIconList(['material-symbols'], items);
             }
 
             return t.materialSymbols;
@@ -1159,7 +1155,7 @@
                 'background-color': data[deviceSlug + 'background-color'],
                 'border-color': data[deviceSlug + 'border-color']
             });
-            css += $.pixeSetCss('.pixe-navigation' + id + ' span i', {
+            css += $.pixeSetCss('.pixe-navigation' + id + ' span .pixe-svg-glyph', {
                 'font-size': data[deviceSlug + 'icon-size'],
             });
             css += $.pixeSetCss('.pixe-navigation' + id + ' svg, ' + id + ' span img', {
@@ -1493,7 +1489,15 @@
             var t = this;
             if( !pixeData.typoPreset || !pixeData.typoPreset.customFont ) return;
 
+            var fontData = pixeData.typoPreset.customFontData || {};
+            var variables = '';
             for( var name in pixeData.typoPreset.customFont ){
+                var entry = fontData[name];
+                if( entry && entry.slug ){
+                    var family = JSON.stringify(name);
+                    var fallback = (entry.fallback || '').trim();
+                    variables += '--pixe--font--' + entry.slug + ': ' + family + (fallback? ', ' + fallback: '') + ';';
+                }
                 var customFont = pixeData.typoPreset.customFont[name];
                 for( var i in customFont ){
                     var varient = customFont[i];
@@ -1502,6 +1506,7 @@
                     }
                 }
             }
+            if( variables ) t.styleTag.append(':root{' + variables + '}');
         },
         getCustomFontFace: function(name, value){
             if( !value ) return '';

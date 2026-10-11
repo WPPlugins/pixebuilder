@@ -98,155 +98,117 @@
     // register tab script
     function table_of_contents_core_script(){
 ?>
-$.fn.pixeTableOfContents = function(){
-
+Pixe.initTableOfContents = function(container, editor = false){
     function getLevel(tagName){
-        if( tagName == 'div' ){
-            return 7;
-        }else if( tagName == 'span' ){
-            return 8;
-        }else{
-            return parseInt(tagName.substring(1));
-        }
+        tagName = tagName.toLowerCase();
+        if( tagName === 'div' ) return 7;
+        if( tagName === 'span' ) return 8;
+        return parseInt(tagName.substring(1));
     }
 
-    $(this).find('.pixe-table-of-contents').each(function(){
-        var toc = $(this);
-        var head = toc.children('.pixe-head');
-        var content = toc.children('.pixe-content');
+    container.querySelectorAll('.pixe-table-of-contents').forEach(function(toc){
+        var head = toc.querySelector('.pixe-head');
+        var content = toc.querySelector('.pixe-content');
 
-        // header toggle
-        if( $(this).hasClass('pixe-toggle') ){
-            head.on('click', function(e){
-                if( $(e.target).closest('.pixe-tab-settings').length ) return;
-
-                if( toc.hasClass('pixe-active') ){
-                    toc.removeClass('pixe-active');
-                    content.css('display', 'block').slideUp(500);
+        if( toc.classList.contains('pixe-toggle') ){
+            head.addEventListener('click', function(e){
+                if( e.target.closest('.pixe-tab-settings') ) return;
+                var open = !toc.classList.contains('pixe-active');
+                // Capture the current display before the active class changes it.
+                if( open ){
+                    Pixe.slideDown(content, 500);
                 }else{
-                    toc.addClass('pixe-active');
-                    content.css('display', 'none').slideDown(500);
+                    Pixe.slideUp(content, 500);
                 }
+                toc.classList.toggle('pixe-active', open);
             });
         }
 
-        // generate content
-        var items = $(this).closest('.pixe-editor').find('.pixe-item-title');
-        var selector = toc.data('selector')? toc.data('selector'): '';
-        
-        items = items.filter(function(){
-            var header = $(this).find('.pixe-inline');
-            if( selector && !header.is(selector) ){ return false; }
-            return true;
+        var area = toc.closest('.pixe-editor');
+        var selector = toc.dataset.selector;
+        var items = area? Array.from(area.querySelectorAll('.pixe-item-title')): [];
+        items = items.filter(function(item){
+            return !selector || Array.from(item.querySelectorAll('.pixe-inline')).some(function(header){
+                return header.matches(selector);
+            });
         });
-        if( $.pixeEditor && !items.length ){
-            var sampleHtml  = '<div><h3 class="pixe-inline">Heading Text</h3></div>';
-                sampleHtml += '<div><h3 class="pixe-inline">Heading Text</h3></div>';
-                sampleHtml += '<div><h4 class="pixe-inline">Heading Text</h4></div>';
-                sampleHtml += '<div><h4 class="pixe-inline">Heading Text</h4></div>';
-                sampleHtml += '<div><h4 class="pixe-inline">Heading Text</h4></div>';
-                sampleHtml += '<div><h3 class="pixe-inline">Heading Text</h3></div>';
-                sampleHtml += '<div><h3 class="pixe-inline">Heading Text</h3></div>';
-            items = $(sampleHtml);
-        }
-
-        var listTag = toc.data('tag');
-        if( listTag == 'none' ){
-            listTag = 'ul';
-            content.addClass('pixe-list-style-none');
-        }else{
-            if( !listTag ){
-                listTag = 'ol';
-            }
-            content.removeClass('pixe-list-style-none');
-        }
-        
-        var hierarchy = toc.data('hierarchy') == '0'? false: true;
-        var currentLevel = -1;
-        var topList = $(document.createElement(listTag));
-        var stack = [topList];
-
-        content.empty();
-        topList.appendTo(content);
-        topList.data('level', 0);
-
-        // remove item for non sub level
-        var targetTag = '';
-        var subLevel = toc.data('sublevel') == '0'? false: true;
-        if( !subLevel ){
-            var targetTag = '';
-            var lowestLevel = 99;
-            items.each(function(){
-                var header = $(this).find('.pixe-inline');
-                if( header.length ){
-                    var level = getLevel(header.prop('tagName'));
-                    if( level < lowestLevel ){
-                        targetTag = header.prop('tagName');
-                        lowestLevel = level;
-                    }
-                }
-                
+        if( editor && !items.length ){
+            items = [3, 3, 4, 4, 4, 3, 3].map(function(level){
+                var item = document.createElement('div');
+                var header = document.createElement('h' + level);
+                header.className = 'pixe-inline';
+                header.textContent = 'Heading Text';
+                item.append(header);
+                return item;
             });
         }
-
-        // create a list
         if( !items.length ){
             toc.remove();
-        }else{
-            items.each(function(){
-                var item = $(this);
-                var header = $(this).find(targetTag + '.pixe-inline');
-                var targetList = stack[stack.length - 1];
-                var targetLevel = targetList.data('level');
-                if( header.length ){
-                    var level = getLevel(header.prop('tagName'));
-                    if( currentLevel == -1 ){ currentLevel = level; }
+            return;
+        }
 
-                    var text = header.text().trim(); // Extract header text
-                    var listItem = $('<li></li>').attr('data-level', level);
-                    var listLink = $('<a href="#" ></a>').text(text);
-                    listLink.appendTo(listItem);
-                    listLink.on('click', function(){
-                        $('html, body').animate({scrollTop: item.offset().top}, {duration: 500, queue: false});
-                        return false;
-                    });
+        var listTag = toc.dataset.tag || 'ol';
+        content.classList.toggle('pixe-list-style-none', listTag === 'none');
+        if( listTag === 'none' ){ listTag = 'ul'; }
+        var hierarchy = toc.dataset.hierarchy !== '0';
+        var currentLevel = -1;
+        var topList = document.createElement(listTag);
+        var stack = [{ list: topList, level: 0 }];
+        content.replaceChildren(topList);
 
-                    if( hierarchy && level > currentLevel ){
-                        // Create a new nested <ul> for deeper levels
-                        var nestedList = $(document.createElement(listTag));
-                        nestedList.data('level', level);
-
-                        var lastListItem = stack[stack.length - 1].children('li').last();
-                        if( lastListItem.length ){
-                            lastListItem.append(nestedList);
-                        }else{
-                            stack[stack.length - 1].append(nestedList);
-                        }
-                        stack.push(nestedList);
-                    
-                    }else if( level < targetLevel ){
-                        // Move back up the stack for shallower levels
-                        while( level < targetLevel && stack.length > 1 ){
-                            stack.pop();
-                            targetList = stack[stack.length - 1];
-                            targetLevel = targetList.data('level');
-                        }
-                    }
-
-                    // Append the current list item to the correct level
-                    stack[stack.length - 1].append(listItem);
-                    currentLevel = level;
+        var targetTag = '';
+        if( toc.dataset.sublevel === '0' ){
+            var lowestLevel = 99;
+            items.forEach(function(item){
+                var header = item.querySelector('.pixe-inline');
+                if( header && getLevel(header.tagName) < lowestLevel ){
+                    lowestLevel = getLevel(header.tagName);
+                    targetTag = header.tagName;
                 }
             });
         }
-        
+
+        items.forEach(function(item){
+            var headers = Array.from(item.querySelectorAll(targetTag + '.pixe-inline'));
+            if( !headers.length ) return;
+            var level = getLevel(headers[0].tagName);
+            if( currentLevel === -1 ){ currentLevel = level; }
+            var listItem = document.createElement('li');
+            listItem.dataset.level = level;
+            var link = document.createElement('a');
+            link.href = '#';
+            link.textContent = headers.map(function(header){ return header.textContent; }).join('').trim();
+            listItem.append(link);
+            link.addEventListener('click', function(e){
+                e.preventDefault();
+                e.stopPropagation();
+                window.scrollTo({ top: item.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' });
+            });
+
+            if( hierarchy && level > currentLevel ){
+                var nestedList = document.createElement(listTag);
+                var parentList = stack[stack.length - 1].list;
+                (parentList.lastElementChild || parentList).append(nestedList);
+                stack.push({ list: nestedList, level: level });
+            }else{
+                while( stack.length > 1 && level < stack[stack.length - 1].level ){
+                    stack.pop();
+                }
+            }
+            stack[stack.length - 1].list.append(listItem);
+            currentLevel = level;
+        });
     });
-}
+};
 <?php
     }
     function table_of_contents_script(){
 ?>
-$(document).ready(function(){ $('.pixe-item-table-of-contents').pixeTableOfContents(); });
+Pixe.ready(function(){
+        document.querySelectorAll('.pixe-item-table-of-contents').forEach(function(element){
+            Pixe.initTableOfContents(element);
+        });
+});
 <?php
     }
     \Pixe_Dependency::get()->register_core_script('table-of-contents', 'Pixebuilder\Element\table_of_contents_core_script');

@@ -412,6 +412,8 @@ body.pixe-builder a.pixe-pro-upgrade-now{ color: #fff; }
 .pixe-confirmation-site-import ul{ text-align: left; list-style: none; padding-left: 0; margin: 20px 0 0; }
 .pixe-confirmation-site-import ul li{ margin-bottom: 5px; }
 .pixe-confirmation-site-import ul li input{ margin: 0 8px 0 0; vertical-align: middle; }
+.pixe-confirmation-site-import ul li.pixe-disabled label{ opacity: 0.5; cursor: not-allowed; }
+.pixe-confirmation-site-import ul li .pixe-caption{ font-size: 12px; margin: 2px 0 0 21px; color: #9ea4b9; }
 /* picker */
 .pixe-picker-range{ position: absolute; width: calc(100% + 16px); top: -4px; left: -8px; height: 16px; margin: 0px; opacity: 0; cursor: pointer; }
 .pixe-picker-color{ position: relative; height: 125px; margin-bottom: 12px; cursor: pointer;
@@ -480,7 +482,7 @@ body.pixe-builder a.pixe-pro-upgrade-now{ color: #fff; }
 .pixe-input-group-selector span:hover,
 .pixe-input-group-selector span.pixe-active{ border-color: #42a5ff; background: #f5f5f5; color: #383c49; }
 /* popup box */
-.pixe-popup{ position: absolute; font-size: 13px; letter-spacing: 0px; font-family: "Inter", sans-serif; color: #383838; background: #fff; z-index: 11500; border-radius: 12px; }
+.pixe-popup{ position: absolute; font-size: 13px; letter-spacing: 0px; font-weight: 500; font-family: "Inter", sans-serif; color: #383838; background: #fff; z-index: 11500; border-radius: 12px; }
 .pixe-popup.pixe-persist{ z-index: 10500; }
 .pixe-popup.pixe-destroy{ pointer-events: none; }
 .pixe-popup.pixe-dark{ background: #3f3f3f; color: #fff; }
@@ -513,7 +515,7 @@ body.pixe-builder a.pixe-pro-upgrade-now{ color: #fff; }
 .pixe-inline-text-edit.pixe-editing .pixe-remove,
 .pixe-inline-text-edit.pixe-editing .pixe-set-live{ display: none; }
 /* inline popup */
-.pixe-inline-popup{ min-width: 160px; border: 1px solid #ececec; box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.07); border-radius: 20px; }
+.pixe-inline-popup{ min-width: 160px; border: 1px solid #ececec !important; box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.07); border-radius: 20px; }
 .pixe-inline-popup .pixe-inline-popup-content{ min-width: 170px; padding: 15px 18px 18px; display: flex; flex-wrap: wrap; gap: 10px; }
 .pixe-inline-popup .pixe-inline-popup-content label{ font-weight: 600; display: block; margin-bottom: 4px; }
 .pixe-inline-popup .pixe-inline-popup-content [data-width="1-2"]{ width: calc(50% - 5px); }
@@ -751,6 +753,9 @@ body[data-device] .pixe-ssettings-contact-form-input > div.pixe-action.pixe-svg-
 .pixe-icon-select .pixe-icon-list .pixe-type-svg{ padding: 6px; }
 .pixe-icon-select .pixe-icon-list .pixe-type-bg{ background-repeat: no-repeat; background-position: center; background-size: 20px; }
 .pixe-icon-select .pixe-icon-list svg{ display: block; max-width: 18px; max-height: 18px; height: auto; }
+.pixe-icon-select .pixe-icon-list span:has(> .pixe-svg-glyph){ display: flex; align-items: center; justify-content: center; }
+.pixe-icon-select .pixe-icon-list svg.pixe-svg-glyph,
+.pixe-icon-preset-content .pixe-icon-list svg.pixe-svg-glyph{ width: auto; height: 1em; max-width: none; max-height: none; }
 .pixe-icon-select .pixe-icon-list i:hover,
 .pixe-icon-select .pixe-icon-list i.pixe-active,
 .pixe-icon-select .pixe-icon-list span:hover,
@@ -976,6 +981,11 @@ body.admin-bar .pixe-lightbox-image .pixe-lb-content{ max-height: calc(100vh - 1
     border: 2px solid #ececec; display: flex; align-items: center; justify-content: center; }
 .pixe-icon-preset-content .pixe-icon-custom.pixe-type-bg{ background-position: center; background-repeat: no-repeat; background-size: 18px; }
 .pixe-icon-preset-content .pixe-icon-custom.pixe-type-svg{ padding: 7px; }
+
+/* font icons as inline svg for icon previews in the builder panels, same rules as pixe_main_styles() */
+svg.pixe-svg-glyph[viewBox]{ display: block; width: auto; height: 1em; max-width: none; flex-shrink: 0; }
+svg.pixe-svg-glyph.pixe-svg-lucide{ width: 1em; height: 1lh; }
+svg.pixe-svg-glyph.pixe-svg-pending{ width: 1em; height: 1em; }
 .pixe-icon-preset-content .pixe-icon-custom.pixe-type-svg svg{ display: block; max-width: 32px; height: auto; max-height: 32px; }
 .pixe-icon-preset-content .pixe-icon-custom:hover, 
 .pixe-icon-preset-content .pixe-icon-custom.pixe-active{ border-color: #0487ff; z-index: 1; }

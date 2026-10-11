@@ -37,7 +37,7 @@
         if( t.subtype != subtype ){
             t.subtype = subtype;
 
-            t.debounceChange = $.pixeDebounce(function(){
+            t.debounceChange = Pixe.debounce(function(){
 
                 // item action
                 if( !t.settings.type ){

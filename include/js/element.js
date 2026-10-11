@@ -149,7 +149,7 @@
 
             $.pixeItem.renderAjax(item, container, {
                 onUpdate: function(){
-                    container.pixeTableOfContents();
+                    Pixe.initTableOfContents(container[0], true);
                     container.find('.pixe-table-of-contents .pixe-head').append('<div class="pixe-tab-settings" ><div class="pixe-svg-preset pixe-svg-tab-settings"></div></div>');
                     container.find('.pixe-table-of-contents .pixe-content').append('<div class="pixe-tab-settings" ><div class="pixe-svg-preset pixe-svg-tab-settings"></div></div>');
                 }
@@ -436,6 +436,11 @@
     }
 
     // circular text
+    if( $.pixeEditorPartScript ){
+        $.pixeEditorPartScript['circular-text'] = function(){
+            if( Pixe.repeatCircularText ){ document.querySelectorAll('.pixe-circular-text').forEach(Pixe.repeatCircularText); }
+        };
+    }
     $.pixeRegisterElementRenderer('circular-text', pixeCircularTextRenderer);
     function pixeCircularTextRenderer(item, type, subtype){
         var container = item.children('.pixe-item-content');
@@ -483,8 +488,8 @@
         if( renderHtml ){
             $.pixeItem.renderAjax(item, container, {
                 onUpdate: function(){
-                    if( typeof $.fn.pixeCircularTextAutoRepeat == 'function' ){
-                        container.find('.pixe-circular-text').pixeCircularTextAutoRepeat();
+                    if( typeof Pixe.repeatCircularText == 'function' ){
+                        container.find('.pixe-circular-text').each(function(){ Pixe.repeatCircularText(this); });
                     }
                 }
             });
@@ -2418,7 +2423,7 @@
                 filter.removeAttr('data-filter-bar');
             }
 
-            $.pixeFilterBar(filter);
+            Pixe.initFilterBar(filter[0]);
         }
         
         return ret;
@@ -2461,8 +2466,8 @@
                 container.append('<span class="pixe-number" >100</span>');
             }
 
-            if( $.pixeCounter ){
-                container.pixeCounter();
+            if( Pixe.initCounter ){
+                Pixe.initCounter(container[0]);
             }
         }
 

@@ -190,6 +190,7 @@
                 'templateLayout' => empty($pixe_builder['layout'])? '': $pixe_builder['layout'],
                 'homeUrl' => home_url('/'),
                 'ajaxUrl' => admin_url('admin-ajax.php'),
+                'svgIconUrls' => pixe_svg_icon_urls(),
                 'navMenuUrl' => admin_url('nav-menus.php'),
                 'pageUrl' => admin_url('edit.php?post_type=page'),
                 'adminUrl' => admin_url('admin.php'),

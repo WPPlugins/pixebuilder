@@ -1,3 +1,5 @@
+window.Pixe = window.Pixe || {};
+
 (function($){
     "use strict";
 
@@ -90,7 +92,7 @@
     },
 
     // util function
-    $.pixeDebounce=function(t,u=800,i=!1){return u?function(){var n=this,e=arguments;o?clearTimeout(o):i&&t.apply(n,e),o=setTimeout(function(){i||t.apply(n,e),o=null},u)}:t;var o};
+    Pixe.debounce=function(t,u=800,i=!1){return u?function(){var n=this,e=arguments;o?clearTimeout(o):i&&t.apply(n,e),o=setTimeout(function(){i||t.apply(n,e),o=null},u)}:t;var o};
 
     // to readable php array
     $.pixeToPHPArray = function(object, depth = 0, linebreak = true, tab = 1){
@@ -439,6 +441,35 @@
 
         return settings;
     }
+    // Editor integration for the shared native content loader.
+    Pixe.beforeReplaceContent = function(container){
+        $.cleanData(container.querySelectorAll('*'));
+    };
+    Pixe.prepareContentRequest = function(data){
+        if( $.pixeEditor ){
+            data['is-admin'] = true;
+            ['type', 'part', 'id', 'site'].forEach(function(key){ data[key] = pixeData[key]; });
+        }
+        return data;
+    };
+    // template.innerHTML leaves <script> inert, run them the way jQuery .html() used to
+    Pixe.afterReplaceContent = function(container){
+        var doc = container.ownerDocument;
+        container.querySelectorAll('script').forEach(function(script){
+            var type = script.getAttribute('type');
+            if( type && !/^module$|\/(?:java|ecma)script/i.test(type) ) return;
+            var clone = doc.createElement('script');
+            Array.from(script.attributes).forEach(function(attr){ clone.setAttribute(attr.name, attr.value); });
+            clone.text = script.textContent;
+            script.replaceWith(clone);
+        });
+    };
+    Pixe.contentUpdated = function(){
+        if( window.pixeEditor && $.pixeEditorEvents && $.pixeEditorEvents.visualchange ){
+            window.pixeEditor.trigger('visualchange');
+        }
+    };
+
     $.pixeAjax = function(settings){
         settings = $.extend({
             ajaxData: {},
@@ -655,9 +686,9 @@
 
                 if( typos[i].preset ){
                     $.pixeAdd(typoDep, typos[i].preset); 
-                }else{
-                    familyDep = $.pixeUnion(familyDep, $.pixeTypoStyle.getPresetFamily(typos[i]));
                 }
+                var usedFamilies = $.pixeTypoStyle.getPresetFamily(typos[i]);
+                familyDep = $.pixeUnion(familyDep, usedFamilies);
             }
         }
 
@@ -1916,7 +1947,7 @@
                 description = 'Use the search panel below to browse font families and add them to this project.';
                 break;
             case 'custom-font':
-                icon = '<svg width="37" height="34" viewBox="0 0 37 34" fill="none" ><path d="M18.3281 18.3286V31.6619" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.99503 21.4937C3.75677 20.2286 2.82264 18.6982 2.26342 17.0186C1.7042 15.339 1.53454 13.5541 1.7673 11.7992C2.00006 10.0443 2.62912 8.3654 3.60686 6.88962C4.58459 5.41384 5.88534 4.17992 7.41059 3.28131C8.93583 2.38271 10.6456 1.84298 12.4103 1.70302C14.175 1.56307 15.9485 1.82654 17.5963 2.47349C19.2441 3.12045 20.7231 4.13391 21.9213 5.43712C23.1194 6.74033 24.0052 8.29911 24.5117 9.99539H27.495C29.1042 9.99521 30.6708 10.5126 31.9633 11.4711C33.2559 12.4297 34.2059 13.7785 34.673 15.3184C35.1401 16.8583 35.0995 18.5076 34.5572 20.0227C34.015 21.5378 32.9998 22.8383 31.6617 23.7321" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.6621 24.9953L18.3288 18.3286L24.9954 24.9953" stroke="#0487FF" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                icon = '<svg width="37" height="34" viewBox="0 0 37 34" fill="none" ><path d="M18.3281 18.3286V31.6619" stroke="var(--pixe--admin--color, #0487FF)" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.99503 21.4937C3.75677 20.2286 2.82264 18.6982 2.26342 17.0186C1.7042 15.339 1.53454 13.5541 1.7673 11.7992C2.00006 10.0443 2.62912 8.3654 3.60686 6.88962C4.58459 5.41384 5.88534 4.17992 7.41059 3.28131C8.93583 2.38271 10.6456 1.84298 12.4103 1.70302C14.175 1.56307 15.9485 1.82654 17.5963 2.47349C19.2441 3.12045 20.7231 4.13391 21.9213 5.43712C23.1194 6.74033 24.0052 8.29911 24.5117 9.99539H27.495C29.1042 9.99521 30.6708 10.5126 31.9633 11.4711C33.2559 12.4297 34.2059 13.7785 34.673 15.3184C35.1401 16.8583 35.0995 18.5076 34.5572 20.0227C34.015 21.5378 32.9998 22.8383 31.6617 23.7321" stroke="var(--pixe--admin--color, #0487FF)" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.6621 24.9953L18.3288 18.3286L24.9954 24.9953" stroke="var(--pixe--admin--color, #0487FF)" stroke-width="3.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
                 caption = 'start your font library';
                 title = 'Add your first custom font';
                 description = 'Upload a font file or create a named font entry so it appears in your design controls.';
@@ -1973,18 +2004,153 @@
 
         return '<span class="' + extraClass + '" >' + pixeData.adminIconPreset[type] + '</span>';
     }
+    // font icons as inline svg, same markup and data as pixe_get_svg_icon()
+    // a set loads once from its json file (pixeData.svgIconUrls); until then an icon is a pending placeholder that is filled in place
+    $.pixeSvgIcons = {
+        sets: {},
+        callbacks: {},
+
+        // icon type + value -> set + name, false for a value with no svg (e.g. "fas fa-house fa-spin")
+        parse: function(type, value){
+            if( typeof(value) != 'string' ) return false;
+
+            var classes = value.trim().split(/\s+/);
+            if( type == 'font-awesome' ){
+                var styles = { 'fa': 'fas', 'fas': 'fas', 'fa-solid': 'fas', 'far': 'far', 'fa-regular': 'far', 'fab': 'fab', 'fa-brands': 'fab' };
+                if( classes.length != 2 || !styles[classes[0]] || classes[1].indexOf('fa-') !== 0 ) return false;
+                return { set: styles[classes[0]], name: classes[1].substr(3) };
+            }else if( type == 'lucide' ){
+                if( classes.length != 1 || value.indexOf('lucide-') !== 0 ) return false;
+                return { set: 'lucide', name: value.substr(7) };
+            }else if( type == 'material-symbols' ){
+                return { set: 'material-symbols', name: value.trim() };
+            }
+            return false;
+        },
+
+        load: function(sets, callback){
+            var t = this;
+            var waiting = $.grep(sets, function(set){ return typeof(t.sets[set]) != 'object'; });
+            if( !waiting.length ){
+                if( callback ) callback();
+                return;
+            }
+
+            var count = waiting.length;
+            $.each(waiting, function(i, set){
+                t.callbacks[set] = t.callbacks[set] || [];
+                t.callbacks[set].push(function(){
+                    if( --count == 0 && callback ) callback();
+                });
+                if( t.sets[set] == 'loading' ) return;
+
+                var url = (typeof(pixeData) != 'undefined' && pixeData.svgIconUrls)? pixeData.svgIconUrls[set]: '';
+                if( !url ){
+                    t.loaded(set, {});
+                    return;
+                }
+
+                t.sets[set] = 'loading';
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    dataType: 'json'
+                }).done(function(data){
+                    t.loaded(set, data);
+                }).fail(function(){
+                    t.loaded(set, {});
+                });
+            });
+        },
+
+        loaded: function(set, data){
+            this.sets[set] = (data && typeof(data) == 'object' && !Array.isArray(data))? data: {};
+            this.fillPending(set);
+
+            var callbacks = this.callbacks[set] || [];
+            this.callbacks[set] = [];
+            $.each(callbacks, function(i, fn){ fn(); });
+        },
+
+        glyph: function(set, name){
+            var data = this.sets[set];
+            if( typeof(data) != 'object' ) return false;
+
+            var glyph = Object.prototype.hasOwnProperty.call(data, name)? data[name]: false;
+            for( var i = 0; i < 3 && typeof(glyph) == 'string'; i++ ){
+                glyph = Object.prototype.hasOwnProperty.call(data, glyph)? data[glyph]: false;
+            }
+            return Array.isArray(glyph)? glyph: false;
+        },
+
+        // the lucide class on the svg only where it renders as an icon (pixe_get_svg_icon), the icon picker shows the bare glyph
+        svg: function(set, glyph, extraClass){
+            var paint = (set == 'lucide')? 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"': 'fill="currentColor"';
+            return '<svg class="pixe-svg-glyph' + (extraClass? ' ' + extraClass: '') + '" viewBox="0 0 ' + glyph[0] + ' ' + glyph[1] + '" width="' + (Math.round(glyph[0] / glyph[1] * 10000) / 10000) + 'em" height="1em" aria-hidden="true" focusable="false" >' +
+                '<path d="' + glyph[2] + '" ' + paint + ' /></svg>';
+        },
+
+        // a class value missing from the svg data prints as <i class>, same as pixe_get_icon_class_fallback()
+        // so an icon font loaded by the theme or another plugin can still show it (e.g. Elegant Font "icon_tools" saved as font-awesome)
+        classes: function(type, value){
+            if( type == 'material-symbols' || typeof(value) != 'string' ) return '';
+
+            return value.trim();
+        },
+
+        fallback: function(classes){
+            return classes? '<i class="' + $.pixeEscAttr(classes) + '" aria-hidden="true" ></i>': '';
+        },
+
+        // markup inside the icon wrapper; '' when there is nothing to show
+        get: function(type, value){
+            var icon = this.parse(type, value);
+            var classes = this.classes(type, value);
+            if( !icon ) return this.fallback(classes);
+
+            var lucide = (icon.set == 'lucide')? 'pixe-svg-lucide': '';
+            if( typeof(this.sets[icon.set]) != 'object' ){
+                this.load([icon.set]);
+                return '<svg class="pixe-svg-glyph pixe-svg-pending' + (lucide? ' ' + lucide: '') + '" viewBox="0 0 1 1" data-set="' + icon.set + '" data-name="' + $.pixeEscAttr(icon.name) + '" ' +
+                    (classes? 'data-fallback="' + $.pixeEscAttr(classes) + '" ': '') + 'aria-hidden="true" ></svg>';
+            }
+
+            var glyph = this.glyph(icon.set, icon.name);
+            return glyph? this.svg(icon.set, glyph, lucide): this.fallback(classes);
+        },
+
+        fillPending: function(set){
+            var t = this;
+            var docs = [document];
+            $('iframe').each(function(){
+                try{ if( this.contentDocument ) docs.push(this.contentDocument); }catch(e){}
+            });
+
+            $.each(docs, function(i, doc){
+                $(doc).find('svg.pixe-svg-pending[data-set="' + set + '"]').each(function(){
+                    var glyph = t.glyph(set, $(this).attr('data-name'));
+                    if( glyph ){
+                        // outerHTML parses the svg in the placeholder's own document (the editor iframe)
+                        this.outerHTML = t.svg(set, glyph, $(this).hasClass('pixe-svg-lucide')? 'pixe-svg-lucide': '');
+                    }else if( $(this).attr('data-fallback') ){
+                        this.outerHTML = t.fallback($(this).attr('data-fallback'));
+                    }else{
+                        $(this).remove();
+                    }
+                });
+            });
+        }
+    };
+
     $.pixeGetIcon = function(icon, atts){
         var ret = '';
         var extraClass  = (atts && atts['icon-class'])? atts['icon-class']: 'pixe-icon';
             extraClass += (atts && atts['class'])? ' ' + atts['class']: '';
-        
+
         if( typeof(icon) == 'object' && icon.value ){
-            if( icon.type == 'font-awesome' || icon.type == 'lucide' ){
+            if( icon.type == 'font-awesome' || icon.type == 'lucide' || icon.type == 'material-symbols' ){
                 extraClass += ' pixe-type-font';
-                ret += '<i class="' + icon.value +'" ></i>';
-            }else if( icon.type == 'material-symbols' ){
-                extraClass += ' pixe-type-font';
-                ret += '<i class="material-symbols-outlined" >' + icon.value + '</i>';
+                ret += $.pixeSvgIcons.get(icon.type, icon.value);
             }else if( icon.value.type == 'svg' ){
                 extraClass += ' pixe-type-svg';
                 ret += icon.value.svg;
@@ -2071,6 +2237,22 @@
         return '';
     }
 
+    $.pixeCustomFontLabel = function(name){
+        var entry = (pixeData.typoPreset.customFontData || {})[name];
+        var fallback = ((entry && entry.fallback) || '').trim();
+        return name + (fallback? ', ' + fallback: '');
+    };
+
+    // css variable slug of a custom font, same as pixe_custom_font_slugs() in admin/utility.php
+    $.pixeCustomFontSlug = function(name, fontData){
+        var base = String(name).replace(/[^A-Za-z0-9]+/g, '-').toLowerCase().replace(/^-+|-+$/g, '') || 'font';
+        var usedSlugs = Object.keys(fontData || {}).map(function(key){ return fontData[key] && fontData[key].slug; });
+        var slug = base;
+        var suffix = 2;
+        while( usedSlugs.indexOf(slug) != -1 ) slug = base + '-' + suffix++;
+        return slug;
+    };
+
     // format custom css selector 
     $.pixeGetCss = function(type, data, displayType = true){
         if( !data ) return '';
@@ -2084,6 +2266,13 @@
                 if( variable ){
                     value += 'font-family: var(' + variable + ');';
                     break;
+                }else if( pixeData.typoPreset && pixeData.typoPreset.customFont && pixeData.typoPreset.customFont[data] ){
+                    var fontEntry = (pixeData.typoPreset.customFontData || {})[data];
+                    if( fontEntry && fontEntry.slug ){
+                        value += 'font-family: var(--pixe--font--' + fontEntry.slug + ');';
+                        break;
+                    }
+                    family = data;
                 }else if( pixeData.typoPreset && pixeData.typoPreset.googleFont[data] ){
                     family = pixeData.typoPreset.googleFont[data].font.replaceAll('\'', '"');
                 }else{
@@ -3487,7 +3676,7 @@
             if( url.indexOf('youtube') >= 0 ){
                 var match = url.match(/[?&]v=([^&]+)(&.+)?/);
             }else{
-                var match = preg_match(/youtu.be\/([^?&]+)/);
+                var match = url.match(/youtu.be\/([^?&]+)/);
             }
 
             if( match && match[1] ){
@@ -3524,7 +3713,7 @@
                             embedAtts += (embedAtts? '&': '') + 'autoplay=1';
                         }
                         if( settings.loop == 'yes' ){
-                            embedAtts += (embedAtts? '&': '') + 'loop=1';
+                            embedAtts += (embedAtts? '&': '') + 'loop=1&playlist=' + match[1];
                         }
                         if( settings.muted == 'yes' ){
                             embedAtts += (embedAtts? '&': '') + 'mute=1';
@@ -3579,14 +3768,14 @@
                     if( settings.background == 'yes' ){
                         embedUrl += '&background=1';
                     }else{
-                        if( settings.autoplay == 'yes' ){
-                            embedAtts += (embedAtts? '&': '') + 'autoplay=1';
-                        }
                         if( settings.loop == 'yes' ){
-                            embedAtts += (embedAtts? '&': '') + 'loop=1';
+                            embedUrl += '&loop=1';
                         }
                         if( settings.muted == 'yes' ){
-                            embedAtts += (embedAtts? '&': '') + 'muted=1';
+                            embedUrl += '&muted=1';
+                        }
+                        if( settings.autoplay == 'yes' ){
+                            embedUrl += '&autoplay=1';
                         }
                     }
                     iframe = $('<iframe width="560" height="315" ></iframe>');
@@ -3737,9 +3926,31 @@
                     if( !pixeData.typoPreset.googleFont || Array.isArray(pixeData.typoPreset.googleFont) ){
                         pixeData.typoPreset.googleFont = {};
                     }
-                    if( !pixeData.typoPreset.customFont || Array.isArray(pixeData.typoPreset.customFont) ){
-                        pixeData.typoPreset.customFont = {};
+
+                    var preset = pixeData.typoPreset;
+                    if( !preset.customFont || Array.isArray(preset.customFont) ){
+                        preset.customFont = {};
                     }
+                    if( !preset.customFontData || Array.isArray(preset.customFontData) ){
+                        preset.customFontData = {};
+                    }
+
+                    // a font added by name only has no files, older saves dropped it from customFont
+                    Object.keys(preset.customFontData).forEach(function(name){
+                        if( !preset.customFont[name] ) preset.customFont[name] = [];
+                    });
+
+                    // fonts saved before slug & fallback (per font, so partial data is filled in too)
+                    // in memory only, pixe_custom_font_slugs() gives the front end the same slug and the next typo save stores it
+                    Object.keys(preset.customFont).forEach(function(name){
+                        var entry = preset.customFontData[name];
+                        if( entry && entry.slug ) return;
+
+                        preset.customFontData[name] = {
+                            slug: $.pixeCustomFontSlug(name, preset.customFontData),
+                            fallback: (entry && entry.fallback) || ''
+                        };
+                    });
                     if( !pixeData.typoPreset.preset || Array.isArray(pixeData.typoPreset.preset) ){
                         pixeData.typoPreset.preset = {};
                     }
@@ -3799,7 +4010,7 @@
                     }
                     break;
             }
-        } 
+        }
     }
 
     // layout style

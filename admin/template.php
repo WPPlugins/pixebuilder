@@ -63,6 +63,8 @@
 
         // enqueue inline style the last
         function wp_enqueue_inline(){
+            if( !Pixe_Dependency::use_pixebuilder() ) return;
+
             wp_enqueue_style('pixe-inline');
             wp_enqueue_style('pixe-template');
 
@@ -71,12 +73,12 @@
 
         // dependency scripts
         function wp_enqueue_dependencies(){
+            if( !Pixe_Dependency::use_pixebuilder() ) return;
 
             // register handle for inline style & script
             wp_register_style('pixe-inline', false, array(), PIXE_VERSION);
             wp_register_style('pixe-template', false, array(), PIXE_VERSION);
 
-            wp_register_script('pixe-inline', false, array('jquery'), PIXE_VERSION, true);
 
             // get inner template ( post template, popup )
             $this->template_parts = array();
@@ -95,6 +97,7 @@
                 }
             }
 
+            $script_deps = array('jquery');
             if( !Pixe_Editor::is_editor() ){
 
                 // always include these typo dependency
@@ -103,8 +106,15 @@
                 ));
 
                 // enqueue script
-                $this->dependency->enqueue_scripts();
+                $script_deps = $this->dependency->enqueue_scripts();
+
+                // General settings > Load jQuery
+                if( pixe_load_jquery() ){
+                    wp_enqueue_script('jquery');
+                    $script_deps[] = 'jquery';
+                }
             }
+            wp_register_script('pixe-inline', false, $script_deps, PIXE_VERSION, true);
 
         }
         function get_dependencies(){
@@ -162,25 +172,39 @@
             // print_r($this->dependency->get_dependency());
         }
         function wp_footer(){
+            if( !Pixe_Dependency::use_pixebuilder() ) return;
+
             if( !Pixe_Editor::is_editor() ){
                 pixe_get_popup();
             }
         }
         function wp_footer_script(){
+            if( !Pixe_Dependency::use_pixebuilder() ) return;
+
             ob_start();
-            echo '(function($){';
-            if( Pixe_Editor::is_editor() ){
+            $is_editor = Pixe_Editor::is_editor();
+
+            // General settings > Load jQuery: give the scripts a $ scope (jQuery prints first, see wp_enqueue_dependencies)
+            $with_jquery = !$is_editor && pixe_load_jquery();
+            echo ($is_editor || $with_jquery)? '(function($){': '(function(){';
+            if( $is_editor ){
                 $this->dependency->print_editor_scripts();
             }else{
                 echo 'window.pixeData = { ajaxUrl: \'' . esc_js(admin_url('admin-ajax.php')) . '\' };';
                 $this->dependency->print_scripts();
             }
-            echo '})(jQuery);';
+            if( $is_editor ){
+                echo '})(jQuery);';
+            }else{
+                echo $with_jquery? '})(window.jQuery);': '})();';
+            }
             wp_add_inline_script('pixe-inline', ob_get_clean());
         }
 
         // styles
         function wp_head_style(){
+            if( !Pixe_Dependency::use_pixebuilder() ) return;
+
 
             // get template style
             $styles = $this->get_styles();
@@ -204,7 +228,7 @@
             if( !empty($styles['mobile']) ){
                 $page_css .= pixe_device_css('mobile', $styles['mobile']);
             }
-
+            
             // add core component styles
             ob_start();
             if( Pixe_Editor::is_editor() ){

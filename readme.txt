@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, visual editor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -27,8 +27,8 @@ Built by a team with 14+ years of WordPress theme and plugin development.
 **Two ways to edit, one click apart**
 Click any element to open a compact settings popup right on the canvas, or switch to the Side Panel when you want every setting in view. Change modes at any time.
 
-**Pages that load only what they use**
-A resource manager loads only the CSS and JavaScript each page needs, and the output is clean HTML. Your pages stay lean as your site grows.
+**Lightweight by design, so your pages load fast**
+PixeBuilder adds no jQuery to your pages: its scripts are plain JavaScript. Icons are inline SVG, so there are no icon fonts, images further down the page lazy-load, and PixeBuilder's styles and scripts load only on pages built with it. A resource manager loads only the CSS and JavaScript each page needs, and the output is clean HTML, so your pages stay lean as your site grows.
 
 **Set your styles once, use them everywhere**
 Add Google Fonts or upload your own in the Font Library, then save typography and color presets and reuse them on every page.
@@ -46,6 +46,7 @@ The free plugin is a complete page builder, not a demo: no time limit, no credit
 * Parallax backgrounds
 * Page transitions
 * Clean HTML output that loads only the CSS and JavaScript a page uses
+* Adds no jQuery to your pages: its scripts are plain JavaScript
 * Works with any well-coded theme
 
 = What Pro Unlocks =
@@ -166,7 +167,11 @@ Yes. Pro plans include 16 WooCommerce elements for shop and archive pages plus 1
 
 = Will PixeBuilder slow down my website? =
 
-PixeBuilder is built to keep pages light: its resource manager loads only the CSS and JavaScript a page actually uses, and the output is clean HTML. Overall speed still depends on your theme, hosting and other plugins.
+PixeBuilder is lightweight by design, so your pages load fast. It adds no jQuery to your pages and no icon fonts, images further down the page lazy-load, and its styles and scripts load only on pages built with PixeBuilder. Speed still depends on your theme, hosting and other plugins.
+
+= A script stopped working after updating to 1.1.3. =
+
+PixeBuilder no longer loads jQuery on the front end. Go to PixeBuilder → General and turn on Load jQuery. A script inside the HTML Code element also needs "Allow Unfiltered HTML" turned on in the same screen.
 
 = Can I use PixeBuilder on multiple websites? =
 
@@ -214,6 +219,20 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.1.3 =
+* Improvement: PixeBuilder no longer loads jQuery on the front end. Its scripts are now plain JavaScript, so pages load lighter
+* Improvement: PixeBuilder styles and scripts load only on pages built with PixeBuilder
+* New: "Load jQuery" option in PixeBuilder → General. If a custom script (HTML Code element, your theme or another plugin) stops working after this update, enable it. A script in the HTML Code element also needs "Allow Unfiltered HTML" enabled
+* New: Fallback font option for custom fonts
+* New: Free site import uses your theme's header and footer and assigns the menu location
+* New: PixeBuilder shows a notice when an add-on (such as PixeBuilder Pro) needs an update to work with this version
+* Improvement: Larger +/- buttons on number inputs for touch screens
+* Fix: Popups could be hidden by ad blockers
+* Fix: Popup chaining and touch handling
+* Fix: First accordion open/close and first table of contents collapse are now animated
+* Fix: Filter bar position after fonts load
+* Fix: Icons without an SVG glyph now print their icon class
+
 = 1.1.2 =
 * New: Header margin option for sticky and floating modes
 * New: Newsletter (CF) element preview
@@ -259,8 +278,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.1.2 =
-Adds a header margin option for sticky and floating modes, a Newsletter (CF) element preview and editor help tips.
+= 1.1.3 =
+PixeBuilder no longer loads jQuery on the front end. If a custom script stops working, enable PixeBuilder → General → Load jQuery. PixeBuilder Pro users: update Pro to 1.0.5 after this update.
 
 == Third Party / External Services ==
 

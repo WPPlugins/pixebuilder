@@ -735,15 +735,48 @@
         return $css;
     }
 
+    // css variable slug of each custom font, same as $.pixeCustomFontSlug in admin/js/util.js
+    // fonts saved before slugs existed get the slug the editor gives them in memory, until the next typo save stores it
+    function pixe_custom_font_slugs($typo){
+        $slugs = array();
+        if( !empty($typo['customFontData']) && is_array($typo['customFontData']) ){
+            foreach( $typo['customFontData'] as $name => $entry ){
+                if( !empty($entry['slug']) ) $slugs[$name] = $entry['slug'];
+            }
+        }
+        if( !empty($typo['customFont']) && is_array($typo['customFont']) ){
+            foreach( array_keys($typo['customFont']) as $name ){
+                if( !empty($slugs[$name]) ) continue;
+
+                $base = trim(strtolower(preg_replace('/[^A-Za-z0-9]+/', '-', (string) $name)), '-');
+                if( $base === '' ) $base = 'font';
+                $slug = $base;
+                for( $i = 2; in_array($slug, $slugs, true); $i++ ){
+                    $slug = $base . '-' . $i;
+                }
+                $slugs[$name] = $slug;
+            }
+        }
+
+        return $slugs;
+    }
+
     // get typo styles
     function pixe_custom_font_css($presets){
         if( !is_array($presets) ) return '';
         $typo = pixe_get_typo();
+        $slugs = pixe_custom_font_slugs($typo);
 
         $css = '';
         foreach( $presets as $preset ){
+            if( !empty($slugs[$preset]) ){
+                $entry = empty($typo['customFontData'][$preset])? array(): $typo['customFontData'][$preset];
+                $family = '"' . str_replace(array('\\', '"'), array('\\\\', '\\"'), $preset) . '"';
+                $fallback = isset($entry['fallback'])? trim($entry['fallback']): '';
+                $css .= ':root{--pixe--font--' . $slugs[$preset] . ': ' . $family . ($fallback? ', ' . $fallback: '') . ';}';
+            }
+            
             if( empty($typo['customFont'][$preset]) ) continue;
-
             foreach( $typo['customFont'][$preset] as $custom_font ){
                 if( !empty($custom_font['style']) ){
                     $css .= $custom_font['style'];
@@ -997,12 +1030,10 @@
 
                 case 'builder':
                     wp_enqueue_style('pixe-builder', PIXE_URL . '/admin/css/builder.css', array(), PIXE_VERSION);
-                    pixe_enqueue_icons(array('font-awesome', 'material-symbols', 'lucide'));
                     break;
 
                 case 'editor':
                     wp_enqueue_style('pixe-editor', PIXE_URL . '/admin/css/editor.css', array(), PIXE_VERSION);
-                    pixe_enqueue_icons(array('font-awesome', 'material-symbols', 'lucide'));
                     break;
 
                 case 'preset':
@@ -1021,35 +1052,13 @@
 
     } // pixe_enqueue_admin_styles
 
-    // icons
-    function pixe_enqueue_icons( $icons ){
-        foreach( $icons as $icon ){
-            switch( $icon ){
-                case 'font-awesome':
-                    wp_deregister_style('font-awesome');
-                    wp_enqueue_style('font-awesome', PIXE_URL . '/plugins/fontawesome/fontawesome.min.css', array(), PIXE_VERSION);
-                    break;
-                
-                case 'material-symbols':
-                    wp_enqueue_style('material-symbols', PIXE_URL . '/plugins/materialsymbol/outlined.min.css', array(), PIXE_VERSION);
-                    break;
-                
-                case 'lucide':
-                    wp_enqueue_style('lucide', PIXE_URL . '/plugins/lucide/lucide.css', array(), PIXE_VERSION);
-                    break;
-            }
-        }
-    }
-
     // enqueue lightbox script
     function pixe_enqueue_lightbox(){
         $lightbox = apply_filters('pixe_enqueue_lightbox', 'glightbox');
 
         if( $lightbox == 'glightbox' ){
             wp_enqueue_style('glightbox', PIXE_URL . '/plugins/glightbox/dist/css/glightbox.min.css', array(), PIXE_VERSION);
-            wp_enqueue_style('glightbox-plyr', PIXE_URL . '/plugins/glightbox/dist/css/plyr.css', array(), PIXE_VERSION);
-            wp_enqueue_script('glightbox', PIXE_URL . '/plugins/glightbox/dist/js/glightbox.min.js', array('jquery'), PIXE_VERSION, array('in_footer' => true, 'strategy'  => 'defer'));
-            wp_enqueue_script('glightbox-plyr', PIXE_URL . '/plugins/glightbox/dist/js/plyr.js', array('jquery'), PIXE_VERSION, array('in_footer' => true, 'strategy'  => 'defer'));
+            wp_enqueue_script('glightbox', PIXE_URL . '/plugins/glightbox/dist/js/glightbox.min.js', array(), PIXE_VERSION, array('in_footer' => true, 'strategy'  => 'defer'));
         }
     }
 

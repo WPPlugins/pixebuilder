@@ -82,55 +82,85 @@
 
     // get page elements by type
     function pixe_get_builder_content($data, $is_editor = false, $echo = false){
-        $builder_html_safe = '';
-        $editor_content_div = false;
+        static $render_depth = 0;
+        $render_depth++;
 
-        if( is_array($data) ){
-            foreach($data as $item){ 
-                if( empty($item) || empty($item['_type']) ) continue;
+        // let wp_filter_content_tags() below decide loading/fetchpriority once for the whole render
+        $optimize_images = ( $render_depth === 1 && !is_admin() && !Pixe_Editor::is_editor() );
+        if( $optimize_images ){
+            add_filter('pre_wp_get_loading_optimization_attributes', 'pixe_defer_loading_optimization_attributes', 10, 4);
+        }
 
-                // editor content div
-                if( $is_editor ){
-                    if( $item['_type'] == 'wrapper' || $item['_type'] == 'collection' || ($item['_type'] == 'element' && $item['_element'] == 'post-content') ){
-                        if( $editor_content_div ){
-                            $builder_html_safe .= '</div>'; $editor_content_div = false; 
+        try {
+            $builder_html_safe = '';
+            $editor_content_div = false;
+
+            if( is_array($data) ){
+                foreach($data as $item){
+                    if( empty($item) || empty($item['_type']) ) continue;
+
+                    // editor content div
+                    if( $is_editor ){
+                        if( $item['_type'] == 'wrapper' || $item['_type'] == 'collection' || ($item['_type'] == 'element' && $item['_element'] == 'post-content') ){
+                            if( $editor_content_div ){
+                                $builder_html_safe .= '</div>'; $editor_content_div = false;
+                            }
+                        }else{
+                            if( !$editor_content_div ){
+                                $builder_html_safe .= '<div class="pixe-editor-content" >'; $editor_content_div = true;
+                            }
                         }
-                    }else{
-                        if( !$editor_content_div ){
-                            $builder_html_safe .= '<div class="pixe-editor-content" >'; $editor_content_div = true;
-                        }
+                    }
+
+                    // print item
+                    switch($item['_type']){
+                        case 'collection':
+                            $builder_html_safe .= Element\Collection::render($item);
+                            break;
+                        case 'wrapper':
+                            $builder_html_safe .= Element\Wrapper::render($item);
+                            break;
+                        case 'column':
+                            $builder_html_safe .= Element\Column::render($item);
+                            break;
+                        case 'element':
+                            $builder_html_safe .= Element\Item::render_element($item);
+                            break;
                     }
                 }
 
-                // print item
-                switch($item['_type']){
-                    case 'collection':
-                        $builder_html_safe .= Element\Collection::render($item);
-                        break;
-                    case 'wrapper':
-                        $builder_html_safe .= Element\Wrapper::render($item);
-                        break;
-                    case 'column': 
-                        $builder_html_safe .= Element\Column::render($item);
-                        break;
-                    case 'element':
-                        $builder_html_safe .= Element\Item::render_element($item);
-                        break;
-                }
+                // close last div
+                if( $is_editor && $editor_content_div ){ $builder_html_safe .= '</div>'; $editor_content_div = false; }
             }
 
-            // close last div
-            if( $is_editor && $editor_content_div ){ $builder_html_safe .= '</div>'; $editor_content_div = false; }
+            // Optimize only the completed outer render, not each nested element.
+            if( $optimize_images ){
+                remove_filter('pre_wp_get_loading_optimization_attributes', 'pixe_defer_loading_optimization_attributes', 10);
+                $builder_html_safe = wp_filter_content_tags($builder_html_safe, 'the_content');
+            }
+
+            if( !empty($echo) ){
+                echo $builder_html_safe; // phpcs:ignore WordPress.Security.EscapeOutput -- Output escaped during element rendering.
+            }else{
+                return $builder_html_safe;
+            }
+        } finally {
+            if( $optimize_images ){
+                remove_filter('pre_wp_get_loading_optimization_attributes', 'pixe_defer_loading_optimization_attributes', 10);
+            }
+            $render_depth--;
         }
-        
-                        
-        if( !empty($echo) ){
-            echo $builder_html_safe; // phpcs:ignore WordPress.Security.EscapeOutput -- Output escaped during element rendering.
-        }else{
-            return $builder_html_safe;
-        }
-        
+
     } // pixe_get_builder_content
+
+    // skip the per-image decision while rendering, otherwise each image is counted twice
+    // against wp_omit_loading_attr_threshold() and the hero ends up lazy-loaded
+    function pixe_defer_loading_optimization_attributes($value, $tag_name, $attr, $context){
+        if( in_array($context, array('wp_get_attachment_image', 'the_post_thumbnail')) ){
+            return array();
+        }
+        return $value;
+    }
 
     // get responsive class from item settings
     function pixe_get_responsive_class($settings, $slug = 'responsive', $display = 'block'){

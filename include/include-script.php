@@ -5,6 +5,8 @@
 
     add_action('wp_enqueue_scripts', 'pixe_enqueue_scroll_anchor_script', 99);
     function pixe_enqueue_scroll_anchor_script(){
+        if( !Pixe_Dependency::use_pixebuilder() ) return;
+
         $general = get_option('pixe_general', array());
 
         if( !empty($general['smooth-anchor-scroll']) && $general['smooth-anchor-scroll'] == 'no' ){

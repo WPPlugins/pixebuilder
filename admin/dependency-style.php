@@ -102,6 +102,11 @@ body.admin-bar .pixe-popup-lb{ top: 32px; }
 .pixe-icon svg{ display: block; width: 100%; height: auto; }
 .pixe-icon img{ display: block; } 
 .pixe-icon i{ display: block; }
+/* font icons as inline svg (pixe_get_svg_icon), the lucide svg is one line height tall with the glyph centered like its font,
+   pixe-svg-pending holds the place of an icon while the editor loads its set */
+svg.pixe-svg-glyph[viewBox]{ display: block; width: auto; height: 1em; max-width: none; flex-shrink: 0; }
+svg.pixe-svg-glyph.pixe-svg-lucide{ width: 1em; height: 1lh; }
+svg.pixe-svg-glyph.pixe-svg-pending{ width: 1em; height: 1em; }
 .pixe-map{ position: relative; }
 .pixe-map iframe{ width: 100%; display: block; }
 .pixe-video{ position: relative; overflow: hidden; }
@@ -441,8 +446,8 @@ body.pixe-front .pixe-navigation{ z-index: 1; }
 .pixe-input-number input[type="number"]::-webkit-inner-spin-button,
 .pixe-input-number input[type="number"]::-webkit-outer-spin-button{ -webkit-appearance: none; }
 .pixe-input-number svg{ display: block; width: 12px; fill: #1c1b1f; }
-.pixe-input-number .pixe-plus{ position: absolute; top: 50%; right: 12px; transform: translateY(-50%); cursor: pointer; }
-.pixe-input-number .pixe-minus{ position: absolute; top: 50%; left: 12px; transform: translateY(-50%); padding: 5px 0; cursor: pointer; }
+.pixe-input-number .pixe-plus{ position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 12px; margin-right: -12px; cursor: pointer; touch-action: manipulation; }
+.pixe-input-number .pixe-minus{ position: absolute; top: 50%; left: 12px; transform: translateY(-50%); padding: 16px 12px; margin-left: -12px; cursor: pointer; touch-action: manipulation; }
 <?php
     }
     Pixe_Dependency::get()->register_style('input-number', 'pixe_input_number_style');

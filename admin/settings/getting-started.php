@@ -41,7 +41,7 @@
                 <svg width="9" height="7" viewBox="0 0 9 7" fill="none" ><path d="M7.9056 0.572754L2.86393 5.61442L0.572266 3.32275" stroke="#1F1BA5" stroke-width="1.14583" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <?php esc_html_e('Plugin activated successfully', 'pixebuilder'); ?>
             </div>
-            <h2><?php echo wp_kses(__('You\'re <br><strong><span>2 minutes</span></strong> away<br> from a faster <em>website</em>.', 'pixebuilder'), array('span' => array(), 'strong' => array(), 'em' => array(), 'br' => array())); ?></h2>
+            <h2><?php echo wp_kses(__('Let\'s build <br>your first <em>page</em>.', 'pixebuilder'), array('span' => array(), 'strong' => array(), 'em' => array(), 'br' => array())); ?></h2>
             <div class="pixe-content" ><?php printf(esc_html__('PixeBuilder is now installed on %s. Let\'s get your first page built — drag, drop, publish, done.', 'pixebuilder'), '<strong>' . esc_html(get_bloginfo('url')) . '</strong>'); ?></div>
             <div class="pixe-button-wrap" >
                 <a class="pixe-button" href="<?php echo esc_url($create_page); ?>" target="_blank" >
@@ -103,7 +103,7 @@
                     </li>
                     <li>
                         <svg width="9" height="7" viewBox="0 0 9 7" fill="none" ><path d="M7.9056 0.572754L2.86393 5.61442L0.572266 3.32275" stroke="#1F1BA5" stroke-width="1.14583" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        <?php esc_html_e('30% faster load', 'pixebuilder') ?>
+                        <?php esc_html_e('Free on WordPress.org', 'pixebuilder') ?>
                     </li>
                     <li>
                         <svg width="9" height="7" viewBox="0 0 9 7" fill="none" ><path d="M7.9056 0.572754L2.86393 5.61442L0.572266 3.32275" stroke="#1F1BA5" stroke-width="1.14583" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -172,7 +172,7 @@
                 <div class="pixe-badge" ><?php esc_html_e('Library', 'pixebuilder'); ?></div>
             </div>
             <div class="pixe-title" ><?php esc_html_e('Import a starter site', 'pixebuilder'); ?></div>
-            <div class="pixe-content" ><?php esc_html_e('Browse 140+ premade pages. Pick one, swap content, ship in minutes.', 'pixebuilder'); ?></div>
+            <div class="pixe-content" ><?php esc_html_e('Browse prebuilt pages (Free and Pro). Pick one, swap content, ship in minutes.', 'pixebuilder'); ?></div>
             <a class="pixe-footer-link pixe-active" href="<?php echo esc_url(admin_url('admin.php?page=pixe_plugin_settings_sites')); ?>" >
                 <svg width="13" height="12" viewBox="0 0 13 12" fill="none"><path d="M0.5 5.75H11M6.5 0.5L11.75 5.75L6.5 11" stroke="#B2DF20" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <?php echo esc_html__('Browse Library', 'pixebuilder'); ?>
@@ -206,7 +206,7 @@
                 <li><?php esc_html_e('Premade blocks', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('Premade pages', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('Query elements', 'pixebuilder'); ?></li>
-                <li><?php esc_html_e('WooCommerceS', 'pixebuilder'); ?></li>
+                <li><?php esc_html_e('WooCommerce', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('Popup & header builder', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('Support', 'pixebuilder'); ?></li>
             </ul>
@@ -245,7 +245,7 @@
             <ul>
                 <li><?php esc_html_e('53+ elements', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('400+ blocks', 'pixebuilder'); ?></li>
-                <li><?php esc_html_e('140+ premade pages', 'pixebuilder'); ?></li>
+                <li><?php esc_html_e('200+ premade pages', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('22 dynamic types', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('Full shop kit', 'pixebuilder'); ?></li>
                 <li><?php esc_html_e('Included', 'pixebuilder'); ?></li>

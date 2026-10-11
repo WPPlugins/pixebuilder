@@ -149,17 +149,17 @@
         if( settings['scroll-motion'] && settings['scroll-motion']['enable'] ){
 
             // animation script
-            if( $.pixeScrollMotion ){
+            if( Pixe.ScrollMotion ){
                 item.data('top-pos', settings.top);
                 $.pixeOnExists(item, function(){
-                    new $.pixeScrollMotion(item);
+                    new Pixe.ScrollMotion(item[0], {settings: item.data('settings'), topPos: item.data('top-pos')});
                 });
             }
             
             $.pixeAddDependency(item, 'scroll-motion');
         }else{
             // disable animation
-            item.removeData('scroll-motion-animation');
+            delete item[0].pixeScrollMotion;
 
             $.pixeAddDependency(item, 'scroll-motion', false);
         }

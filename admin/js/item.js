@@ -136,7 +136,18 @@
 
             function getHtml(){
                 var settings = item.data('settings');
-                $.pixeGetAjaxContent(settings, ajaxSettings);
+                // Keep this editor API's callbacks jQuery-based at the boundary.
+                var nativeOptions = $.extend({}, ajaxSettings, {
+                    container: $(ajaxSettings.container)[0]
+                });
+                ['onUpdate', 'onEmpty'].forEach(function(name){
+                    if( typeof(ajaxSettings[name]) == 'function' ){
+                        nativeOptions[name] = function(element){
+                            return ajaxSettings[name].call(this, $(element));
+                        };
+                    }
+                });
+                Pixe.loadContent(settings, nativeOptions);
             }
             
             if( !container.html() ){
@@ -144,7 +155,7 @@
             }else{
                 var htmlRenderer = item.data('html-renderer');
                 if( !htmlRenderer ){
-                    htmlRenderer =  $.pixeDebounce(getHtml, 500);
+                    htmlRenderer =  Pixe.debounce(getHtml, 500);
                     item.data('html-renderer', htmlRenderer);
                 }
                 htmlRenderer();

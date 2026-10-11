@@ -355,7 +355,7 @@
         },
 
         // do autosave action after stop editing for 8s
-        autosave: $.pixeDebounce(function(){
+        autosave: Pixe.debounce(function(){
             if( pixeData.updateStatus == 'enable' ){
                 $.pixeEditor.save('autosave');
             }
@@ -1522,7 +1522,7 @@
             $.pixeEditor.render(pixeData.mainContent, undefined, undefined, window.pixeEditor);
 
             // style
-            $.pixeVideo.resizePortrait(window.pixeEditor);
+            if( window.pixeEditor.length ){ Pixe.video.resizePortrait(window.pixeEditor[0]); }
         }
         
         // settings for grid post_template & taxonomy_template

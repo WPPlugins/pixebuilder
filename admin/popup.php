@@ -39,9 +39,9 @@
             $data['trigger'] = $trigger;
         }
 
-        $data['cookie-path'] = defined('COOKIEPATH') && COOKIEPATH ? COOKIEPATH : '/';
+        $data['pixe-cookie-path'] = defined('COOKIEPATH') && COOKIEPATH ? COOKIEPATH : '/';
         if( defined('COOKIE_DOMAIN') && COOKIE_DOMAIN ){
-            $data['cookie-domain'] = COOKIE_DOMAIN;
+            $data['pixe-cookie-domain'] = COOKIE_DOMAIN;
         }
         if( !empty($template_settings['popup']['page-scroll']) ){
             $data['scroll'] = 1;
@@ -138,16 +138,16 @@
     // popup script
     function pixe_popup_script(){
 ?>
-$(document).ready(function(){
-    var popupLb = $(document.body).children('.pixe-popup-lb');
+Pixe.ready(function(){
+    var popupLb = Array.from(document.body.children).filter(function(node){ return node.matches('.pixe-popup-lb'); });
 
     function showPopupCloseButton(popup){
-        var closeButton = popup.find('.pixe-close-popup');
-        var delay = parseInt(popup.attr('data-close-delay')) || 0;
+        var closeButton = popup.querySelectorAll('.pixe-close-popup');
+        var delay = parseInt(popup.getAttribute('data-close-delay')) || 0;
 
-        closeButton.css('visibility', 'hidden');
+        closeButton.forEach(function(button){ button.style.visibility = 'hidden'; });
         setTimeout(function(){
-            closeButton.css('visibility', '');
+            closeButton.forEach(function(button){ button.style.visibility = ''; });
         }, delay);
     }
 
@@ -192,8 +192,8 @@ $(document).ready(function(){
     function setPopupLastVisitCookie(popup, popupId, today){
         var expires = new Date((today + 31536000) * 1000);
         var cookie = 'pixe-last-visit-' + popupId + '=' + today + '; expires=' + expires.toUTCString();
-        var path = popup.attr('data-cookie-path') || '/';
-        var domain = popup.attr('data-cookie-domain');
+        var path = popup.getAttribute('data-pixe-cookie-path') || '/';
+        var domain = popup.getAttribute('data-pixe-cookie-domain');
 
         cookie += '; path=' + path;
         if( domain ) cookie += '; domain=' + domain;
@@ -205,7 +205,7 @@ $(document).ready(function(){
         var ua = navigator.userAgent || '';
         var today = getPopupToday();
 
-        $.each(rules, function(index, rule){
+        Object.values(rules).forEach(function(rule){
             if( !rule || !rule[0] ) return;
 
             switch(rule[0]){
@@ -296,15 +296,37 @@ $(document).ready(function(){
     }
 
     function canOpenPopup(popup){
-        return popup.data('pixe-advance-match') !== false;
+        return popup.pixeAdvanceMatch !== false;
     }
 
-    popupLb.each(function(){
-        var popup = $(this);
-        var popupId = $(this).attr('data-popup-id');
-        var trigger = popup.data('trigger')? popup.data('trigger'): {};
+    // display popup, returns false when the popup is already open
+    function displayPopup(popup){
+        if( popup.pixePopupOpen ) return false;
+        popup.pixePopupOpen = true;
+
+        showPopupCloseButton(popup);
+        if( popup.style.display !== 'flex' ){
+            popup.style.display = 'flex';
+            popup.style.opacity = '0';
+        }
+        Pixe.animate(popup, {opacity: 1}, 200);
+
+        if( !popup.getAttribute('data-scroll') ){
+            document.body.style.overflow = 'hidden';
+        }
+        return true;
+    }
+
+    popupLb.forEach(function(popup){
+        var popupId = popup.getAttribute('data-popup-id');
+        var trigger = {};
+        try{
+            trigger = JSON.parse(popup.getAttribute('data-trigger') || '{}') || {};
+        }catch(e){
+            console.error(e);
+        }
         var advanceRules = trigger.advance || [];
-        popup.data('pixe-advance-match', matchesPopupAdvancedRules(popup, popupId, advanceRules));
+        popup.pixeAdvanceMatch = matchesPopupAdvancedRules(popup, popupId, advanceRules);
 
         // show time hide day variables
         var sthd = false;
@@ -323,16 +345,7 @@ $(document).ready(function(){
             }
 
             // display popup
-            if( popup.length ){
-                var scroll = popup.attr('data-scroll');
-
-                showPopupCloseButton(popup);
-                popup.fadeIn(200).css({ display: 'flex' });
-
-                if( !scroll ){
-                    $(document.body).css('overflow', 'hidden');
-                }
-            }
+            if( !displayPopup(popup) ) return;
 
             // increase show time hide day
             if( sthd ){
@@ -376,9 +389,9 @@ $(document).ready(function(){
         if( trigger['on-scroll'] ){
             var lastScroll = window.scrollY;
 
-            $(window).on('scroll', function(e) {
+            function scrollTrigger(){
                 var scrollTop = window.scrollY;
-                var docHeight = $(document).height();
+                var docHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
 
                 var triggerDirection = trigger['on-scroll'][0]? trigger['on-scroll'][0]: 'down';
                 var triggerPoint = trigger['on-scroll'][1]? parseFloat(trigger['on-scroll'][1]): 0;
@@ -388,39 +401,40 @@ $(document).ready(function(){
 
                 if( triggerDirection == scrollDirection && scrollPercent >= triggerPoint ){
                     openTriggerPopup(popup, trigger);
-                    $(this).off(e);
+                    window.removeEventListener('scroll', scrollTrigger);
                 }
 
                 lastScroll = scrollTop;
-            });
+            }
+            window.addEventListener('scroll', scrollTrigger);
         }
 
         // on scroll to
         if( trigger['on-scroll-to'] && trigger['on-scroll-to'][0] ){
-            $('#' + trigger['on-scroll-to'][0]).each(function(){
-                var targetItem = $(this);
-                $(window).on('scroll', function(e){
-                    var itemPos = targetItem.offset().top;
-                    var scrollPos = window.scrollY + window.innerHeight;
-                    if( scrollPos > itemPos ){
+            var targetItem = document.getElementById(trigger['on-scroll-to'][0]);
+            if( targetItem ){
+                function scrollToTrigger(){
+                    if( window.innerHeight > targetItem.getBoundingClientRect().top ){
                         openTriggerPopup(popup, trigger);
-                        $(this).off(e);
+                        window.removeEventListener('scroll', scrollToTrigger);
                     }
-                });
-            });
+                }
+                window.addEventListener('scroll', scrollToTrigger);
+            }
         }
 
         // on click
         if( trigger['on-click'] ){
             var clickAmount = trigger['on-click'][0]? parseInt(trigger['on-click'][0]): 1;
             var clickCount = 0;
-            $(document.body).on('click', function(e){
+            function clickTrigger(){
                 clickCount++;
                 if( clickCount >= clickAmount ){
                     openTriggerPopup(popup, trigger);
-                    $(this).off(e);
+                    document.body.removeEventListener('click', clickTrigger);
                 }
-            });
+            }
+            document.body.addEventListener('click', clickTrigger);
         }
 
         // inactivity
@@ -436,7 +450,7 @@ $(document).ready(function(){
                         openTriggerPopup(popup, trigger);
                     }, duration);
                 }
-                $(document).on('mousemove keydown scroll click', inactivityPopup);
+                ['mousemove', 'keydown', 'scroll', 'click'].forEach(function(event){ document.addEventListener(event, inactivityPopup); });
                 inactivityPopup();
             }
         }
@@ -472,74 +486,76 @@ $(document).ready(function(){
         }
 
         if( trigger['on-exit-intent'] ){
-            $(document.body).on('mouseleave', function(e){
-                openTriggerPopup(popup, trigger);
-                $(this).off(e);
-            });
+            document.body.addEventListener('mouseleave', function(){ openTriggerPopup(popup, trigger); }, {once: true});
         }
         
     });
     
     // display popup
     function openPopup(popup){
-        if( !canOpenPopup(popup) ) return;
+        if( !popup || !canOpenPopup(popup) ) return;
 
-        if( popup.length ){
-            var scroll = popup.attr('data-scroll');
-            
-            showPopupCloseButton(popup);
-            popup.fadeIn(200).css({ display: 'flex' });
-
-            if( !scroll ){
-                $(document.body).css('overflow', 'hidden');
-            }
-        }
+        displayPopup(popup);
     }
     
-    let touched = false;
+    function closePopup(popup){
+        popup.pixePopupOpen = false;
+        Pixe.animate(popup, {opacity: 0}, 200, function(){ popup.style.display = 'none'; });
 
-    // open from button
-    $(document).on('click touchstart', '.pixe-popup-button', function(e){
-        if( e.type == 'touchstart' ){
-            touched = true;
-        }else{
-            if( touched ){
-                touched = false;
-                return false;
-            }                       
+        // keep the scroll lock while another popup is still open
+        var locked = popupLb.some(function(node){ return node.pixePopupOpen && !node.getAttribute('data-scroll'); });
+        if( !locked ){
+            document.body.style.overflow = '';
+        }
+        document.body.dispatchEvent(new CustomEvent('pixeclosepopup', {bubbles: true, detail: {popup: popup}}));
+    }
+
+    // a tap fires touchstart and then a compatibility click, act on the touch and drop that click
+    var touchTime = 0;
+    function handle(e){
+        if( !(e.target instanceof Element) ) return;
+        var button = e.target.closest('.pixe-popup-button, .pixe-close-popup, .pixe-popup-bg');
+        if( !button ) return;
+        var popup = button.closest('.pixe-popup-lb');
+        if( button.matches('.pixe-popup-button') ){
+            popup = popupLb.find(function(node){ return node.getAttribute('data-popup-id') === button.getAttribute('data-popup-id'); });
+        }else if( !popup ){
+            return;
         }
 
-        var popupId = $(this).attr('data-popup-id');
-        var targetPopup = popupLb.filter('[data-popup-id="' + popupId + '"]');
-        openPopup(targetPopup);
-        return false;
-    });
-
-    // close event
-    popupLb.on('click touchstart', '.pixe-close-popup, .pixe-popup-bg', function(e){
-        if( e.type == 'touchstart' ){
-            touched = true;
+        if( e.type === 'touchstart' ){
+            touchTime = Date.now();
+        }else if( touchTime && Date.now() - touchTime < 1000 ){
+            touchTime = 0;
+            e.preventDefault(); e.stopPropagation();
+            return;
         }else{
-            if( touched ){
-                touched = false;
-                return false;
-            }                       
+            touchTime = 0;
         }
 
-        var targetPopup = $(this).closest('.pixe-popup-lb');
+        if( button.matches('.pixe-popup-button') ){
+            // the popup may be hidden by a rule or missing, never follow the "#" link
+            if( popup ){ openPopup(popup); }
+        }else{
+            if( button.matches('.pixe-popup-bg') && !popup.getAttribute('data-overlay-close') ) return;
+            closePopup(popup);
+        }
+        if( e.type === 'click' ){ e.preventDefault(); }
+        e.stopPropagation();
+    }
+    document.addEventListener('click', handle);
+    document.addEventListener('touchstart', handle, {passive: true});
+    document.addEventListener('touchend', function(){
+        if( touchTime ){ touchTime = Date.now(); }
+    }, {passive: true});
 
-        // only allow close button
-        if( $(this).hasClass('pixe-popup-bg') && !targetPopup.attr('data-overlay-close') ) return;
-        
-        // close
-        targetPopup.fadeOut(200);  
-        $(document.body).css('overflow', '').trigger('pixeclosepopup');
+    // close the popup when an anchor link inside it is clicked
+    document.addEventListener('click', function(e){
+        if( !(e.target instanceof Element) ) return;
+        var link = e.target.closest('.pixe-popup-lb a[href*="#"]:not(.pixe-popup-button):not(.pixe-close-popup)');
+        if( link ){ closePopup(link.closest('.pixe-popup-lb')); }
     });
-    popupLb.on('click', '.pixe-popup-lb a[href*="#"]', function(e){
-        var targetPopup = $(this).closest('.pixe-popup-lb');    
-        targetPopup.fadeOut(200);
-        $(document.body).css('overflow', '').trigger('pixeclosepopup');
-    });
+
 });
 <?php
     }

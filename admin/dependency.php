@@ -9,7 +9,21 @@
         private $styles = array(); // shows on both front and back end
         private $scripts = array(); // only for front end
         private $core_scripts = array(); // for both front and back end
+        private $connected_script = array();
         private $typo = array();
+
+        // Call after template selection so the active template is available.
+        public static function use_pixebuilder(){
+            if( Pixe_Editor::is_editor() || Pixe_Template::is_template() ){
+                return true;
+            }
+            
+            if( is_singular() ){
+                return !empty(get_post_meta(get_queried_object_id(), 'use-pixe-builder', true));
+            }
+            
+            return false;
+        }
 
         public function set($d){
             if( empty($d) ) return;
@@ -28,8 +42,27 @@
                 }
             }
         }
-        public function get_dependency(){
-            return $this->dependency;
+        // Preserve dependency values and include connected helpers before their callers.
+        public function get_dependency($deps = null){
+            $ret = array();
+            $visited = array();
+            $deps = $deps ?? $this->dependency ?? array();
+            
+            $add = function($slug) use (&$add, &$ret, &$visited, $deps){
+                if( isset($visited[$slug]) ) return;
+                
+                $visited[$slug] = true;
+                foreach( $this->connected_script[$slug] ?? array() as $connected ){
+                    $add($connected);
+                }
+                $ret[$slug] = $deps[$slug] ?? true;
+            };
+
+            foreach( $deps as $slug => $value ){ 
+                $add($slug); 
+             }
+
+            return $ret;
         }
         public function register_style($slug, $data){
             $this->styles[$slug] = $data;
@@ -39,6 +72,11 @@
         }
         public function register_core_script($slug, $data){
             $this->core_scripts[$slug] = $data;
+        }
+        public function register_connected_script($scripts){
+            foreach( $scripts as $slug => $connections ){
+                $this->connected_script[$slug] = array_unique(array_merge($this->connected_script[$slug] ?? array(), $connections));
+            }
         }
         public function get_script_handle($handle, $deps){
             foreach($deps as $slug => $data){
@@ -74,22 +112,6 @@
         public function enqueue_scripts(){
             $performance = pixe_get_tool_settings('performance');
             
-            // add global script file
-            if( !empty($performance['enable-script-file']) ){
-                $upload_dir = wp_upload_dir();
-                if( file_exists($upload_dir['basedir'] . '/pixe-global-style.css') ){
-                    $css_version = filemtime($upload_dir['basedir'] . '/pixe-global-style.css');
-                    wp_enqueue_style('pixe-global-css', $upload_dir['baseurl'] . '/pixe-global-style.css', array(), $css_version);
-                }
-                if( file_exists($upload_dir['basedir'] . '/pixe-global-script.js') ){
-                    $js_version = filemtime($upload_dir['basedir'] . '/pixe-global-script.js');
-                    wp_enqueue_script('pixe-global-js', $upload_dir['baseurl'] . '/pixe-global-script.js', array('jquery'), $js_version, array('in_footer' => true, 'strategy'  => 'async'));
-                }
-            }
-
-            // enqueue scripts
-            wp_enqueue_script('jquery');
-
             // navigation & touch navigation & pagination icon dependency
             if( !empty($this->dependency['navigation']) || !empty($this->dependency['touch-navigation']) || !empty($this->dependency['pagination']) ){
                 $controls = pixe_get_controls();
@@ -173,16 +195,30 @@
                 }
             }
 
-            // enqueue icon 
-            $use_icons = empty($this->dependency['icon-dep'])? array(): $this->dependency['icon-dep'];
-            pixe_enqueue_icons($use_icons);
-
             // lightbox
             if( !empty($this->dependency['lightbox']) ){
                 pixe_enqueue_lightbox();
             }
 
             do_action('pixe_enqueue_scripts', $this->dependency);
+
+            $script_deps = array();
+
+            // add global script file
+            if( !empty($performance['enable-script-file']) ){
+                $upload_dir = wp_upload_dir();
+                if( file_exists($upload_dir['basedir'] . '/pixe-global-style.css') ){
+                    $css_version = filemtime($upload_dir['basedir'] . '/pixe-global-style.css');
+                    wp_enqueue_style('pixe-global-css', $upload_dir['baseurl'] . '/pixe-global-style.css', array(), $css_version);
+                }
+                if( file_exists($upload_dir['basedir'] . '/pixe-global-script.js') ){
+                    $js_version = filemtime($upload_dir['basedir'] . '/pixe-global-script.js');
+                    wp_enqueue_script('pixe-global-js', $upload_dir['baseurl'] . '/pixe-global-script.js', $script_deps, $js_version, true);
+                    $script_deps[] = 'pixe-global-js';
+                }
+            }
+
+            return $script_deps;
         }
 
         // style
@@ -320,13 +356,19 @@
 
             // with global script file
             }else if( !empty($performance['script-file']) ){
-                $global_file_deps = $performance['script-file'];
+                $global_file_deps = $this->get_dependency(array_fill_keys($performance['script-file'], true));
             }
             
             if( !empty($this->dependency) ){
-                foreach($this->dependency as $slug => $value){
-                    if( !in_array($slug, $global_file_deps) ){
+                foreach($this->get_dependency() as $slug => $value){
+                    if( !isset($global_file_deps[$slug]) ){
+                        // isolate each script so one that throws can't stop the rest
+                        ob_start();
                         $this->print_script($slug);
+                        $script = ob_get_clean();
+                        if( trim($script) !== '' ){
+                            echo "try{\n" . $script . "\n}catch(e){ console.error('PixeBuilder script \"" . esc_js($slug) . "\" failed:', e); }\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- registered script code, printed as before
+                        }
                     }
 
                     do_action('pixe_print_dependency_script/' . $slug);
@@ -338,9 +380,9 @@
             pixe_main_scripts();
 
             // load all scripts in editor area
-            foreach($this->core_scripts as $slug => $value ){
-                if( function_exists($value) ){
-                    $value();
+            foreach($this->get_dependency($this->core_scripts) as $slug => $value){
+                if( !empty($this->core_scripts[$slug]) && function_exists($this->core_scripts[$slug]) ){
+                    $this->core_scripts[$slug]();
                 }
             }
         }

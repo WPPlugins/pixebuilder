@@ -260,6 +260,17 @@
         $autoload = empty($site)? true: false;
         if( !empty($_POST['typo']) ){
             $typo = map_deep(wp_unslash($_POST['typo']), 'sanitize_text_field');
+
+            // a font added by name only is an empty array, which the form-encoded request drops
+            if( !empty($typo['customFontData']) && is_array($typo['customFontData']) ){
+                if( empty($typo['customFont']) || !is_array($typo['customFont']) ){
+                    $typo['customFont'] = array();
+                }
+                foreach( array_keys($typo['customFontData']) as $name ){
+                    if( !isset($typo['customFont'][$name]) ) $typo['customFont'][$name] = array();
+                }
+            }
+
             update_option($site . 'pixe_typo', $typo, $autoload);
         }
 

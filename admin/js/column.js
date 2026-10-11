@@ -287,13 +287,13 @@
             $.pixeRenderCss(styleTag, style);
             
             // parallax background
-            bgMedia.pixeParallaxBackground();
+            bgMedia.each(function(){ Pixe.initParallaxBackground(this); });
 
             // background size
-            $.pixeVideo.resizePortrait(column);
+            Pixe.video.resizePortrait(column[0]);
 
             // iframe api ( start - end time )
-            $.pixeVideo.initMedia(bgMedia);
+            bgMedia.each(function(){ Pixe.video.initMedia(this); });
         },
 
         // default css
@@ -351,7 +351,12 @@
                         }
                     }else if( settings[deviceSlug + 'height'] == 'min-height' ){
                         wrapCss['min-height'] = settings[deviceSlug + 'min-height'];
+                    }else if( settings[deviceSlug + 'height'] == 'custom' ){
+                        wrapCss['height'] = settings[deviceSlug + 'custom-height'];
+                    }else if( settings[deviceSlug + 'height'] == 'custom-min-height' ){
+                        wrapCss['min-height'] = settings[deviceSlug + 'custom-height'];
                     }else{
+                        wrapCss['height'] = 'auto';
                         wrapCss['min-height'] = 'auto';
                     }
                 }
