@@ -3,7 +3,7 @@
 	Plugin Name: PixeBuilder
 	Plugin URI: https://pixebuilder.com
 	Description: Advanced page builder
-	Version: 1.1.3
+	Version: 1.1.4
 	Author: PixeBuilder
 	Author URI: https://pixebuilder.com/about-us/
 	License: GPLv3
@@ -14,7 +14,7 @@
 	if( !defined( 'ABSPATH' ) ) exit;
 
 	// define necessary variable for the site.
-	define('PIXE_VERSION', '1.1.3');
+	define('PIXE_VERSION', '1.1.4');
 	define('PIXE_URL', plugins_url('', __FILE__));
 	define('PIXE_LOCAL_URL', dirname(__FILE__));
 	define('PIXE_PRICING_URL', 'https://pixebuilder.com/pricing');
@@ -37,6 +37,7 @@
 	include_once(PIXE_LOCAL_URL . '/admin/popup.php');
 	include_once(PIXE_LOCAL_URL . '/admin/display.php');
 	include_once(PIXE_LOCAL_URL . '/admin/heartbeat.php');
+	include_once(PIXE_LOCAL_URL . '/admin/onboarding.php');
 	
 	include_once(PIXE_LOCAL_URL . '/admin/switch-editor.php');
 	include_once(PIXE_LOCAL_URL . '/admin/builder.php');

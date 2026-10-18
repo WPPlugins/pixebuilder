@@ -238,6 +238,13 @@
             }
             wp_add_inline_style('pixe-inline', ob_get_clean());
 
+            // presets for the editor's first paint, before editor.js renders them
+            if( Pixe_Editor::is_editor() ){
+                wp_register_style('pixe-editor-preset', false, array('pixe-inline'), PIXE_VERSION);
+                wp_enqueue_style('pixe-editor-preset');
+                wp_add_inline_style('pixe-editor-preset', wp_strip_all_tags($this->dependency->get_editor_preset_styles()));
+            }
+
             // add template styles
             wp_add_inline_style('pixe-template', wp_strip_all_tags($page_css));
 

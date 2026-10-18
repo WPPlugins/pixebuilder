@@ -37,6 +37,9 @@
             esc_html_e('AI', 'pixebuilder'); 
             echo '</a>';
 
+            // send active tab and menu position
+            do_action('pixe_plugin_settings_integration_menu', $active_tab, 2);
+
             // stock image
             echo '<a ';
             if( $active_tab == 'stock-image' ){
@@ -96,7 +99,11 @@
         ?>
     </div>
     <?php
-        if( function_exists('pixe_plugin_settings_integration_content') ){
+        if( has_action('pixe_plugin_settings_integration_content_' . $active_tab) ){
+            echo '<div class="pixe-plugin-settings-tab-content">';
+            do_action('pixe_plugin_settings_integration_content_' . $active_tab);
+            echo '</div>';
+        }else if( function_exists('pixe_plugin_settings_integration_content') ){
             echo '<div class="pixe-plugin-settings-tab-content">';
             pixe_plugin_settings_integration_content($active_tab);
             echo '</div>';

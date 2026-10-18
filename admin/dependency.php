@@ -329,12 +329,56 @@
             pixe_main_styles();
             pixe_main_tablet_styles();
             pixe_main_mobile_styles();
-            
+
             foreach($this->styles as $slug => $value ){
                 $this->print_style($slug);
-                
+
                 do_action('pixe_print_editor_dependency_style/' . $slug);
             }
+        }
+
+        // every preset for the editor's first paint, editor.js removes it once its own preset styles are rendered
+        public function get_editor_preset_styles(){
+            $css = pixe_color_preset_css();
+
+            // variable preset
+            $variables = pixe_get_variables();
+            if( !empty($variables['style']['desktop']) ){
+                $css .= $variables['style']['desktop'];
+            }
+            if( !empty($variables['style']['tablet']) ){
+                $css .= pixe_device_css('tablet', $variables['style']['tablet']);
+            }
+            if( !empty($variables['style']['mobile']) ){
+                $css .= pixe_device_css('mobile', $variables['style']['mobile']);
+            }
+
+            // custom font & typo preset
+            $typo = pixe_get_typo();
+            if( !empty($typo['customFont']) && is_array($typo['customFont']) ){
+                $css .= pixe_custom_font_css(array_keys($typo['customFont']));
+            }
+            if( !empty($typo['preset']) && is_array($typo['preset']) ){
+                $css .= pixe_typo_preset_css(array_keys($typo['preset']));
+            }
+
+            // button preset
+            $buttons = pixe_get_button_preset();
+            if( !empty($buttons['preset']) && is_array($buttons['preset']) ){
+                $css .= pixe_buttons_preset_css(array_keys($buttons['preset']));
+            }
+
+            // controls preset
+            $controls = pixe_get_controls();
+            $control_deps = array();
+            foreach( array('bullet' => 'bullet', 'navigation' => 'navigation', 'touch-navigation' => 'touch', 'pagination' => 'pagination') as $dep => $type ){
+                if( !empty($controls[$type]) && is_array($controls[$type]) ){
+                    $control_deps[$dep] = array_keys($controls[$type]);
+                }
+            }
+            $css .= pixe_controls_preset_css($control_deps);
+
+            return $css;
         }
 
         // script to display in footer

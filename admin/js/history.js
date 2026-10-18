@@ -407,7 +407,16 @@
             if( $.pixeEditorEvents.contentchange ){
                 window.pixeEditor.trigger('contentchange');
             }
-            
+
+            // first-run checklist : a section was inserted from Blocks / an element was edited
+            if( pixeData.onboarding ){
+                if( action.type == 'edit' ){
+                    $.pixeEditor.setParentStatus({ event: 'onboarding', action: 'edit' });
+                }else if( action.type == 'add' && action.item && action.item.hasClass('pixe-block-container') ){
+                    $.pixeEditor.setParentStatus({ event: 'onboarding', action: 'block' });
+                }
+            }
+
             // update navigator panel
             if( updateNavigator && ['add', 'remove', 'move', 'duplicate'].indexOf(action.type) >= 0 ){
                 $.pixeEditor.updateNavigatorPanel();

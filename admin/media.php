@@ -37,6 +37,57 @@
         return '<img src="' . esc_url($url) . '" alt="" />';
     }
 
+    // attachment image inside a frame set by the "Image Ratio" option
+    // object-fit: cover enlarges the image when the frame ratio differs (e.g. a landscape photo in a 4:5 frame),
+    // but the browser picks the srcset file by the frame width only, so it loads a file that is too small.
+    // the width descriptors are divided by that enlargement so the browser picks a file that is large enough.
+    function pixe_get_attachment_image($image_id, $image_size, $layout){
+        $scale = 1;
+        $image = wp_get_attachment_image_src($image_id, $image_size);
+        if( !empty($layout) && !empty($image[1]) && !empty($image[2]) ){
+            foreach( array('', 'tablet-', 'mobile-') as $device ){
+                if( empty($layout[$device . 'image-ratio']) ) continue;
+
+                $ratio = $layout[$device . 'image-ratio'];
+                if( $ratio == 'custom' ){
+                    $custom = empty($layout[$device . 'custom-ratio'])? array(): $layout[$device . 'custom-ratio'];
+                    $frame_ratio = (empty($custom['w']) || empty($custom['h']))? 1: floatval($custom['w']) / floatval($custom['h']);
+                }else if( is_numeric($ratio) ){
+                    $frame_ratio = (floatval($ratio) > 0)? 1 / floatval($ratio): 0; // same as $.pixeGetAspectRatio
+                }else{
+                    $ratio = explode('/', $ratio);
+                    $frame_ratio = empty($ratio[1])? 0: floatval($ratio[0]) / floatval($ratio[1]);
+                }
+
+                if( $frame_ratio > 0 ){
+                    $scale = max($scale, ($image[1] / $image[2]) / $frame_ratio);
+                }
+            }
+        }
+
+        if( $scale < 1.05 ){
+            return wp_get_attachment_image($image_id, $image_size);
+        }
+
+        // one step of headroom: a generated sub-size shown at ~1:1 looks soft (resize + WebP re-encode),
+        // a larger file scaled down keeps the detail the editor shows; the extra bytes are small
+        $scale *= 1.5;
+
+        $scale_srcset = function($sources) use ($scale){
+            foreach( $sources as $width => $source ){
+                if( $source['descriptor'] == 'w' ){
+                    $sources[$width]['value'] = max(1, floor($source['value'] / $scale));
+                }
+            }
+            return $sources;
+        };
+        add_filter('wp_calculate_image_srcset', $scale_srcset, 99);
+        $ret = wp_get_attachment_image($image_id, $image_size);
+        remove_filter('wp_calculate_image_srcset', $scale_srcset, 99);
+
+        return $ret;
+    }
+
     // image overlay content
     function pixe_get_image_overlay_content($image_id, $overlay_atts, $overlay){
         $ret  = '';

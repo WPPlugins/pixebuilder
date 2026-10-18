@@ -35,7 +35,7 @@
             $ret  = '<div class="pixe-image" >';
             $ret .= $link_tag;
             if( !empty($image['id']) ){
-                $ret .= wp_get_attachment_image($settings['image']['id'], $image_size);
+                $ret .= pixe_get_attachment_image($settings['image']['id'], $image_size, empty($settings['layout'])? array(): $settings['layout']);
                 $ret .= pixe_get_image_overlay_content($settings['image']['id'], $settings['overlay-atts'], $settings['overlay']);
             }else if( !empty($image['url']) ){
                 $ret .= pixe_get_image($image['url']);

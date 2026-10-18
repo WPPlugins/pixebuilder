@@ -1495,6 +1495,9 @@
         $.pixeVariablePreset.updateStyle();
         $.pixeButtonPreset.updateStyle();
 
+        // server printed presets for the first paint, replaced by the styles above
+        $('#pixe-editor-preset-inline-css').remove();
+
         // wrapper width
         var editorContainer = window.pixeEditor.parent();
         function setWindowWidth(){

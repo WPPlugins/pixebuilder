@@ -39,8 +39,29 @@
 .pixe-plugin-settings-head .pixe-button{ display: flex; align-items: center; font-size: 13px; font-weight: 500; padding: 9px 15px; 
     white-space: nowrap; text-decoration: none; gap: 5px; background: var(--pixe--admin--color); color: #fff; --pixe--svg--color: #B2DF20; 
     border-radius: 12px; box-shadow: 0 4px 12px rgba(31, 27, 165, 0.5); }
-.pixe-plugin-settings-head .pixe-right{ display: flex; align-items: center; gap: 15px; }
+.pixe-plugin-settings-head .pixe-right{ display: flex; align-items: center; gap: 15px; flex-shrink: 0; }
 .pixe-plugin-settings-head .pixe-right .pixe-link{ text-decoration: none; color: #5B5970; }
+.pixe-plugin-settings-head .pixe-button .pixe-text-short{ display: none; }
+@media only screen and (max-width: 1400px){
+    .pixe-plugin-settings-head{ padding-left: 24px; padding-right: 24px; }
+    .pixe-plugin-settings-head .pixe-version,
+    .pixe-plugin-settings-head .pixe-left a > svg,
+    .pixe-plugin-settings-head .pixe-right .pixe-link{ display: none; }
+    .pixe-plugin-settings-head .pixe-divider{ margin: 0 10px; }
+    .pixe-plugin-settings-head .pixe-left a{ padding: 7px 11px; }
+}
+@media only screen and (max-width: 1100px){
+    .pixe-plugin-settings-head .pixe-left a{ padding: 7px 8px; }
+}
+@media only screen and (max-width: 1024px){
+    .pixe-plugin-settings-head .pixe-button > svg,
+    .pixe-plugin-settings-head .pixe-button .pixe-text-full{ display: none; }
+    .pixe-plugin-settings-head .pixe-button .pixe-text-short{ display: inline; }
+    .pixe-plugin-settings-head .pixe-button{ padding: 9px 14px; }
+}
+@media only screen and (max-width: 900px){
+    .pixe-plugin-settings-head .pixe-left{ flex-wrap: wrap; min-width: 0; }
+}
 /* content option */
 .pixe-plugin-settings-content-option{ width: 1200px; }
 .pixe-plugin-settings-content-option .pixe-input-wrap > label{ font-size: 14px; margin-bottom: 14px; color: #000; }
@@ -262,11 +283,6 @@ body.pixebuilder_page_pixe_plugin_settings_getting_started div#wpcontent{ paddin
     bottom: 10px; height: 12px; background: #B2DF20; border-radius: 2px; }
 .pixe-getting-started-hero-left h2 strong span{ position: relative; }
 .pixe-getting-started-hero-right{ position: relative;width: 50%; display: flex; align-items: center; }
-.pixe-getting-started-hero-right .pixe-status{ position: absolute; right: -25px; bottom: -18px; height: 50px;
-    display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 15px; background: #fff; 
-    border: 0px solid #e0e0ec; border-radius: 12px; box-shadow: 0 4px 14px rgba(15, 14, 31, 0.06); }
-.pixe-getting-started-hero-right .pixe-status span{ font-size: 12px; font-weight: 700; width: 28px; height: 28px;
-    line-height: 28px; text-align: center; color: #0c0a4d; background: #b2df20; border-radius: 50%; }
 .pixe-getting-started-plan{ display: flex; max-width: 1184px; margin: 50px auto 25px; font-size: 14.5px; color: #7d7a9e; 
     background: #fff; border-radius: 28px; box-shadow: 0 4px 14px rgba(15, 14, 31, 0.06); overflow: hidden; }
 .pixe-getting-started-plan .pixe-col{ position: relative; flex-grow: 1; width: 30%; }
@@ -337,6 +353,9 @@ body.pixebuilder_page_pixe_plugin_settings_getting_started div#wpcontent{ paddin
 .pixe-getting-started-cols ul{ font-size: 16px; margin-top: 21px; margin-bottom: 0; color: #000; }
 .pixe-getting-started-cols .pixe-col.pixe-live{ background: linear-gradient(182deg, #FBFCF5, #FFFFFF); border: 1px solid #E8F5B8; }
 .pixe-getting-started-cols .pixe-col.pixe-live .pixe-footer-link{ color: #5B5970; pointer-events: none; }
+.pixe-getting-started-cols.pixe-explore .pixe-col{ flex: 1 1 0; padding: 24px 24px 64px; }
+.pixe-getting-started-cols.pixe-explore .pixe-badge{ margin-bottom: 12px; }
+.pixe-getting-started-cols.pixe-explore .pixe-footer-link{ bottom: 24px; font-weight: 600; }
 /* getting start support */
 .pixe-getting-started-support{ display: flex; gap: 15px; width: 1184px; margin: 0px auto 60px; }
 .pixe-getting-started-support .pixe-col{ position: relative; display: flex; flex-direction: column; align-items: flex-start;  flex-grow: 1; width: 33.33%;

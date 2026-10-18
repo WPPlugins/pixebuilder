@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, visual editor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -219,6 +219,15 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.1.4 =
+* New: Getting Started checklist that guides new users through their first steps
+* New: Developer hooks to add tabs to the Integration settings page
+* Improvement: Preset styles show as soon as the editor opens
+* Improvement: Docs link in the settings footer
+* Fix: Cropped images (Image Ratio) could load a srcset file too small and look blurry
+* Fix: Font Library and Button Preset tooltips in the builder top bar
+* Fix: Settings menu overlapping Docs / Upgrade on narrow screens
+
 = 1.1.3 =
 * Improvement: PixeBuilder no longer loads jQuery on the front end. Its scripts are now plain JavaScript, so pages load lighter
 * Improvement: PixeBuilder styles and scripts load only on pages built with PixeBuilder
@@ -278,8 +287,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.1.3 =
-PixeBuilder no longer loads jQuery on the front end. If a custom script stops working, enable PixeBuilder → General → Load jQuery. PixeBuilder Pro users: update Pro to 1.0.5 after this update.
+= 1.1.4 =
+New Getting Started checklist, sharper cropped images and settings UI fixes.
 
 == Third Party / External Services ==
 
@@ -324,6 +333,27 @@ Privacy: https://www.paypal.com/webapps/mpp/ua/privacy-full
 Used to import prebuilt templates and AI tools.
 Data sent: Request parameters (template_id, text prompts, image generation prompts).
 When: When a user imports prebuilt content or uses AI features.
+Terms: https://pixebuilder.com/terms-and-conditions/
+Privacy: https://pixebuilder.com/privacy-policy/
+
+**PixeBuilder Pro update check (Pro only)**
+Used to check for new versions of the separate PixeBuilder Pro add-on.
+Data sent: A plain download of a public version file from account.pixebuilder.com. Only the standard request data is sent (IP address, and the site URL and WordPress version that WordPress puts in the user-agent).
+When: Once a day in wp-admin, only when PixeBuilder Pro is installed and active. The free plugin alone never makes this request.
+Terms: https://pixebuilder.com/terms-and-conditions/
+Privacy: https://pixebuilder.com/privacy-policy/
+
+**PixeBuilder newsletter (optional)**
+Used to sign up for the PixeBuilder newsletter from the optional box on the PixeBuilder > Getting Started page.
+Data sent: The email address the user types in the box, sent to pixebuilder.com.
+When: Only when the user ticks the consent box and clicks Subscribe. Nothing is sent before that, and the box can be closed for good.
+Terms: https://pixebuilder.com/terms-and-conditions/
+Privacy: https://pixebuilder.com/privacy-policy/
+
+**PixeBuilder deactivation feedback (optional)**
+Used to learn why people stop using PixeBuilder, from the optional question that opens when you click Deactivate on the PixeBuilder row of the Plugins screen.
+Data sent: The reason you pick and the note you type, plus the PixeBuilder, WordPress and PHP versions and the site language. Your site URL is sent only if you tick "Include my site URL". No email address, user name or other personal data is sent. Sent from your server to account.pixebuilder.com.
+When: Only when you click "Submit & Deactivate". "Skip & Deactivate", Cancel, Esc and bulk deactivation send nothing.
 Terms: https://pixebuilder.com/terms-and-conditions/
 Privacy: https://pixebuilder.com/privacy-policy/
 

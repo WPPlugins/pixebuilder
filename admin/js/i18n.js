@@ -16,6 +16,7 @@ const pixei18n = {
     preset:{
         typo: __('Typo Preset', 'pixebuilder'),
         typos: __('Typo Presets', 'pixebuilder'),
+        fontLibrary: __('Font Library', 'pixebuilder'),
         icon: __('Icon Presets', 'pixebuilder'),
         color: __('Color Presets', 'pixebuilder'),
         control: __('Control Presets', 'pixebuilder'),

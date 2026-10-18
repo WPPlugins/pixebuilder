@@ -54,7 +54,7 @@
 
                     $ret  = '<div class="pixe-image" >';
                     $ret .= $link_tag;
-                    $ret .= wp_get_attachment_image($thumbnail_id, $image_size);
+                    $ret .= pixe_get_attachment_image($thumbnail_id, $image_size, empty($settings['layout'])? array(): $settings['layout']);
                     $ret .= pixe_get_image_overlay_content($thumbnail_id, $settings['overlay-atts'], $settings['overlay']);
                     $ret .= empty($link_tag)? '': '</a>';
                     $ret .= '</div>';
