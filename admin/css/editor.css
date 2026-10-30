@@ -457,6 +457,7 @@ body.pixe-template-header .pixe-column-toolbar .pixe-action.pixe-copy{ display: 
     border-width: 2px; border-style: solid; border-color: #63e1dc !important; z-index: 1200; }
 .pixe-item:hover > .pixe-item-area,
 .pixe-item.pixe-focus > .pixe-item-area{ display: block; }
+.pixe-item:hover{ z-index: 1; }
 /* item toolbar */
 .pixe-item-toolbar{ display: none; align-items: center; gap: 6px; position: absolute; top: -28px; left: 0px; height: 30px; 
     padding: 0px 8px 0 12px; background: #63e1dc; z-index: 1230; overflow: hidden; border-radius: 7px 7px 0px 0px;
@@ -630,6 +631,7 @@ body.pixe-is-dragging .pixe-wrapper .pixe-padding-resize,
 body.pixe-is-dragging .pixe-column .pixe-column-resize,
 body.pixe-is-dragging .pixe-column .pixe-column-padding-resize,
 body.pixe-is-dragging .pixe-item .pixe-item-padding-resize{ display: none; }
+body.pixe-is-dragging .pixe-item .pixe-flipbox-options{ display: none; }
 /* with target on */
 body.pixe-is-dragging.pixe-with-drop-target .pixe-dropable-area{ opacity: 0.2; 
     -webkit-animation: none; -moz-animation: none; -o-animation: none; animation: none; }

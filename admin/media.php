@@ -14,6 +14,15 @@
             )));
         }
 
+        // check permission
+        if( !current_user_can('edit_posts') || !Pixe_Builder::can_use_builder() ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         if( empty($_POST['id']) ){
             die(json_encode(array(
                 'status' => 'failed',
@@ -23,6 +32,16 @@
         }
 
         $media_id = absint(wp_unslash($_POST['id']));
+        
+        // check permission
+        if( !current_user_can('read_post', $media_id) ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         $thumbnail_size = empty($_POST['size'])? 'full': sanitize_text_field(wp_unslash(($_POST['size'])));
 
         die(json_encode(array(
@@ -617,7 +636,7 @@
                     $image_url = wp_get_attachment_image_src($link['id'], 'full');
 
                     if( !empty($image_url[0]) ){
-                        $ret  = '<a href="' . esc_attr($image_url[0]) . '" ';
+                        $ret  = '<a href="' . esc_url($image_url[0]) . '" ';
                         $ret .= 'class="pixe-lightbox' . (empty($atts['class'])? '': ' ' . esc_attr($atts['class'])) . '" ';
                         $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
                         $ret .= pixe_get_data_atts($atts['data-atts']);
@@ -638,7 +657,7 @@
 
                 if( !empty($url) ){
                     $ret  = '<a class="pixe-lightbox' . (empty($atts['class'])? '': ' ' . esc_attr($atts['class'])) . '" ';
-                    $ret .= 'href="' . esc_attr($url) . '" ';    
+                    $ret .= 'href="' . esc_url($url) . '" ';
                     $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
                     $ret .= pixe_get_data_atts($atts['data-atts']);
                     $ret .= ' >';
@@ -656,7 +675,7 @@
                 }
 
                 if( !empty($url) ){
-                    $ret  = '<a href="' . esc_attr($url) . '" ';
+                    $ret  = '<a href="' . esc_url($url) . '" ';
                     $ret .= 'class="pixe-lightbox' . (empty($atts['class'])? '': ' ' . esc_attr($atts['class'])) . '" ';
                     $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
                     $ret .= pixe_get_data_atts($atts['data-atts']);
@@ -668,7 +687,7 @@
                 $pixe_current_link_type = 'video';
                 if( !empty($link['custom-url']) ){
                     $ret  = '<a class="pixe-lightbox' . (empty($atts['class'])? '': ' ' . esc_attr($atts['class'])) . '" ';
-                    $ret .= empty($link['custom-url'])? '': 'href="' . esc_attr($link['custom-url']) . '" ';     
+                    $ret .= empty($link['custom-url'])? '': 'href="' . esc_url($link['custom-url']) . '" ';
                     $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
                     $ret .= pixe_get_data_atts($atts['data-atts']);
                     $ret .= '>';

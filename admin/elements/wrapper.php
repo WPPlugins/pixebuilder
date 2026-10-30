@@ -22,6 +22,9 @@
             if( !empty($settings['is-overlay']) ){
                 $extra_class .= ' pixe-is-overlay';
             }
+            if( !empty($settings['content-width']) && $settings['content-width'] == 'full' ){
+                $extra_class .= ' pixe-content-full';
+            }
             if( !empty($settings['_subtype']) && $settings['_subtype'] == 'mega-menu' ){
                 $extra_class .= ' pixe-mega-menu';
                 $extra_class .=  (empty($settings['mega-menu']['align'])? '': ' pixe-pos-' . $settings['mega-menu']['align']);

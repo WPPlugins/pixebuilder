@@ -685,6 +685,12 @@ Pixe.gLightbox = function(container){
     var groups = [];
 
     container.querySelectorAll('.pixe-lightbox').forEach(function(link){
+        // Only web URLs (including relative URLs and fragments) may enter the lightbox.
+        if( !link.getAttribute('href') || ['http:', 'https:'].indexOf(link.protocol) === -1 ){
+            link.removeAttribute('href');
+            link.classList.remove('pixe-lightbox');
+            return;
+        }
         if( link.classList.contains('pixe-lb-init') ) return;
 
         var groupSlug = link.getAttribute('data-lightbox-group');
@@ -697,6 +703,7 @@ Pixe.gLightbox = function(container){
             link.addEventListener('click', function(e){
                 e.preventDefault();
                 e.stopPropagation();
+                if( ['http:', 'https:'].indexOf(this.protocol) === -1 ) return;
                 GLightbox({
                     elements: [{ href: this.href }],
                     touchNavigation: true,

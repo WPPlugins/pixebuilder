@@ -136,6 +136,8 @@ svg.pixe-svg-glyph.pixe-svg-pending{ width: 1em; height: 1em; }
 /* base item */
 .pixe-wrapper{ display: flex; position: relative; width: 100%; padding-top: 60px; padding-bottom: 60px; transition: box-shadow 300ms, border-radius 300ms, transform 300ms; }
 .pixe-wrapper-content{ display: flex; flex-wrap: wrap; align-content: flex-start; width: var(--pixe--content--width); max-width: 100%; margin-left: auto; margin-right: auto; }
+<?php $side_padding = (isset($layout['wrapper-side-padding']) && $layout['wrapper-side-padding'] !== '')? $layout['wrapper-side-padding']: '40px'; ?>
+.pixe-wrapper:where(:not(.pixe-content-full):not(.pixe-mega-menu):not(.pixe-column .pixe-wrapper):not(.pixe-popup-wrap .pixe-wrapper)){ padding-left: <?php echo esc_html($side_padding); ?>; padding-right: <?php echo esc_html($side_padding); ?>; }
 .pixe-wrapper-link{ position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 999; }
 .pixe-column{ position: relative; display: flex; max-width: 100%; transition: transform 300ms, opacity 300ms; }
 .pixe-column.pixe-no-transition{ transition: none; }
@@ -175,7 +177,7 @@ blockquote{ background: #f3f3f3; border-left: 2px solid #ddd; padding: 10px; }
 h1.pixe-inline, h2.pixe-inline, h3.pixe-inline,
 h4.pixe-inline, h5.pixe-inline, h6.pixe-inline{ margin-bottom: 0; }
 .pixe-text{ transition: color 300ms, text-shadow 300ms; }
-.pixe-inline{ overflow: hidden; border-width: 0; border-style: solid; transition: opacity 300ms, color 300ms, text-stroke 300ms, text-shadow 300ms; }
+.pixe-inline{ border-width: 0; border-style: solid; transition: opacity 300ms, color 300ms, text-stroke 300ms, text-shadow 300ms; }
 .pixe-inline p:last-child{ margin-bottom: 0; }
 .pixe-inline blockquote{ color: inherit; }
 .pixe-inline .aligncenter{ display: block; margin-left: auto; margin-right: auto; }
@@ -286,8 +288,11 @@ body .pixe-display-flex.pixe-hide-desktop{ display: none; }
         }
     }
     function pixe_main_tablet_styles(){
+        $layout = pixe_get_main_settings('layout');
         pixe_device_css('tablet', 'media-tag', true); 
 ?>
+<?php $side_padding = (isset($layout['tablet-wrapper-side-padding']) && $layout['tablet-wrapper-side-padding'] !== '')? $layout['tablet-wrapper-side-padding']: '30px'; ?>
+.pixe-wrapper:where(:not(.pixe-content-full):not(.pixe-mega-menu):not(.pixe-column .pixe-wrapper):not(.pixe-popup-wrap .pixe-wrapper)){ padding-left: <?php echo esc_html($side_padding); ?>; padding-right: <?php echo esc_html($side_padding); ?>; }
 .pixe-bg-style.pixe-has-tablet .pixe-bg.pixe-desktop{ display: none; } 
 .pixe-bg-style.pixe-has-tablet .pixe-bg.pixe-tablet{ display: block; }
 .pixe-column.pixe-bgext-none > .pixe-column-content > .pixe-bg-style{ margin-left: 0px; margin-right: 0px; }
@@ -305,8 +310,11 @@ body .pixe-display-block.pixe-hide-tablet{ display: none; }
         echo '}';
     }
     function pixe_main_mobile_styles(){
+        $layout = pixe_get_main_settings('layout');
         pixe_device_css('mobile', 'media-tag', true); 
 ?>
+<?php $side_padding = (isset($layout['mobile-wrapper-side-padding']) && $layout['mobile-wrapper-side-padding'] !== '')? $layout['mobile-wrapper-side-padding']: '20px'; ?>
+.pixe-wrapper:where(:not(.pixe-content-full):not(.pixe-mega-menu):not(.pixe-column .pixe-wrapper):not(.pixe-popup-wrap .pixe-wrapper)){ padding-left: <?php echo esc_html($side_padding); ?>; padding-right: <?php echo esc_html($side_padding); ?>; }
 .pixe-bg-style.pixe-has-mobile .pixe-bg.pixe-desktop{ display: none; } 
 .pixe-bg-style.pixe-has-mobile .pixe-bg.pixe-tablet{ display: none; } 
 .pixe-bg-style.pixe-has-mobile .pixe-bg.pixe-mobile{ display: block; } 

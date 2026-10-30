@@ -18,8 +18,10 @@
             if( !is_admin() ) return;
         }
         
-        // update plugin info
-        pixe_update_plugin_info();
+        // update plugin info (used only by the Pro updater)
+        if( defined('PIXE_PRO_VERSION') ){
+            pixe_update_plugin_info();
+        }
 
         // do daily schedule action
         do_action('pixe_daily_schedule');
@@ -94,6 +96,10 @@
             return new WP_Error('request_error', $message);
         }
 
+        if( !is_array($data) ){
+            return new WP_Error('request_error', esc_html__('Invalid import data.', 'pixebuilder'));
+        }
+
         return $data;
     }
 
@@ -111,7 +117,7 @@
         }
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( !current_user_can('manage_options') || !current_user_can('upload_files') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -144,6 +150,15 @@
 
             // import menu
             if( !empty($data['menus']) ){
+                // check permission
+                if( !current_user_can('edit_theme_options') ){
+                    wp_send_json(array(
+                        'status' => 'failed',
+                        'head' => pixe_get_error_message('permission-head'),
+                        'message' => pixe_get_error_message('permission-message')
+                    ));
+                }
+
                 foreach($data['menus'] as $menu){
                     pixe_import_menu($menu);
                 }
@@ -181,6 +196,15 @@
             )));
         }
 
+        // check permission
+        if( !current_user_can('edit_posts') || !Pixe_Builder::can_use_builder() || !current_user_can('upload_files') ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         // check data
         if( empty($_POST['id']) ){
             die(json_encode(array(
@@ -204,7 +228,7 @@
             )));
         }else{
 
-            if( empty($data['content']) ){
+            if( empty($data['content']) || !is_array($data['content']) ){
                 die(json_encode(array(
                     'status' => 'failed',
                     'head' => esc_html__('An Error Occurred', 'pixebuilder'),
@@ -215,12 +239,18 @@
             // import template if necessary
             $templates_data = array();
             if( !empty($data['templates']) ){
+                if( !current_user_can('manage_options') ){
+                    wp_send_json(array(
+                        'status' => 'failed',
+                        'head' => pixe_get_error_message('permission-head'),
+                        'message' => pixe_get_error_message('permission-message')
+                    ));
+                }
                 $templates_data = pixe_import_templates($data['templates']);
             }
 
             // content
-            $content = pixe_update_prebuilt_attachment($data['content']);
-            $content = pixe_update_elem_import_data($content);
+            $content = pixe_update_elem_import_data($data['content']);
             
             $ret = array(
                 'status' => 'success',
@@ -229,7 +259,7 @@
             );
 
             if( !empty($data['control']) ){
-                $ret['control'] = $data['control'];
+                $ret['control'] = map_deep($data['control'], 'sanitize_textarea_field');
             }
             if( !empty($templates_data) ){
                 $ret['templates'][] = $templates_data;
@@ -323,6 +353,8 @@
         return $dependency;
     }
     function pixe_update_elem_import_data($content){
+        if( !is_array($content) ) return array();
+        array_walk_recursive($content, 'pixe_sanitize_builder_data');
         $content = pixe_update_prebuilt_attachment($content);
         pixe_update_elem_data($content, 'post-list', ['layout', 'template'], 'template');
         pixe_update_elem_data($content, 'post-list', ['layout', 'include'], array());
@@ -367,17 +399,17 @@
         global $pixe_template_map, $pixe_post_map;
 
         $site_settings = $data['settings'];
-        $term_slug = $data['slug'];
-        $term_title = $data['title'];
+        $term_slug = sanitize_key($data['slug']);
+        $term_title = sanitize_text_field($data['title']);
 
         // controls
         if( in_array('controls', $options) && !empty($data['controls']) ){
-            update_option('pixe_controls', $data['controls'], true);
+            update_option('pixe_controls', map_deep($data['controls'], 'sanitize_textarea_field'), true);
         }
 
         // typo
         if( in_array('typo', $options) && !empty($data['typo']) ){
-            update_option('pixe_typo', $data['typo'], true);
+            update_option('pixe_typo', map_deep($data['typo'], 'sanitize_textarea_field'), true);
         }
 
         // color
@@ -388,7 +420,7 @@
             }
 
             $colors['active-preset'] = $term_slug;
-            $colors['preset'][$term_slug] = $data['color'];
+            $colors['preset'][$term_slug] = map_deep($data['color'], 'sanitize_textarea_field');
             $colors['preset'][$term_slug]['label'] = $term_title;
             if( !in_array($term_slug, $colors['presetOrder']) ){
                 $colors['presetOrder'][] = $term_slug;
@@ -417,6 +449,11 @@
                     pixe_import_template($template);
                 }
             }
+        }
+
+        // widget areas used by the widget element (same id, so no remap is needed)
+        if( in_array('template', $options) && !empty($data['widgets']) ){
+            pixe_import_widget_areas($data['widgets']);
         }
 
         // import post
@@ -455,6 +492,12 @@
             }
 
             // assign woocommerce pages
+            if( !empty($site_settings['shop-page']) ){
+                if( !empty($pixe_post_map[$site_settings['shop-page']]) ){
+                    update_option('woocommerce_shop_page_id', $pixe_post_map[$site_settings['shop-page']]);
+                    update_option('woocommerce_queue_flush_rewrite_rules', 'yes'); // product archive slug follows the shop page
+                }
+            }
             if( !empty($site_settings['cart-page']) ){
                 if( !empty($pixe_post_map[$site_settings['cart-page']]) ){
                     update_option('woocommerce_cart_page_id', $pixe_post_map[$site_settings['cart-page']]);
@@ -489,6 +532,15 @@
                     pixe_set_template_area('single-product', $pixe_template_map[$site_settings['single-product-template']]);
                 }
             }
+
+            // assign shop template (shop page, product category & tag archives)
+            if( !empty($site_settings['shop-template']) ){
+                if( !empty($pixe_template_map[$site_settings['shop-template']]) ){
+                    pixe_set_template_area('archive-post-product', $pixe_template_map[$site_settings['shop-template']]);
+                    pixe_set_template_area('archive-tax-product_cat', $pixe_template_map[$site_settings['shop-template']]);
+                    pixe_set_template_area('archive-tax-product_tag', $pixe_template_map[$site_settings['shop-template']]);
+                }
+            }
         }
 
         // set as front page
@@ -508,6 +560,99 @@
             pixe_assign_import_menu_location($data['menus']);
         }
         
+        // point element links to the imported pages / posts / products (needs every post imported first)
+        pixe_update_import_links();
+    }
+    function pixe_update_import_links(){
+        global $pixe_template_map, $pixe_post_map;
+        if( empty($pixe_post_map) ) return;
+
+        if( !empty($pixe_template_map) ){
+            foreach($pixe_template_map as $template_id){
+                $template = pixe_get_template($template_id, '', ARRAY_A);
+                if( empty($template['content']) ) continue;
+
+                $content = json_decode($template['content'], true);
+                if( pixe_update_import_link_data($content) ){
+                    pixe_set_template_data(array('id' => $template_id, 'content' => $content));
+                }
+            }
+        }
+
+        foreach($pixe_post_map as $post_id){
+            $content = get_post_meta($post_id, 'pixe-builder-main', true);
+            if( pixe_update_import_link_data($content) ){
+                update_post_meta($post_id, 'pixe-builder-main', wp_slash($content));
+            }
+        }
+    }
+    function pixe_update_import_link_data(&$content){
+        global $pixe_post_map;
+        if( !is_array($content) ) return false;
+
+        $changed = false;
+        if( !empty($content['link-to']) && !empty($content['post-id']) && !empty($pixe_post_map[$content['post-id']]) &&
+            ($content['link-to'] == 'custom-page' || post_type_exists($content['link-to'])) ){
+            $content['post-id'] = strval($pixe_post_map[$content['post-id']]);
+            $content['link-to'] = get_post_type($content['post-id']);
+            $changed = true;
+        }
+
+        foreach($content as $key => $value){
+            if( is_array($value) && pixe_update_import_link_data($content[$key]) ){
+                $changed = true;
+            }
+        }
+
+        return $changed;
+    }
+    function pixe_import_widget_areas($areas){
+        global $wp_widget_factory;
+
+        $widget_areas = pixe_get_custom_widget_areas();
+        $sidebars_widgets = get_option('sidebars_widgets', array());
+        if( !is_array($sidebars_widgets) ) $sidebars_widgets = array();
+
+        foreach($areas as $area){
+            $area_id = empty($area['id'])? '': sanitize_key($area['id']);
+            if( empty($area_id) || strpos($area_id, 'pixe_widget_area_') !== 0 ) continue;
+
+            if( empty($widget_areas[$area_id]) ){
+                $widget_areas[$area_id] = array(
+                    'id' => $area_id,
+                    'name' => empty($area['name'])? $area_id: sanitize_text_field($area['name'])
+                );
+            }
+
+            // keep the widgets of an area that already exists (importing the site again)
+            if( !empty($sidebars_widgets[$area_id]) || empty($area['widgets']) ) continue;
+
+            $sidebars_widgets[$area_id] = array();
+            foreach($area['widgets'] as $widget){
+                $id_base = empty($widget['id_base'])? '': sanitize_key($widget['id_base']);
+                if( empty($id_base) || empty($wp_widget_factory->get_widget_object($id_base)) ) continue;
+
+                $instance = empty($widget['instance']) || !is_array($widget['instance'])? array(): $widget['instance'];
+                if( $id_base == 'block' ){
+                    $instance = array('content' => empty($instance['content'])? '': wp_kses_post($instance['content']));
+                }else{
+                    $instance = map_deep($instance, 'sanitize_textarea_field');
+                }
+
+                $instances = get_option('widget_' . $id_base, array());
+                if( !is_array($instances) ) $instances = array();
+                $numbers = array_filter(array_keys($instances), 'is_int');
+                $number = empty($numbers)? 2: max($numbers) + 1;
+                $instances[$number] = $instance;
+                $instances['_multiwidget'] = 1;
+                update_option('widget_' . $id_base, $instances);
+
+                $sidebars_widgets[$area_id][] = $id_base . '-' . $number;
+            }
+        }
+
+        update_option('pixe_custom_widget_areas', $widget_areas);
+        update_option('sidebars_widgets', $sidebars_widgets);
     }
     function pixe_import_templates($templates){
         $templates_data = array();
@@ -538,10 +683,12 @@
             'date_utc' => $currenttime,
             'pixe_type' => $template['pixe_type'],
             'pixe_subtype' => $template['pixe_subtype'],
-            'title' => $template['title']
+            'title' => sanitize_text_field($template['title'])
         ));
 
         $template_settings = empty($template['settings'])? array(): json_decode($template['settings'], true);
+        if( !is_array($template_settings) ) $template_settings = array();
+        $template_settings = map_deep($template_settings, 'sanitize_textarea_field');
         unset($template_settings['admin']);
         $template_settings = pixe_update_prebuilt_attachment($template_settings);
         
@@ -559,9 +706,12 @@
         }
 
         $template_dependency = empty($template['dependency'])?  array(): json_decode($template['dependency'], true);
+        if( !is_array($template_dependency) ) $template_dependency = array();
+        $template_dependency = map_deep($template_dependency, 'sanitize_textarea_field');
         $template_dependency = pixe_update_elem_dependency($template_dependency);
 
         $style = empty($template['style'])?  '': pixe_update_template_part_id($template['style'], $template['pixe_subtype'], $template['id'], $template_id);
+        $style = sanitize_textarea_field($style);
         $content = empty($template['content'])?  '': pixe_update_template_part_id($template['content'], $template['pixe_subtype'], $template['id'], $template_id);
         $content = json_decode($content, true);
         $content = pixe_update_elem_import_data($content);
@@ -652,7 +802,7 @@
                     switch($menu_item['type']){
                         case 'custom':
                             if( !empty($menu_item['url']) ){
-                                $menu_object['menu-item-url'] = $menu_item['url'];
+                                $menu_object['menu-item-url'] = esc_url_raw($menu_item['url']);
                             }
                             break;
                         case 'post_type':
@@ -716,15 +866,15 @@
         // update builder data
         if( !empty($page['content']) ){
             $content = pixe_update_elem_import_data($page['content']);
-            update_post_meta($post_id, 'pixe-builder-main', $content);
+            update_post_meta($post_id, 'pixe-builder-main', wp_slash($content));
             update_post_meta($post_id, 'use-pixe-builder', '1');
         }
         if( !empty($page['style']) ){
-            update_post_meta($post_id, 'pixe-builder-styles', $page['style']);
+            update_post_meta($post_id, 'pixe-builder-styles', wp_slash(map_deep($page['style'], 'sanitize_textarea_field')));
         }
         if( !empty($page['dependency']) ){
             $dependency = pixe_update_elem_dependency($page['dependency']);
-            update_post_meta($post_id, 'pixe-builder-dependency', $dependency);
+            update_post_meta($post_id, 'pixe-builder-dependency', wp_slash(map_deep($dependency, 'sanitize_textarea_field')));
         }
 
         if( $post_type == 'product' ){
@@ -734,10 +884,10 @@
                 $product = new WC_Product_Simple( $post_id );
             }
             if( !empty($page['description']) ){
-                $product->set_description($page['description']);
+                $product->set_description(wp_kses_post($page['description']));
             }
             if( !empty($page['short-description']) ){
-                $product->set_short_description($page['short-description']);
+                $product->set_short_description(wp_kses_post($page['short-description']));
             }
             if( !empty($page['sku']) ){
                 $product->set_sku($page['sku']);
@@ -767,7 +917,7 @@
             if( !empty($pixe_template_map[$old_template]) ){
                 $page_settings['layout']['template'] = $pixe_template_map[$old_template];
             }
-            update_post_meta($post_id, 'pixe-builder-settings', $page_settings);
+            update_post_meta($post_id, 'pixe-builder-settings', wp_slash(map_deep($page_settings, 'sanitize_textarea_field')));
         }
 
         // update map data

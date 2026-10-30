@@ -37,11 +37,40 @@
                 'description-top': 'Maximum width of the inner content column.'
             },
             'column-side-padding': {
-                'title': 'Column Side Padding',
+                'title': 'Default Column Side Padding',
                 'type': 'range-input',
                 'range': 'gap',
                 'width': '1-1',
                 'description-top': 'Default left and right column spacing.'
+            },
+            'side-padding-section-open': {
+                'title': 'Default Container Side Padding',
+                'type': 'div-open',
+                'description-top': 'Default side padding for boxed containers, used when a container has no left/right padding of its own. Full-width containers are not affected. Empty fields use 40 / 30 / 20 px. Enter 0 to turn it off.'
+            },
+            'wrapper-side-padding': {
+                'title': 'Desktop',
+                'type': 'range-input',
+                'range': 'gap',
+                'width': '1-3',
+                'placeholder': '40'
+            },
+            'tablet-wrapper-side-padding': {
+                'title': 'Tablet',
+                'type': 'range-input',
+                'range': 'gap',
+                'width': '1-3',
+                'placeholder': '30'
+            },
+            'mobile-wrapper-side-padding': {
+                'title': 'Mobile',
+                'type': 'range-input',
+                'range': 'gap',
+                'width': '1-3',
+                'placeholder': '20'
+            },
+            'side-padding-section-close': {
+                'type': 'div-close'
             },
             'bg-section-open': {
                 'title': 'Background',

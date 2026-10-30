@@ -6,7 +6,10 @@
         if( empty($data['pixe_type']) || empty($data['pixe_id']) ) return $response;
 
         $type = empty($data['pixe_type'])? '': $data['pixe_type'];
-        $id = empty($data['pixe_id'])? '': intval($data['pixe_id']);
+        $id = absint($data['pixe_id']);
+
+        if( !$id || !in_array($type, array('post', 'template', 'template_part'), true) ) return $response;
+        if( $type == 'post' ? !current_user_can('edit_post', $id) : !current_user_can('manage_options') ) return $response;
 
         // check status
         if( $type == 'post' ){
@@ -20,7 +23,7 @@
             $user = get_userdata($lock);
 
             $response['pixe_locked'] = true;
-            $response['locked_by'] = $user->display_name;
+            $response['locked_by'] = $user ? $user->display_name : '';
             return $response;
         }
 
@@ -100,7 +103,7 @@
         $id = empty($_POST['id'])? '': absint(wp_unslash($_POST['id']));
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( $type == 'post' ? !current_user_can('edit_post', $id) : !current_user_can('manage_options') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -109,11 +112,11 @@
         }
 
         // check data
-        if( empty($type) ){
+        if( !$id || !in_array($type, array('post', 'template', 'template_part'), true) ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('invalid-format-head'),
-                'message' => pixe_get_error_message('permission-message')
+                'message' => pixe_get_error_message('invalid-format-message')
             )));
         }
 

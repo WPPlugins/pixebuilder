@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, visual editor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -211,13 +211,34 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Screenshots ==
 
-1. Font Library — add Google Fonts or upload your own fonts without leaving the editor.
-2. Typography Presets — define reusable Primary, Secondary and heading styles for your whole site.
-3. Side Panel mode keeps every setting in view (shown with the AI Writing Assistant, Pro).
-4. Container background controls with the AI Image Generator and Stock Image browser (Pro).
-5. The template library with 400+ blocks and 200+ prebuilt pages (Pro).
+1. Start from PixeOne, a free four-page website: import it with the free plugin and make it yours. Your theme's header and footer are used; the designed header and footer are a Pro template. (Free)
+2. Click any element on the page and edit it right there: typography preset, size, spacing, alignment and color in one popup. (Free)
+3. Prefer a side panel? Switch editing modes and keep every setting in view. (Free)
+4. The Website Library: complete prebuilt websites to start from. PixeOne is free; the others come with PixeBuilder Pro. (Pro, except PixeOne)
+5. Insert ready-made sections from the Blocks library, sorted by category in light and dark styles. Some blocks are free; 400+ blocks and 200+ prebuilt pages come with Pro. (Free and Pro)
+6. Typography Presets: set the font, size and weight for each heading and text style once, per device, and use them everywhere. Fonts come from the Font Library: Google Fonts or your own uploads. (Free)
+7. Color Presets: save your brand colors once and pick them in any color setting instead of pasting hex codes. Change a preset and every element that uses it updates. (Free)
+8. Switch between desktop, tablet and mobile views and set values per device, like a smaller heading on phones. (Free)
+9. Design header, footer and popup templates in the same editor (a footer template is shown). (Pro)
 
 == Changelog ==
+
+= 1.1.5 =
+* New: Default container side padding (40 / 30 / 20 px on desktop / tablet / mobile) keeps content off the screen edge. Enter 0 to turn it off
+* New: Prebuilt site import sets the WooCommerce shop page and shop template
+* New: Prebuilt site import brings in the widget areas used by widget elements
+* New: Imported element links point to the imported pages, posts and products
+* New: Optional newsletter signup on the Getting Started page (nothing is sent without your consent)
+* New: Optional feedback question when deactivating the plugin
+* Improvement: Security hardening for templates, post saving and editing permissions, HTML tags and imported content
+* Improvement: Free-only sites no longer request the Pro version file
+* Improvement: Prebuilt and custom template thumbnails have the same height in the template library
+* Fix: Copied template parts showing up again as prebuilt templates
+* Fix: Range inputs saving a unit without a number
+* Fix: Purchase Summary redirect now passes the order key
+* Fix: Post Title link
+* Fix: Item hover inside a wrapper and cut-off text
+* Fix: Flipbox display while dragging in the editor
 
 = 1.1.4 =
 * New: Getting Started checklist that guides new users through their first steps
@@ -287,8 +308,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.1.4 =
-New Getting Started checklist, sharper cropped images and settings UI fixes.
+= 1.1.5 =
+Security hardening, default container side padding and better prebuilt site import. Recommended for all users.
 
 == Third Party / External Services ==
 
@@ -339,7 +360,14 @@ Privacy: https://pixebuilder.com/privacy-policy/
 **PixeBuilder Pro update check (Pro only)**
 Used to check for new versions of the separate PixeBuilder Pro add-on.
 Data sent: A plain download of a public version file from account.pixebuilder.com. Only the standard request data is sent (IP address, and the site URL and WordPress version that WordPress puts in the user-agent).
-When: Once a day in wp-admin, only when PixeBuilder Pro is installed and active. The free plugin alone never makes this request.
+When: Daily through WordPress scheduled tasks (WP-Cron), only when PixeBuilder Pro is active. Low-traffic sites may run the check later. The free plugin alone never makes this request.
+Terms: https://pixebuilder.com/terms-and-conditions/
+Privacy: https://pixebuilder.com/privacy-policy/
+
+**PixeBuilder Pro license verification (Pro only)**
+Used to verify the active Pro license with account.pixebuilder.com.
+Data sent: License key, site domain, request timestamp and signature, and the verification request type.
+When: On Pro activation or manual verification, and daily through WP-Cron. Connection failures retain the last verification result for up to 14 days.
 Terms: https://pixebuilder.com/terms-and-conditions/
 Privacy: https://pixebuilder.com/privacy-policy/
 
@@ -391,3 +419,7 @@ Source: https://github.com/niklasvh/html2canvas
 **GLightbox**
 License: MIT License
 Source: https://github.com/biati-digital/glightbox
+
+**Plyr** (bundled with GLightbox)
+License: MIT License
+Source: https://github.com/sampotts/plyr

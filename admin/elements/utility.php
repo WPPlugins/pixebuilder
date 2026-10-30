@@ -7,6 +7,8 @@
     
     // check if post has autosave
     function pixe_post_has_autosave($post_id){
+        if( !current_user_can('edit_post', $post_id) ) return false;
+
         $autosave_data = get_post_meta($post_id, '_autosave-pixe-builder-data', true);
         if( empty($autosave_data) ){
             return false;

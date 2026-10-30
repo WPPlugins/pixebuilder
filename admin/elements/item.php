@@ -112,6 +112,11 @@
             die();
         }
 
+        if( !current_user_can('edit_posts') || !\Pixe_Builder::can_use_builder() ){
+            pixe_get_error_message('permission', true);
+            die();
+        }
+
         global $pixe_is_admin, $pixe_request_id, $pixe_request_type;
         $builder_html_safe = '';
 
@@ -123,6 +128,11 @@
         }
         if( !empty($_POST['type']) ){
             $pixe_request_type = sanitize_text_field(wp_unslash($_POST['type']));
+        }
+        if( ($pixe_request_type == 'post' && !current_user_can('edit_post', $pixe_request_id)) ||
+            (in_array($pixe_request_type, array('template', 'template_part'), true) && !current_user_can('manage_options')) ){
+            pixe_get_error_message('permission', true);
+            die();
         }
         if( !empty($_POST['site']) ){
             global $pixe_site;

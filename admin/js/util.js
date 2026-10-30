@@ -491,8 +491,8 @@ window.Pixe = window.Pixe || {};
                 if( data.status == 'failed' ){
                     if( (data.head || data.message) && settings.defaultErrorAction ){
                         $.pixeConfirmationBox({
-                            title: data.head,
-                            message: data.message,
+                            title: $.pixeEscHtml(data.head),
+                            message: $.pixeEscHtml(data.message),
                             confirmText: 'Cancel',
                             cancelText: ''
                         });
@@ -2157,7 +2157,7 @@ window.Pixe = window.Pixe || {};
             }else{
                 extraClass += ' pixe-type-image';
                 if( icon.value.url ){
-                    ret += '<img src="' + icon.value.url + '" />';
+                    ret += $('<img>').attr('src', icon.value.url).prop('outerHTML');
                 }
             }
         }
@@ -3622,7 +3622,8 @@ window.Pixe = window.Pixe || {};
         }, settings);
         
         // https://developers.google.com/maps/documentation/embed/embedding-map#choosing_map_modes
-        var iframe = $('<iframe width="' + settings.width + '" height="' + settings.height + '" style="border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" ></iframe>');
+        var iframe = $('<iframe style="border:0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" ></iframe>');
+        iframe.attr({ width: settings.width, height: settings.height });
 
         var mapMode = settings['map-mode'];
         if( ['place', 'view', 'directions', 'streetview', 'search'].indexOf(mapMode) == -1 ){

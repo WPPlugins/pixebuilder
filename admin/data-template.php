@@ -122,7 +122,7 @@
         }
 
         // check permission
-        if( !current_user_can('upload_files') ){
+        if( !current_user_can('manage_options') || !current_user_can('upload_files') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -135,7 +135,25 @@
             require_once(ABSPATH . 'wp-admin/includes/file.php');
         }
         
-        $filename = sanitize_file_name($_FILES['preview']['name']);
+        $preview = $_FILES['preview'];
+        if( !isset($preview['error'], $preview['tmp_name']) || $preview['error'] !== UPLOAD_ERR_OK ||
+            !is_string($preview['tmp_name']) || !is_uploaded_file($preview['tmp_name']) ) {
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('invalid-format-head'),
+                'message' => pixe_get_error_message('invalid-format-message')
+            ));
+        }
+        $mime = wp_get_image_mime($preview['tmp_name']);
+        if( !in_array($mime, array('image/png', 'image/webp'), true) ) {
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('invalid-format-head'),
+                'message' => pixe_get_error_message('invalid-format-message')
+            ));
+        }
+        $filename = absint(wp_unslash($_POST['id'])) . ($mime === 'image/png' ? '.png' : '.webp');
+        $preview['name'] = $filename;
 
         // remove if file already exists
         $upload_dir = wp_upload_dir();
@@ -146,7 +164,7 @@
 
         add_filter('upload_dir', 'pixe_template_preview_upload_dir');
 
-        $upload = wp_handle_upload($_FILES['preview'], ['test_form' => false]);
+        $upload = wp_handle_upload($preview, array('test_form' => false, 'mimes' => array('png' => 'image/png', 'webp' => 'image/webp')));
         remove_filter('upload_dir', 'pixe_template_preview_upload_dir');
 
         if( !empty($upload['error']) ) {
@@ -213,7 +231,7 @@
         }
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( !current_user_can('manage_options') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -237,6 +255,16 @@
         $id = absint(wp_unslash($_POST['id']));
         $type = sanitize_text_field(wp_unslash($_POST['type']));
         $part = empty($_POST['part'])? '': sanitize_text_field(wp_unslash($_POST['part']));
+
+        if( !in_array($type, array('template', 'template_part'), true) ||
+            ($type === 'template' && $part !== '') ||
+            ($type === 'template_part' && !in_array($part, array('header', 'footer', 'popup', 'post_template', 'taxonomy_template', 'synced_block'), true)) ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('invalid-format-head'),
+                'message' => pixe_get_error_message('invalid-format-message')
+            ));
+        }
 
         // builder data
         $content = empty($_POST['content'])? '': json_decode(wp_unslash($_POST['content']), true); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized below using array_walk_recursive
@@ -287,7 +315,7 @@
         }
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( !current_user_can('manage_options') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -328,7 +356,7 @@
         }
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( !current_user_can('manage_options') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -413,7 +441,7 @@
         }
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( !current_user_can('manage_options') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -441,6 +469,16 @@
             )));
         }else{
             $template['title'] = $template['title'] .  ' ' . esc_html__('Copy', 'pixebuilder');
+
+            // a copy is not a library item, drop the prebuilt listing data (display, title, preview)
+            if( !empty($template['settings']) ){
+                $settings = json_decode($template['settings'], true);
+                if( isset($settings['admin']) ){
+                    unset($settings['admin']);
+                    $template['settings'] = empty($settings)? '': $settings;
+                }
+            }
+
             $new_template_id = pixe_copy_template($template);
             
             $template['id'] = $new_template_id;
@@ -467,7 +505,7 @@
         }
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( !current_user_can('manage_options') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -517,7 +555,7 @@
         }
 
         // check permission
-        if( !current_user_can('edit_posts') ){
+        if( !current_user_can('manage_options') ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('permission-head'),
@@ -541,6 +579,16 @@
             if( ($part == 'post_template' || $part == 'taxonomy_template') && !empty($_POST['layout']) ){
                 $settings['layout'] = sanitize_text_field(wp_unslash($_POST['layout']));
             }
+        }
+
+        if( !in_array($type, array('template', 'template_part'), true) ||
+            ($type === 'template' && $part !== '') ||
+            ($type === 'template_part' && !in_array($part, array('header', 'footer', 'popup', 'post_template', 'taxonomy_template', 'synced_block'), true)) ) {
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('invalid-format-head'),
+                'message' => pixe_get_error_message('invalid-format-message')
+            ));
         }
 
         $new_template = array(
@@ -615,6 +663,14 @@
             )));
         }
 
+        if( !current_user_can('edit_posts') || !Pixe_Builder::can_use_builder() ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         // check data
         if( empty($_POST['id']) ){
             die(json_encode(array(
@@ -652,6 +708,14 @@
                 'head' => pixe_get_error_message('nonce-head'),
                 'message'=> pixe_get_error_message('nonce-message')
             )));
+        }
+
+        if( !current_user_can('edit_posts') || !Pixe_Builder::can_use_builder() ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
         }
 
         // check data
@@ -916,7 +980,22 @@
 
         if( !empty($templates) ){
             foreach($templates as $template){
+                if( !is_array($template) ) continue;
+
                 if( !empty($template['pixe_type']) && !empty($template['title']) ){
+                    $content = empty($template['content'])? array(): $template['content'];
+                    if( !is_array($content) ) $content = json_decode($content, true);
+                    if( !is_array($content) ) continue;
+                    array_walk_recursive($content, 'pixe_sanitize_builder_data');
+                    
+                    $template['content'] = wp_json_encode($content);
+                    $template['title'] = sanitize_text_field($template['title']);
+                    $template['style'] = empty($template['style'])? '': sanitize_textarea_field($template['style']);
+                    foreach( array('settings', 'dependency') as $field ){
+                        $value = empty($template[$field])? array(): $template[$field];
+                        if( !is_array($value) ) $value = json_decode($value, true);
+                        $template[$field] = wp_json_encode(is_array($value)? map_deep($value, 'sanitize_textarea_field'): array());
+                    }
                     $template_id = pixe_copy_template($template);
                     
                     $template['id'] = $template_id;
@@ -974,6 +1053,13 @@
 
         $json_data = file_get_contents($file);
         $data = json_decode($json_data, true);
+        if( !is_array($data) ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('invalid-format-head'),
+                'message' => pixe_get_error_message('invalid-format-message')
+            ));
+        }
         $new_templates = pixe_copy_templates($data);
 
         die(json_encode(array(
@@ -996,13 +1082,21 @@
             )));
         }
 
+        if( !current_user_can('manage_options') ) {
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         // check data
-        if( empty($_POST['ids']) ){
-            die(json_encode(array(
+        if( empty($_POST['ids']) || !is_array($_POST['ids']) ){
+            wp_send_json(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('invalid-format-head'),
-                'message'=> pixe_get_error_message('invalid-format-message')
-            )));
+                'message' => pixe_get_error_message('invalid-format-message')
+            ));
         }
 
         $ids = array_unique(array_map('absint', wp_unslash($_POST['ids'])));

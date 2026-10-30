@@ -85,8 +85,9 @@
 .pixe-template-items iframe{ position: absolute; width: 1200px; border: none;
     height: calc(var(--pixe--iframe--height) * (1200 / var(--pixe--area--width))); 
     transform: scale(calc(var(--pixe--area--width) / 1200)); transform-origin: 0 0; }
-.pixe-template-items .pixe-thumbnail{ position: relative; box-shadow: 0px 2px 7px rgba(0, 0, 0, 0.06); overflow: hidden; border-radius: 10px; }
-.pixe-template-items .pixe-thumbnail img{ max-width: 100%; height: auto; display: block; }
+.pixe-template-items .pixe-thumbnail{ position: relative; display: flex; align-items: center; justify-content: center; height: var(--pixe--iframe--height, auto); 
+    box-shadow: 0px 2px 7px rgba(0, 0, 0, 0.06); overflow: hidden; border-radius: 10px; }
+.pixe-template-items .pixe-thumbnail img{ max-width: 100%; max-height: 100%; height: auto; display: block; }
 .pixe-template-item{ transition: opacity 150ms; }
 .pixe-template-item.pixe-loading{ opacity: 0.3; }
 .pixe-template-item .pixe-preview .pixe-overlay{ display: flex; align-items: center; justify-content: center; gap: 5px; position: absolute; opacity: 0;

@@ -192,6 +192,16 @@
 
         // update post status 
         $post_status = empty($_POST['status'])? '': sanitize_text_field(wp_unslash($_POST['status']));
+        if( $post_status == 'publish' ){
+            $post_type = get_post_type_object(get_post_type($id));
+            if( !$post_type || !current_user_can($post_type->cap->publish_posts) ){
+                wp_send_json(array(
+                    'status' => 'failed',
+                    'head' => pixe_get_error_message('permission-head'),
+                    'message' => pixe_get_error_message('permission-message')
+                ));
+            }
+        }
         if( in_array($post_status, array('publish', 'draft')) ){
             wp_update_post(array(
                 'ID' => $id,
@@ -361,6 +371,15 @@
             )));
         }
 
+        // check permission
+        if( !current_user_can('edit_posts') || !Pixe_Builder::can_use_builder() ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         $type = empty($_POST['type'])? '': sanitize_text_field(wp_unslash($_POST['type']));
         $value = empty($_POST['value'])? '': sanitize_text_field(wp_unslash($_POST['value']));
 
@@ -377,17 +396,26 @@
                 break;
             case 'post':
                 if( !empty($value) ){
-                    $ret = pixe_get_post_list($value);
+                    $post_type = get_post_type_object($value);
+                    if( $post_type && $post_type->public ) $ret = pixe_get_post_list($value);
                 }
                 break;
             case 'taxonomy':
                 if( !empty($value) ){
-                    $ret = pixe_get_post_taxonomy_list($value);
+                    $post_type = get_post_type_object($value);
+                    if( $post_type && $post_type->public ){
+                        $ret = pixe_get_post_taxonomy_list($value);
+                        foreach( $ret as $taxonomy => $label ){
+                            $taxonomy_object = get_taxonomy($taxonomy);
+                            if( !$taxonomy_object || !$taxonomy_object->public ) unset($ret[$taxonomy]);
+                        }
+                    }
                 }
                 break;
             case 'category':
                 if( !empty($value) ){
-                    $ret = pixe_get_post_category_list($value);
+                    $taxonomy = get_taxonomy($value);
+                    if( $taxonomy && $taxonomy->public ) $ret = pixe_get_post_category_list($value);
                 }
                 break;
         }

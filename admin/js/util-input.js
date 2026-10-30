@@ -1504,37 +1504,37 @@
             options = $.pixeRadioIconData[options];
         }
 
-        var html  = '<div class="pixe-radio-icons pixe-style-' + settings.style + '" ';
-            html += settings.slug? 'data-slug="' + settings.slug + '" ': '';
-            html += settings.value? 'data-value="' + settings.value + '" ': '';
+        var html  = '<div class="pixe-radio-icons pixe-style-' + $.pixeEscAttr(settings.style) + '" ';
+            html += settings.slug? 'data-slug="' + $.pixeEscAttr(settings.slug) + '" ': '';
+            html += settings.value? 'data-value="' + $.pixeEscAttr(settings.value) + '" ': '';
             html += ' >';
 
         if( options ){
             if( settings.style == 'text' ){
                 for( var slug in options ){
                     html += '<label>';
-                    html += '<input type="radio" name="pixe-radioicon-' + settings.slug + '" value="' + slug + '" ' + (settings.value == slug? 'checked': '') + ' />';
+                    html += '<input type="radio" name="pixe-radioicon-' + $.pixeEscAttr(settings.slug) + '" value="' + $.pixeEscAttr(slug) + '" ' + (settings.value == slug? 'checked': '') + ' />';
                     html += '<div class="pixe-text" >' + options[slug] + '</div>';
                     html += '</label>';
                 }
             }else if( settings.iconType == 'svg' ){
                 for( var slug in options ){
                     html += '<label>';
-                    html += '<input type="radio" name="pixe-radioicon-' + settings.slug + '" value="' + slug + '" ' + (settings.value == slug? 'checked': '') + ' />';
+                    html += '<input type="radio" name="pixe-radioicon-' + $.pixeEscAttr(settings.slug) + '" value="' + $.pixeEscAttr(slug) + '" ' + (settings.value == slug? 'checked': '') + ' />';
                     html += '<div class="pixe-icon" >' + options[slug] + '</div>';
                     html += '</label>';
                 }
             }else if( settings.iconType == 'image' ){
                 for( var slug in options ){
                     html += '<label>';
-                    html += '<input type="radio" name="pixe-radioicon-' + settings.slug + '" value="' + slug + '" ' + (settings.value == slug? 'checked': '') + ' />';
+                    html += '<input type="radio" name="pixe-radioicon-' + $.pixeEscAttr(settings.slug) + '" value="' + $.pixeEscAttr(slug) + '" ' + (settings.value == slug? 'checked': '') + ' />';
                     html += '<div class="pixe-icon" ><img src="' + $.pixeEscAttr(options[slug]) + '" alt="" /></div>';
                     html += '</label>';
                 }
             }else{
                 for( var slug in options ){
                     html += '<label>';
-                    html += '<input type="radio" name="pixe-radioicon-' + settings.slug + '" value="' + slug + '" ' + (settings.value == slug? 'checked': '') + ' />';
+                    html += '<input type="radio" name="pixe-radioicon-' + $.pixeEscAttr(settings.slug) + '" value="' + $.pixeEscAttr(slug) + '" ' + (settings.value == slug? 'checked': '') + ' />';
                     html += '<div class="pixe-icon pixe-svg-preset ' + options[slug] + '" ></div>';
                     html += '</label>';
                 }
@@ -2434,7 +2434,7 @@
             }else{
 
                 function updateHiddenInput(e){
-                    var value = input.val() || '';
+                    var value = $.trim(input.val() || '');
                     var variable = $.pixeGetVariable(value);
                     var typeData = typeInput.data('value') || '';
 
@@ -2452,7 +2452,12 @@
                             typeInput.data('value', typeData).trigger('initvalue');
                         }
 
-                        hiddenInput.val(value + typeData);        
+                        // a length unit needs a number: a space, "-" or text alone would be saved as "px" and reload as NaN
+                        if( isNaN(parseFloat(value)) && ['px', '%', 'em', 'rem', 'vw', 'vh'].indexOf(typeData) >= 0 ){
+                            hiddenInput.val('');
+                        }else{
+                            hiddenInput.val(value + typeData);
+                        }
                     }else{
                         hiddenInput.val('');
                     }
@@ -2478,6 +2483,7 @@
                             value = $.pixeGetVariable(value);
                         }else{
                             value = parseFloat(value);
+                            if( isNaN(value) ){ value = ''; }
                         }
                     }
 

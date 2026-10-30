@@ -26,7 +26,7 @@
         static function render_content($settings){
             
             // get variables
-            $tag = empty($settings['text-tag'])? 'div': $settings['text-tag'];
+            $tag = !empty($settings['text-tag']) && in_array($settings['text-tag'], array('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span'), true)? $settings['text-tag']: 'div';
 
             $atts = array();
             if( !empty($settings['text-typo']['preset']) ){
@@ -49,7 +49,7 @@
             if( !empty($query_var) ){
                 $ret .= '<' . $tag . ' class="pixe-text" ';
                 $ret .= pixe_get_data_atts($atts);
-                $ret .= '>' . $query_var . '</' . $tag . '>';
+                $ret .= '>' . esc_html($query_var) . '</' . $tag . '>';
             }
 
             return $ret;

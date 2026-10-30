@@ -189,6 +189,15 @@
             )));
         }
         
+        // check permission
+        if( !current_user_can('edit_posts') || !Pixe_Builder::can_use_builder() ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         // check data
         if( empty($_POST['id']) ){
             die(json_encode(array(
@@ -330,12 +339,24 @@
 
         $json_data = file_get_contents($file);
         $data = json_decode($json_data, true);
+        if( !is_array($data) ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('invalid-format-head'),
+                'message' => pixe_get_error_message('invalid-format-message')
+            ));
+        }
         
         // import each block
         $new_blocks = array();
         foreach($data as $block){
+            if( !is_array($block) ) continue;
 
             if( !empty($block['pixe_type']) && !empty($block['title']) && !empty($block['content']) && !empty($block['content_type']) ){
+                $content = is_array($block['content'])? $block['content']: json_decode($block['content'], true);
+                if( !is_array($content) ) continue;
+                array_walk_recursive($content, 'pixe_sanitize_builder_data');
+                
                 $currentuser = wp_get_current_user();
                 $currenttime = current_time('mysql', true);
 
@@ -343,15 +364,15 @@
                     'author' => $currentuser->ID,
                     'date_utc' => $currenttime,
                     'pixe_type' => $block['pixe_type'],
-                    'title' => $block['title'],
-                    'content' => $block['content'],
+                    'title' => sanitize_text_field($block['title']),
+                    'content' => $content,
                     'content_type' => $block['content_type']
                 ));
 
                 $new_blocks[] = array(
                     'pixe_type' => $block['pixe_type'],
                     'id' => $block_id,
-                    'title' => $block['title'],
+                    'title' => sanitize_text_field($block['title']),
                     'content-type' => $block['content_type']
                 );
             }
@@ -377,8 +398,17 @@
             )));
         }
 
+        // check permission
+        if( !current_user_can('manage_options') ){
+            wp_send_json(array(
+                'status' => 'failed',
+                'head' => pixe_get_error_message('permission-head'),
+                'message' => pixe_get_error_message('permission-message')
+            ));
+        }
+
         // check data
-        if( empty($_POST['ids']) ){
+        if( empty($_POST['ids']) || !is_array($_POST['ids']) ){
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => pixe_get_error_message('invalid-format-head'),

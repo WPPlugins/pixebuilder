@@ -1441,7 +1441,7 @@
                     }
                 },
                 'link': {
-                    'slug': 'text-link',
+                    'slug': 'link',
                     'title': 'Link',
                     'options': 'post-link'
                 },

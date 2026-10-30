@@ -34,7 +34,8 @@
 
         $order = wc_get_order($order_id);
         if( $order ){
-            $url = get_permalink($page_id) . '?order_id=' . $order_id;
+            // the order key lets the summary show a guest order to its buyer only
+            $url = add_query_arg(array('order_id' => $order_id, 'key' => $order->get_order_key()), get_permalink($page_id));
             wp_safe_redirect($url);
             exit;
         }

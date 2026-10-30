@@ -914,9 +914,9 @@
                 postTitleDivider.removeClass('pixe-disable');
 
                 if( pixeData.postTitle.length > 40 ){
-                    postTitle.append(pixeData.postTitle.slice(0, 40) + '...');
+                    postTitle.text(pixeData.postTitle.slice(0, 40) + '...');
                 }else{
-                    postTitle.append(pixeData.postTitle);
+                    postTitle.text(pixeData.postTitle);
                 }
             }else{
                 postTitle.empty().addClass('pixe-disable');

@@ -79,7 +79,7 @@
         }
 
         // check if allow builder
-        public static function can_use_builder($post){
+        public static function can_use_builder($post = 0){
             $general_settings = get_option('pixe_general', array());
 
             // check post type

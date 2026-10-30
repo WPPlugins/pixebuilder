@@ -33,6 +33,7 @@
 
             // subtype
             if( settings._subtype == 'mega-menu' ){ wrapper.addClass('pixe-mega-menu'); }
+            if( settings['content-width'] == 'full' ){ wrapper.addClass('pixe-content-full'); }
 
             // background
             wrapper.append('<div class="pixe-bg-style" ></div>');
@@ -107,6 +108,8 @@
             }
 
             var t = $.pixeWrapper;
+
+            wrapper.toggleClass('pixe-content-full', wrapper.data('settings')['content-width'] == 'full');
 
             if( !t.proRenderStyle || !t.proRenderStyle(wrapper, type, subtype) ){
                 switch(type){
