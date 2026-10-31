@@ -1426,4 +1426,374 @@
         $.pixeItem.renderCss(item);
     }
 
+
+    // scroll video
+    $.pixeScrollVideoCheckCache = {};
+
+    // read the mp4 boxes : keyframe interval, faststart, fps, duration ( never converts the file )
+    $.pixeScrollVideoCheck = function(url){
+        if( !url ) return Promise.resolve(undefined);
+        if( $.pixeScrollVideoCheckCache[url] ) return $.pixeScrollVideoCheckCache[url];
+
+        function getRange(start, end){
+            return fetch(url, { headers: { 'Range': 'bytes=' + start + '-' + end } }).then(function(response){
+                if( !response.ok ) throw new Error(response.status);
+                var total = 0;
+                var contentRange = response.headers.get('Content-Range');
+                if( contentRange && contentRange.indexOf('/') > 0 ){
+                    total = parseInt(contentRange.split('/')[1]);
+                }else if( response.headers.get('Content-Length') ){
+                    total = parseInt(response.headers.get('Content-Length'));
+                }
+                return response.arrayBuffer().then(function(buffer){
+                    return { view: new DataView(buffer), offset: start, total: total };
+                });
+            });
+        }
+        function type(view, pos){
+            return String.fromCharCode(view.getUint8(pos + 4), view.getUint8(pos + 5), view.getUint8(pos + 6), view.getUint8(pos + 7));
+        }
+        function boxSize(view, pos){
+            var size = view.getUint32(pos);
+            if( size == 1 ){ size = view.getUint32(pos + 8) * 4294967296 + view.getUint32(pos + 12); }
+            return size;
+        }
+        function children(view, start, end, callback){
+            var pos = start;
+            while( pos + 8 <= end ){
+                var size = boxSize(view, pos);
+                if( size < 8 ) break;
+                callback(type(view, pos), pos, Math.min(pos + size, end));
+                pos += size;
+            }
+        }
+        function parseMoov(view, start, end){
+            var result;
+            children(view, start + 8, end, function(name, pos, boxEnd){
+                if( name != 'trak' || result ) return;
+
+                var track = {};
+                var walk = function(s, e){
+                    children(view, s + 8, e, function(n, p, be){
+                        switch(n){
+                            case 'mdia': case 'minf': case 'stbl': walk(p, be); break;
+                            case 'hdlr': track.handler = type(view, p + 12); break;
+                            case 'mdhd':
+                                if( view.getUint8(p + 8) == 1 ){
+                                    track.timescale = view.getUint32(p + 28);
+                                    track.duration = view.getUint32(p + 32) * 4294967296 + view.getUint32(p + 36);
+                                }else{
+                                    track.timescale = view.getUint32(p + 20);
+                                    track.duration = view.getUint32(p + 24);
+                                }
+                                break;
+                            case 'stss': track.keyframes = view.getUint32(p + 12); break;
+                            case 'stsz': track.samples = view.getUint32(p + 16); break;
+                        }
+                    });
+                };
+                walk(pos, boxEnd);
+
+                if( track.handler == 'vide' && track.timescale ){
+                    var duration = track.duration / track.timescale;
+                    result = {
+                        duration: Math.round(duration * 1000) / 1000,
+                        fps: (duration && track.samples)? Math.round(track.samples / duration * 10) / 10: 0,
+                        gop: (track.samples && track.keyframes)? Math.round(track.samples / track.keyframes * 10) / 10: 1
+                    };
+                }
+            });
+            return result;
+        }
+
+        var head = 1048576;
+        $.pixeScrollVideoCheckCache[url] = getRange(0, head - 1).then(function(data){
+            var found, mdatFirst = false;
+            children(data.view, 0, data.view.byteLength, function(name, pos, end){
+                if( found ) return;
+                if( name == 'mdat' && !found ){ mdatFirst = true; }
+                if( name == 'moov' ){ found = { pos: pos, size: boxSize(data.view, pos) }; }
+            });
+
+            // moov inside the first chunk
+            if( found && found.pos + found.size <= data.view.byteLength ){
+                return $.extend(parseMoov(data.view, found.pos, found.pos + found.size) || {}, { faststart: !mdatFirst, size: data.total });
+            }
+
+            // moov after mdat ( not web optimized ) or larger than the chunk : read it from its own offset
+            var pos = 0, moovPos = -1;
+            var nextBox = function(){
+                return getRange(pos, pos + 15).then(function(box){
+                    var size = boxSize(box.view, 0);
+                    var name = type(box.view, 0);
+                    if( name == 'moov' ){ moovPos = pos; return size; }
+                    if( size < 8 || pos + size >= box.total ) return 0;
+                    pos += size;
+                    return nextBox();
+                });
+            };
+            return nextBox().then(function(size){
+                if( moovPos < 0 || !size ) return { faststart: !mdatFirst, size: data.total };
+                return getRange(moovPos, moovPos + size - 1).then(function(moov){
+                    return $.extend(parseMoov(moov.view, 0, moov.view.byteLength) || {}, { faststart: !mdatFirst, size: data.total });
+                });
+            });
+        }).catch(function(){
+            return undefined;
+        });
+
+        return $.pixeScrollVideoCheckCache[url];
+    }
+
+    $.pixeScrollVideoUrl = function(source, prefix){
+        source = source? source: {};
+        var video = source[prefix + 'video'];
+        if( video && video.url ) return video.url;
+        return source[prefix + 'video-url']? source[prefix + 'video-url']: '';
+    }
+
+    // editor only : Scroll Motion layer columns all sit at top 0 of the pinned scene, the top one swallows every click
+    // -> show them one after another ( with their trigger range ) so each can be selected and edited
+    $.pixeScrollVideoEditorLayers = function(wrapper, enable = true){
+        if( !enable ){
+            wrapper.removeClass('pixe-sv-editor-stack');
+            wrapper.children('.pixe-sv-bg-badge').remove();
+            wrapper.children('.pixe-wrapper-content').find('.pixe-sv-layer, .pixe-sv-sublayer').removeClass('pixe-sv-layer pixe-sv-sublayer').removeAttr('data-sv-label');
+            return;
+        }
+        wrapper.addClass('pixe-sv-editor-stack');
+
+        var label = function(motion){
+            var wrapperSettings = wrapper.data('settings') || {};
+            var bg = wrapperSettings['bg-media'] && wrapperSettings['bg-media'].desktop;
+            var synced = (bg && bg.type == 'scroll')? $.pixeScrollVideoSyncTriggers(motion, bg): null;
+            var range = synced? (synced.st + '→' + synced.et + '% · synced'): ((motion.st? motion.st: '0') + '→' + (motion.et? motion.et: '100') + '%');
+            return 'Scroll Motion · ' + range;
+        };
+        var refresh = function(){
+            wrapper.children('.pixe-wrapper-content').children('.pixe-column').each(function(){
+                var column = $(this);
+                var motion = (column.data('settings') || {})['scroll-motion'];
+                if( motion && motion.enable ){
+                    column.addClass('pixe-sv-layer').attr('data-sv-label', label(motion));
+
+                    // nested scroll motion items ( e.g. staggered cards ) : full strength, in place, clickable
+                    column.find('.pixe-column, .pixe-item').each(function(){
+                        var item = $(this);
+                        var itemMotion = (item.data('settings') || {})['scroll-motion'];
+                        if( itemMotion && itemMotion.enable ){
+                            item.addClass('pixe-sv-sublayer').attr('data-sv-label', label(itemMotion));
+                        }else if( item.hasClass('pixe-sv-sublayer') ){
+                            item.removeClass('pixe-sv-sublayer').removeAttr('data-sv-label');
+                        }
+                    });
+                }else{
+                    column.removeClass('pixe-sv-layer').removeAttr('data-sv-label');
+                    column.find('.pixe-sv-sublayer').removeClass('pixe-sv-sublayer').removeAttr('data-sv-label');
+                }
+            });
+        };
+        refresh();
+
+        // columns added / edited later
+        if( !wrapper.data('sv-layer-refresh') ){
+            wrapper.data('sv-layer-refresh', true);
+            wrapper.on('mouseenter', Pixe.debounce? Pixe.debounce(refresh, 100): refresh);
+        }
+    }
+
+
+    // wrapper background > Scroll ( bg-media.desktop.type == 'scroll' ) -------------------------
+
+    $.pixeGetBackgroundScroll = function(className, bg, wrapper, updateMedia){
+        var url = $.pixeScrollVideoUrl(bg, '');
+        if( !url || updateMedia === false ) return;
+
+        var element = $('<div class="pixe-bg pixe-bg-scroll" ></div>').addClass(className);
+        var sv = $('<div class="pixe-scroll-video" data-placement="media" ></div>').appendTo(element);
+        var track = $('<div class="pixe-sv-track" ></div>').appendTo(sv);
+        var stage = $('<div class="pixe-sv-stage" ></div>').appendTo(track);
+        stage.attr('data-sv', wrapper.data('settings')._id);
+        if( bg.poster && bg.poster.url ){
+            stage.append($('<img class="pixe-sv-poster" alt="" >').attr('src', bg.poster.url));
+        }else{
+            stage.append($('<video class="pixe-sv-poster" muted playsinline preload="metadata" ></video>').attr('src', url + '#t=0.1'));
+        }
+        stage.append('<div class="pixe-sv-overlay" ></div>');
+
+        // file checks : duration ( scene height ) + fps ( badge ) + warnings
+        var settings = wrapper.data('settings');
+        var devices = { desktop: '', tablet: 'tablet-', mobile: 'mobile-' };
+        var results = {}, requests = [];
+        $.each(devices, function(device, prefix){
+            var deviceUrl = $.pixeScrollVideoUrl(bg, prefix);
+            if( !deviceUrl ) return;
+            requests.push($.pixeScrollVideoCheck(deviceUrl).then(function(result){ results[device] = result; }));
+        });
+        Promise.all(requests).then(function(){
+            var media = settings['bg-media'] && settings['bg-media'].desktop;
+            if( !media || media.type != 'scroll' ) return;
+            var changed = false;
+            if( results.desktop && results.desktop.duration && media.duration != results.desktop.duration ){ media.duration = results.desktop.duration; changed = true; }
+            if( results.desktop && results.desktop.fps && media.fps != results.desktop.fps ){ media.fps = results.desktop.fps; changed = true; }
+            // the current file's length can't be read : drop the length of the previous file ( the badge / panel warn )
+            if( (!results.desktop || !results.desktop.duration) && (media.duration || media.fps) ){
+                delete media.duration;
+                delete media.fps;
+                changed = true;
+            }
+            pixeScrollVideoBgBadge(stage, media, results);
+            if( changed ){
+                $.pixeSetBackgroundMedia(wrapper, '', 'pos-x');
+                $.pixeWrapper.renderCss(wrapper);
+            }
+        });
+
+        return element;
+    }
+
+    // the same per-device poster as the front end
+    function pixeScrollVideoLivePoster(bg){
+        var url = function(image){ return (image && image.url)? image.url: ''; };
+        var desktop = url(bg.poster), tablet = url(bg['tablet-poster']), mobile = url(bg['mobile-poster']);
+        if( !desktop && !tablet && !mobile ) return null;
+        var picture = $('<picture class="pixe-sv-poster" ></picture>');
+        if( mobile ){ picture.append($('<source>').attr('media', '(max-width: ' + (window.pixeMobileWidth || 767) + 'px)').attr('srcset', mobile)); }
+        if( tablet ){ picture.append($('<source>').attr('media', '(max-width: ' + (window.pixeTabletWidth || 999) + 'px)').attr('srcset', tablet)); }
+        picture.append($('<img alt="" >').attr('src', desktop || tablet || mobile));
+        return picture;
+    }
+    // editor Preview ( builder eye button, body.pixe-preview ) : run the real front end behaviour of every Scroll background
+    // - a live copy of the stage ( same markup / config as the front end ) scrubs with the scroll, the edit copy is hidden
+    // - synced Scroll Motion items get their resolved triggers as data-scroll-motion ( the runtime reads it before the settings )
+    // nothing is written to the settings, Preview off removes it all
+    function pixeScrollVideoLivePreview(on){
+        $('.pixe-wrapper').each(function(){
+            var wrapper = $(this);
+            var settings = wrapper.data('settings') || {};
+            var bg = settings['bg-media'] && settings['bg-media'].desktop;
+            if( !bg || bg.type != 'scroll' ) return;
+
+            var holder = wrapper.children('.pixe-bg-style');
+            holder.find('.pixe-sv-live').remove();
+            var original = holder.find('.pixe-bg-scroll');
+            original.show();
+
+            if( on && original.length ){
+                var config = $.extend($.pixeScrollVideoConfig(bg), { preload: 'eager' });
+                if( config.src.desktop ){
+                    var live = $('<div class="pixe-bg pixe-bg-scroll pixe-sv-live" ></div>').attr('class', original.first().attr('class')).addClass('pixe-sv-live');
+                    var sv = $('<div class="pixe-scroll-video" data-placement="media" ></div>').attr('data-scroll-video', JSON.stringify(config)).appendTo(live);
+                    var stage = $('<div class="pixe-sv-stage" ></div>').attr('data-sv', settings._id).appendTo($('<div class="pixe-sv-track" ></div>').appendTo(sv));
+                    var poster = pixeScrollVideoLivePoster(bg);
+                    if( poster ){ stage.append(poster); }else{ original.find('.pixe-sv-poster').first().clone().appendTo(stage); }
+                    stage.append('<video class="pixe-sv-video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" ></video>');
+                    stage.append('<div class="pixe-sv-overlay" ></div>');
+                    original.first().before(live);
+                    original.hide();
+                    Pixe.initScrollVideo(sv[0]);
+                }
+            }
+
+            // synced Scroll Motion items of this container
+            wrapper.find('.pixe-column, .pixe-item').each(function(){
+                var node = $(this);
+                var data = node.data('settings') || {};
+                var motion = data['scroll-motion'];
+                if( !motion || !motion.enable || !motion.sync ) return;
+                if( !node.parent().closest('.pixe-wrapper').is(wrapper) ) return;
+
+                if( on ){
+                    var triggers = $.pixeScrollVideoSyncTriggers(motion, bg);
+                    if( !triggers ) return;
+                    var attr = { d: $.extend({}, motion), t: data['tablet-scroll-motion'], m: data['mobile-scroll-motion'] };
+                    $.each(['d', 't', 'm'], function(i, device){
+                        if( !attr[device] ) return;
+                        attr[device] = $.extend({}, attr[device]);
+                        $.each(triggers, function(key, value){ attr[device][key] = String(value); });
+                    });
+                    if( ['text-box', 'title'].indexOf(data._element) >= 0 ){ attr.type = 'text'; }
+                    node.attr('data-scroll-motion', JSON.stringify(attr));
+                }else{
+                    node.removeAttr('data-scroll-motion');
+                }
+                if( this.pixeScrollMotion && Pixe.ScrollMotion ){
+                    new Pixe.ScrollMotion(this, this.pixeScrollMotion.editor);
+                }
+            });
+        });
+    }
+    if( $.pixeEditor && $.pixeEditor.addPreviewCallback ){ $.pixeEditor.addPreviewCallback(pixeScrollVideoLivePreview); }
+
+    // scene height = 100vh + timeline length ( always wins over the wrapper's own height option )
+    $.pixeGetBackgroundScrollCss = function(id, bg, device = ''){
+        var ret = '';
+        var overlay = id + ' > .pixe-bg-style .pixe-sv-overlay';
+
+        // tablet / mobile : overlay only
+        if( device ){
+            return $.pixeSetCss(overlay, { 'background': bg[device + 'overlay-color'] });
+        }
+        ret += $.pixeSetCss(overlay, { 'background': bg['overlay-color'] });
+        var lengths = $.pixeScrollVideoLengths(bg, bg.duration);
+        if( lengths.pin ){
+            ret += 'html ' + id + '.pixe-wrapper{ min-height: ' + lengths.pin + 'vh; height: auto; }';
+        }
+        if( bg['pos-x'] || bg['pos-y'] ){
+            ret += $.pixeSetCss(id + ' > .pixe-bg-style .pixe-sv-stage .pixe-sv-video, ' + id + ' > .pixe-bg-style .pixe-sv-stage .pixe-sv-poster', {
+                'object-position': (bg['pos-x']? bg['pos-x']: '50%') + ' ' + (bg['pos-y']? bg['pos-y']: '50%')
+            });
+        }
+        return ret;
+    }
+
+    // a device that overrides the Scroll background : back to the wrapper's own min height ( or none )
+    $.pixeGetBackgroundScrollResetCss = function(id, settings, device){
+        var own = '0px';
+        if( (settings[device + 'height'] || settings['height']) == 'min-height' ){
+            own = settings[device + 'min-height'] || settings['min-height'] || '0px';
+        }
+        return 'html ' + id + '.pixe-wrapper{ min-height: ' + own + '; }';
+    }
+
+    function pixeScrollVideoBgBadge(stage, bg, check){
+        var speed = Pixe.scrollVideoSpeed(bg.speed, bg['speed-custom']);
+        var lengths = $.pixeScrollVideoLengths(bg, bg.duration);
+        var fps = parseFloat(bg.fps) || 0;
+        // frames per screen of scrolling : the slowest play row decides ( more screens per second = fewer frames per screen )
+        var slowest = speed;
+        $.each(bg.timeline || [], function(i, row){
+            if( row.type != 'hold' && row.speed ){ slowest = Math.max(slowest, Pixe.scrollVideoSpeed(row.speed, bg['speed-custom'])); }
+        });
+        var perScreen = fps? Math.round(fps / slowest): 0;
+        var perScreenMax = fps? Math.round(fps / speed): 0;
+        var html = 'Scroll background';
+        if( bg.duration ){ html += ' · ' + parseFloat(bg.duration).toFixed(1) + ' s'; }
+        html += ' · ' + ({ slow: 'Slow', fast: 'Fast', custom: 'Custom' }[bg.speed] || 'Normal');
+        if( lengths.pin ){ html += ' · height ' + lengths.pin.toLocaleString() + 'vh'; }
+        if( perScreen ){
+            html += ' · ' + (perScreenMax > perScreen? perScreen + '–' + perScreenMax: perScreen) + ' frames/screen';
+            if( perScreen < 40 ){ html += ' <span class="pixe-sv-warn" >⚠ may look choppy</span>'; }
+        }
+        var warnings = [];
+        var names = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Mobile' };
+        $.each(check || {}, function(device, result){
+            if( !result ) return;
+            if( result.gop > 6 ){ warnings.push(names[device] + ': keyframe every ~' + Math.round(result.gop) + ' frames, re-export with a keyframe every 6 frames or it will stutter'); }
+            if( result.faststart === false ){ warnings.push(names[device] + ': not web optimized (export with faststart)'); }
+            if( device != 'desktop' && check.desktop && check.desktop.duration && result.duration && Math.abs(result.duration - check.desktop.duration) > 0.1 ){
+                warnings.push(names[device] + ': ' + result.duration.toFixed(2) + ' s, desktop is ' + check.desktop.duration.toFixed(2) + ' s');
+            }
+        });
+        if( !bg.duration ){ warnings.push('Can\'t read the video length ( a URL on another host needs CORS, or upload the file ) - the scene height can\'t be set'); }
+        if( warnings.length ){ html += '<br><span class="pixe-sv-warn" >⚠ ' + warnings.join('<br>⚠ ') + '</span>'; }
+        // the badge sits at the top of the wrapper ( a strip is kept free for it in edit mode ), not in the sticky stage
+        // where every layer label would scroll under it
+        var host = stage.closest('.pixe-wrapper');
+        if( !host.length ){ host = stage; }
+        stage.children('.pixe-sv-badge').remove();
+        host.children('.pixe-sv-bg-badge').remove();
+        host.append($('<div class="pixe-sv-badge pixe-sv-bg-badge" ></div>').html(html));
+    }
+
 })(jQuery);	

@@ -351,9 +351,11 @@
         $new_blocks = array();
         foreach($data as $block){
             if( !is_array($block) ) continue;
+            if( !is_string($block['pixe_type'] ?? null) || !is_string($block['title'] ?? null) || !is_string($block['content_type'] ?? null) ) continue;
 
             if( !empty($block['pixe_type']) && !empty($block['title']) && !empty($block['content']) && !empty($block['content_type']) ){
-                $content = is_array($block['content'])? $block['content']: json_decode($block['content'], true);
+                $content = $block['content'];
+                if( is_string($content) ) $content = json_decode($content, true);
                 if( !is_array($content) ) continue;
                 array_walk_recursive($content, 'pixe_sanitize_builder_data');
                 

@@ -236,8 +236,9 @@
                     case 'extend-background':
                     case 'tablet-extend-background':
                     case 'mobile-extend-background':
+                    case 'extend-width':
                         var settings = column.data('settings');
-                        column.removeClass('pixe-bgext-left pixe-bgext-right pixe-bgext-none');
+                        column.removeClass('pixe-bgext-left pixe-bgext-right pixe-bgext-none pixe-bgext-compact');
                         column.removeClass('pixe-tbgext-left pixe-tbgext-right pixe-tbgext-none');
                         column.removeClass('pixe-mbgext-left pixe-mbgext-right pixe-mbgext-none');
                         if( settings['extend-background'] ){
@@ -249,6 +250,10 @@
                         if( settings['mobile-extend-background'] ){
                             column.addClass('pixe-mbgext-' + settings['mobile-extend-background']);
                         }
+                        if( settings['extend-width'] ){
+                            column.addClass('pixe-bgext-' + settings['extend-width']);
+                        }
+                        $.pixeAddDependency(column, 'bgext-compact', settings['extend-width'] == 'compact');
                         break;
                     case 'pro':
                         break;

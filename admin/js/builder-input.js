@@ -187,28 +187,35 @@
                 'custom': 'Custom',
                 'custom-min-height': 'Custom Min Height'
             },
-            'width': '1-1'
+            'width': '1-1',
+            // a Scroll background sets the height from its timeline
+            'condition': { 'bg-media': 'pixe-callback' },
+            'callback': $.pixeScrollVideoHeightField,
+            'callback-data': 'note'
         },
         'custom-height': {
             'title': 'Custom Height',
             'type': 'text',
             'placeholder': 'calc(100vh - 80px)',
             'width': '1-1',
-            'condition': {'height': ['custom', 'custom-min-height']}
+            'condition': {'height': ['custom', 'custom-min-height'], 'bg-media': 'pixe-callback'},
+            'callback': $.pixeScrollVideoHeightField
         },
         'min-height': {
             'title': 'Min Height',
             'type': 'range-input',
-            'range': 'height',
+            'range': 'min-height',
             'width': '1-1',
-            'condition': {'height': 'min-height'}
+            'condition': {'height': 'min-height', 'bg-media': 'pixe-callback'},
+            'callback': $.pixeScrollVideoHeightField
         },
         'full-screen-offset': {
             'title': 'Decrease Offset for Full Screen',
             'type': 'range-input',
             'range': 'height-offset',
             'width': '1-1',
-            'condition': {'height': 'full-screen'}
+            'condition': {'height': 'full-screen', 'bg-media': 'pixe-callback'},
+            'callback': $.pixeScrollVideoHeightField
         },
         'overflow': {
             'title': 'Overflow',
@@ -707,6 +714,15 @@
                         'both': 'Extend Left & Right',
                     },
                     'width': '1-1'
+                },
+                'extend-width': {
+                    'title': 'Extend Width',
+                    'type': 'combobox',
+                    'options': {
+                        'compact': 'Compact (Steps By Screen Width)'
+                    },
+                    'width': '1-1',
+                    'device-selector': false
                 }
             }
         },
@@ -783,6 +799,45 @@
                     'width': '1-1',
                     'device-selector': false
                 },
+                // sync the triggers to the container's Scroll background timeline ( resolved on the front end by scroll-video )
+                'sync': {
+                    'title': 'Sync to Timeline',
+                    'type': 'combobox',
+                    'with-default': false,
+                    get options(){ return $.pixeScrollVideoSyncOptions? $.pixeScrollVideoSyncOptions(): { '': 'Manual' }; },
+                    'width': '1-1',
+                    'device-selector': false
+                },
+                'sync-in': {
+                    'title': 'Lead-in',
+                    'type': 'range-input',
+                    'min': 0,
+                    'max': 200, // slider units ( × 10^decimal ) = 0 - 20 %
+                    'decimal': 1,
+                    'suffix-text': '%',
+                    'placeholder': '4',
+                    'width': '1-2',
+                    'device-selector': false,
+                    'condition': { 'sync': '!' }
+                },
+                'sync-out': {
+                    'title': 'Lead-out',
+                    'type': 'range-input',
+                    'min': 0,
+                    'max': 200, // slider units ( × 10^decimal ) = 0 - 20 %
+                    'decimal': 1,
+                    'suffix-text': '%',
+                    'placeholder': '3',
+                    'width': '1-2',
+                    'device-selector': false,
+                    'condition': { 'sync': '!' }
+                },
+                'sync-note': {
+                    'type': 'description',
+                    'description': 'The Start, Pause and End triggers now follow the picked row: Start = row start minus Lead-in, Pause = row end, End = row end plus Lead-out. Pick Manual to set them yourself.',
+                    'device-selector': false,
+                    'condition': { 'sync': '!' }
+                },
                 'z-index': {
                     'title': 'Z-index',
                     'type': 'text', 
@@ -881,7 +936,10 @@
                     'min': 0,
                     'max': 100,
                     'suffix-text': '%',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'condition': { 'sync': 'pixe-callback' },
+                    'callback': $.pixeScrollMotionSyncedField,
+                    'callback-data': 'st'
                 },
                 'sr': {
                     'title': 'Rotate',
@@ -921,8 +979,9 @@
                     'type': 'range-input',
                     'width': '1-2',
                     'min': 0,
-                    'max': 100,
-                    'decimal': 2
+                    'max': 100, // slider units ( × 10^decimal ) = 0 - 1, a typed value above 1 is kept ( an overshoot reaches full opacity earlier )
+                    'decimal': 2,
+                    'placeholder': '1'
                 },
                 'sb': {
                     'title': 'Blur',
@@ -985,7 +1044,10 @@
                     'min': 0,
                     'max': 100,
                     'suffix-text': '%',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'condition': { 'sync': 'pixe-callback' },
+                    'callback': $.pixeScrollMotionSyncedField,
+                    'callback-data': 'pt'
                 },
                 'pr': {
                     'title': 'Rotate',
@@ -1025,8 +1087,9 @@
                     'type': 'range-input',
                     'width': '1-2',
                     'min': 0,
-                    'max': 100,
-                    'decimal': 2
+                    'max': 100, // slider units ( × 10^decimal ) = 0 - 1, a typed value above 1 is kept ( an overshoot reaches full opacity earlier )
+                    'decimal': 2,
+                    'placeholder': '1'
                 },
                 'pb': {
                     'title': 'Blur',
@@ -1073,7 +1136,10 @@
                     'min': 0,
                     'max': 100,
                     'suffix-text': '%',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'condition': { 'sync': 'pixe-callback' },
+                    'callback': $.pixeScrollMotionSyncedField,
+                    'callback-data': 'et'
                 },
                 'er': {
                     'title': 'Rotate',
@@ -1113,8 +1179,9 @@
                     'type': 'range-input',
                     'width': '1-2',
                     'min': 0,
-                    'max': 100,
-                    'decimal': 2
+                    'max': 100, // slider units ( × 10^decimal ) = 0 - 1, a typed value above 1 is kept ( an overshoot reaches full opacity earlier )
+                    'decimal': 2,
+                    'placeholder': '1'
                 },
                 'eb': {
                     'title': 'Blur',
@@ -1165,6 +1232,45 @@
                     },
                     'width': '1-1',
                     'device-selector': false
+                },
+                // sync the triggers to the container's Scroll background timeline ( resolved on the front end by scroll-video )
+                'sync': {
+                    'title': 'Sync to Timeline',
+                    'type': 'combobox',
+                    'with-default': false,
+                    get options(){ return $.pixeScrollVideoSyncOptions? $.pixeScrollVideoSyncOptions(): { '': 'Manual' }; },
+                    'width': '1-1',
+                    'device-selector': false
+                },
+                'sync-in': {
+                    'title': 'Lead-in',
+                    'type': 'range-input',
+                    'min': 0,
+                    'max': 200, // slider units ( × 10^decimal ) = 0 - 20 %
+                    'decimal': 1,
+                    'suffix-text': '%',
+                    'placeholder': '4',
+                    'width': '1-2',
+                    'device-selector': false,
+                    'condition': { 'sync': '!' }
+                },
+                'sync-out': {
+                    'title': 'Lead-out',
+                    'type': 'range-input',
+                    'min': 0,
+                    'max': 200, // slider units ( × 10^decimal ) = 0 - 20 %
+                    'decimal': 1,
+                    'suffix-text': '%',
+                    'placeholder': '3',
+                    'width': '1-2',
+                    'device-selector': false,
+                    'condition': { 'sync': '!' }
+                },
+                'sync-note': {
+                    'type': 'description',
+                    'description': 'The Start, Pause and End triggers now follow the picked row: Start = row start minus Lead-in, Pause = row end, End = row end plus Lead-out. Pick Manual to set them yourself.',
+                    'device-selector': false,
+                    'condition': { 'sync': '!' }
                 },
                 'z-index': {
                     'title': 'Z-index',
@@ -1264,7 +1370,10 @@
                     'min': 0,
                     'max': 100,
                     'suffix-text': '%',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'condition': { 'sync': 'pixe-callback' },
+                    'callback': $.pixeScrollMotionSyncedField,
+                    'callback-data': 'st'
                 },
                 'sr': {
                     'title': 'Rotate',
@@ -1304,8 +1413,9 @@
                     'type': 'range-input',
                     'width': '1-2',
                     'min': 0,
-                    'max': 100,
-                    'decimal': 2
+                    'max': 100, // slider units ( × 10^decimal ) = 0 - 1, a typed value above 1 is kept ( an overshoot reaches full opacity earlier )
+                    'decimal': 2,
+                    'placeholder': '1'
                 },
                 'sb': {
                     'title': 'Blur',
@@ -1389,7 +1499,10 @@
                     'min': 0,
                     'max': 100,
                     'suffix-text': '%',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'condition': { 'sync': 'pixe-callback' },
+                    'callback': $.pixeScrollMotionSyncedField,
+                    'callback-data': 'pt'
                 },
                 'pr': {
                     'title': 'Rotate',
@@ -1429,8 +1542,9 @@
                     'type': 'range-input',
                     'width': '1-2',
                     'min': 0,
-                    'max': 100,
-                    'decimal': 2
+                    'max': 100, // slider units ( × 10^decimal ) = 0 - 1, a typed value above 1 is kept ( an overshoot reaches full opacity earlier )
+                    'decimal': 2,
+                    'placeholder': '1'
                 },
                 'pb': {
                     'title': 'Blur',
@@ -1477,7 +1591,10 @@
                     'min': 0,
                     'max': 100,
                     'suffix-text': '%',
-                    'width': '1-2'
+                    'width': '1-2',
+                    'condition': { 'sync': 'pixe-callback' },
+                    'callback': $.pixeScrollMotionSyncedField,
+                    'callback-data': 'et'
                 },
                 'er': {
                     'title': 'Rotate',
@@ -1517,8 +1634,9 @@
                     'type': 'range-input',
                     'width': '1-2',
                     'min': 0,
-                    'max': 100,
-                    'decimal': 2
+                    'max': 100, // slider units ( × 10^decimal ) = 0 - 1, a typed value above 1 is kept ( an overshoot reaches full opacity earlier )
+                    'decimal': 2,
+                    'placeholder': '1'
                 },
                 'eb': {
                     'title': 'Blur',

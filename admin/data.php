@@ -23,6 +23,14 @@
         dbDelta($sql);
     }
 
+    // builder meta is written only by the editor save and the import, both sanitized,
+    // so keep it out of the Custom Fields box and XML-RPC custom_fields
+    add_filter('is_protected_meta', 'pixe_protect_builder_meta', 10, 3);
+    function pixe_protect_builder_meta($protected, $meta_key, $meta_type){
+        if( $protected || $meta_type !== 'post' ) return $protected;
+        return in_array($meta_key, array('pixe-builder-main', 'pixe-builder-settings', 'pixe-builder-styles', 'pixe-builder-dependency', 'use-pixe-builder'), true);
+    }
+
     // get object cache key
     function pixe_post_get_cache_key($args){
         $key = 'pixepost.v' . pixe_get_cache_version('post');

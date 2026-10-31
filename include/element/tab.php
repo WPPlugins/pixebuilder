@@ -39,7 +39,7 @@
         static function render_content($settings){
             $ret = '';
             if( !empty($settings['_tab']) ){
-                $title_tag = !empty($settings['title-tag']) && in_array($settings['title-tag'], array('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span'), true)? $settings['title-tag']: 'span';
+                $title_tag = pixe_validate_html_tag($settings['title-tag'] ?? '', 'span');
                 $title_atts = array();
                 if( !empty($settings['title-typo']['preset']) ){
                     $title_atts['typo-preset'] = $settings['title-typo']['preset'];

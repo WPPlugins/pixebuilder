@@ -48,7 +48,7 @@
                 $icon_position = empty($icon_data['position'])? 'left': $icon_data['position'];
 
                 // get variables
-                $tag = !empty($settings['text-tag']) && in_array($settings['text-tag'], array('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span'), true)? $settings['text-tag']: 'h1';
+                $tag = pixe_validate_html_tag($settings['text-tag'] ?? '', 'h1');
 
                 $atts = array();
                 if( !empty($settings['text-typo']['preset']) ){

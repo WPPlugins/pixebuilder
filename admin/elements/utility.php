@@ -222,6 +222,9 @@
                 $bg = pixe_get_background_video($bg_class, $settings[$slug]);
             }else if( $settings[$slug]['type'] == 'map' ){
                 $bg = pixe_get_background_map($bg_class, $settings[$slug]);
+            }else if( $settings[$slug]['type'] == 'scroll' && class_exists('Pixebuilder\Element\Scroll_Video') ){
+                $bg = \Pixebuilder\Element\Scroll_Video::render_background($bg_class, $settings[$slug], empty($item_settings['_id'])? '': $item_settings['_id']);
+                if( !empty($bg) ){ $extra_class .= ' pixe-has-scroll '; }
             }
 
             // add extra class for hiding desktop bg

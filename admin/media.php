@@ -111,6 +111,9 @@
     function pixe_get_image_overlay_content($image_id, $overlay_atts, $overlay){
         $ret  = '';
 
+        // the id can come from a custom field, so never print the fields of anything but an image
+        if( get_post_type($image_id) !== 'attachment' ) return $ret;
+
         global $pixe_current_link_type;
 
         $icon = '';
@@ -457,7 +460,9 @@
             }else if( !empty($icon['value']['type']) && $icon['value']['type'] == 'svg' ){
                 $extra_class .= ' pixe-type-svg';
                 echo '<span class="' . esc_attr($extra_class) . '" >';
+                add_filter('safecss_filter_attr_allow_css', 'pixe_safecss_allow_color_functions', 10, 2);
                 echo wp_kses($icon['value']['svg'], pixe_get_allowed_content());
+                remove_filter('safecss_filter_attr_allow_css', 'pixe_safecss_allow_color_functions', 10);
                 echo '</span>';
             }else{
                 $extra_class .= ' pixe-type-image';

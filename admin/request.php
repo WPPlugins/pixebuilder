@@ -6,30 +6,25 @@
     define('PIXE_REQUEST_URL', 'https://account.pixebuilder.com/wp-json/pixebuilder/v1/request');
     define('PIXE_REQUEST_CLIENT_KEY', 'yE7Z_t7v5VdiCtKcAQO2uhdA9iRPxBy9WgV7QlxX2nA');
 
-    // daily schedule to check data
-    add_action('init', 'pixe_daily_schedule_request');
+    // Schedule background checks without contacting the account server during page requests.
+    add_action('init', 'pixe_schedule_daily_request');
+    function pixe_schedule_daily_request(){
+        if( !defined('PIXE_PRO_VERSION') ){
+            if( wp_next_scheduled('pixe_daily_request_event') ) wp_clear_scheduled_hook('pixe_daily_request_event');
+            return;
+        }
+        if( !wp_next_scheduled('pixe_daily_request_event') ){
+            wp_schedule_event(time() + MINUTE_IN_SECONDS, 'daily', 'pixe_daily_request_event');
+        }
+    }
+
+    add_action('pixe_daily_request_event', 'pixe_daily_schedule_request');
     function pixe_daily_schedule_request(){
-        $live = true;
+        if( !defined('PIXE_PRO_VERSION') ) return;
 
-        if( $live ){
-            $current_time = current_time('Y-m-d');
-            $last_request = get_option('pixe-daily-schedule-time', '');
-            if( $current_time == $last_request ) return;
-            if( !is_admin() ) return;
-        }
-        
-        // update plugin info (used only by the Pro updater)
-        if( defined('PIXE_PRO_VERSION') ){
-            pixe_update_plugin_info();
-        }
-
-        // do daily schedule action
+        // These requests wait for their responses inside WP-Cron, not the visitor's request.
+        pixe_update_plugin_info();
         do_action('pixe_daily_schedule');
-        
-        if( $live ){
-            // update schedule time
-            update_option('pixe-daily-schedule-time', $current_time);
-        }
     }
 
     // retrieve plugin info from json file
@@ -39,12 +34,12 @@
 
     // refresh plugin info from server
     function pixe_update_plugin_info(){
-        $response = wp_remote_get(PIXE_REQUEST_DIR . '/info.json');
-        if( is_wp_error($response) ) return false;
+        $response = wp_remote_get(PIXE_REQUEST_DIR . '/info.json', array('timeout' => 10));
+        if( is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200 ) return false;
 
         $body = wp_remote_retrieve_body($response);
         $data = json_decode($body, true);
-        if( empty($data['version']) ) return;
+        if( !is_array($data) || empty($data['version']) || !is_string($data['version']) ) return false;
 
         $data = map_deep($data, 'sanitize_text_field');
         update_option('pixe_plugin_info', $data, false);
@@ -172,8 +167,13 @@
 
             // import main template
             $template_id = pixe_import_template($data);
-            $data['id'] = $template_id;
-            $template_data = pixe_get_template_list_item($data);
+            if( !$template_id ){
+                wp_send_json(array(
+                    'status' => 'failed', 
+                    'message' => esc_html__('Invalid template data.', 'pixebuilder')
+                ));
+            }
+            $template_data = pixe_get_template_list_item(pixe_get_template($template_id));
 
             die(json_encode(array(
                 'status' => 'success',
@@ -262,7 +262,7 @@
                 $ret['control'] = map_deep($data['control'], 'sanitize_textarea_field');
             }
             if( !empty($templates_data) ){
-                $ret['templates'][] = $templates_data;
+                $ret['templates'] = $templates_data;
             }
 
             die(json_encode($ret));
@@ -272,6 +272,12 @@
     // find attachment and update id
     function pixe_upload_image($url){
         global $pixe_attachment_map;
+
+        // Only download media over https. The URL comes from the imported prebuilt data,
+        // so skip anything else (http://, file://, php://, ...). No host check, so the
+        // library can move to a CDN; download_url() also refuses local/private addresses.
+        if( !is_string($url) || stripos($url, 'https://') !== 0 ) return;
+
         if( empty($pixe_attachment_map) ) $pixe_attachment_map = array();
         if( !empty($pixe_attachment_map[$url]) ) return $pixe_attachment_map[$url];
 
@@ -354,7 +360,7 @@
     }
     function pixe_update_elem_import_data($content){
         if( !is_array($content) ) return array();
-        array_walk_recursive($content, 'pixe_sanitize_builder_data');
+        array_walk_recursive($content, 'pixe_sanitize_builder_data', true);
         $content = pixe_update_prebuilt_attachment($content);
         pixe_update_elem_data($content, 'post-list', ['layout', 'template'], 'template');
         pixe_update_elem_data($content, 'post-list', ['layout', 'include'], array());
@@ -398,7 +404,11 @@
     function pixe_import_site($data, $options = array()){
         global $pixe_template_map, $pixe_post_map;
 
-        $site_settings = $data['settings'];
+        if( !is_array($data) || !is_string($data['slug'] ?? null) || !is_string($data['title'] ?? null) ) return false;
+        $site_settings = $data['settings'] ?? array();
+        if( is_string($site_settings) ) $site_settings = json_decode($site_settings, true);
+        if( !is_array($site_settings) ) return false;
+
         $term_slug = sanitize_key($data['slug']);
         $term_title = sanitize_text_field($data['title']);
 
@@ -656,25 +666,41 @@
     }
     function pixe_import_templates($templates){
         $templates_data = array();
+        if( !is_array($templates) ) return $templates_data;
 
-        if( !empty($templates) ){
-            foreach($templates as $template){
-                $template_id = pixe_import_template($template);
-
-                $template['id'] = $template_id;
-                $template_data = pixe_get_template_list_item($template);
-                $template_data['pixe_type'] = empty($template['pixe_type'])? '': $template['pixe_type'];
-                $template_data['pixe_subtype'] = empty($template['pixe_subtype'])? '': $template['pixe_subtype'];
-                $templates_data[] = $template_data;
-            }
+        foreach($templates as $template){
+            $template_id = pixe_import_template($template);
+            if( !$template_id ) continue;
+            
+            $saved_data = pixe_get_template($template_id);
+            $template_data = pixe_get_template_list_item($saved_data);
+            $template_data['pixe_type'] = $saved_data->pixe_type;
+            $template_data['pixe_subtype'] = $saved_data->pixe_subtype;
+            $templates_data[] = $template_data;
         }
 
-        return $template_data;
+        return $templates_data;
     }
 
     function pixe_import_template($template){
         global $pixe_template_map;
-   
+        
+        // check the data format
+        if( !is_array($template) || !is_scalar($template['id'] ?? null) ||
+            !is_string($template['title'] ?? null) || !is_string($template['pixe_type'] ?? null) ||
+            !is_string($template['pixe_subtype'] ?? '') || !is_string($template['style'] ?? '') ) return false;
+        $content = $template['content'] ?? array();
+        if( is_string($content) ) $content = json_decode($content, true);
+        $template_settings = empty($template['settings'])? array(): $template['settings'];
+        if( is_string($template_settings) ) $template_settings = json_decode($template_settings, true);
+        $template_dependency = empty($template['dependency'])? array(): $template['dependency'];
+        if( is_string($template_dependency) ) $template_dependency = json_decode($template_dependency, true);
+        if( !is_array($content) || !is_array($template_settings) || !is_array($template_dependency) ) return false;
+        $template['pixe_subtype'] = $template['pixe_subtype'] ?? '';
+        $template['content'] = wp_json_encode($content);
+        $template['pixe_type'] = sanitize_key($template['pixe_type']);
+        $template['pixe_subtype'] = sanitize_key($template['pixe_subtype']);
+
         $currentuser = wp_get_current_user();
         $currenttime = current_time('mysql', true);
 
@@ -686,8 +712,6 @@
             'title' => sanitize_text_field($template['title'])
         ));
 
-        $template_settings = empty($template['settings'])? array(): json_decode($template['settings'], true);
-        if( !is_array($template_settings) ) $template_settings = array();
         $template_settings = map_deep($template_settings, 'sanitize_textarea_field');
         unset($template_settings['admin']);
         $template_settings = pixe_update_prebuilt_attachment($template_settings);
@@ -705,8 +729,6 @@
             }
         }
 
-        $template_dependency = empty($template['dependency'])?  array(): json_decode($template['dependency'], true);
-        if( !is_array($template_dependency) ) $template_dependency = array();
         $template_dependency = map_deep($template_dependency, 'sanitize_textarea_field');
         $template_dependency = pixe_update_elem_dependency($template_dependency);
 
@@ -776,8 +798,9 @@
         }
 
         // import menu
-        $menu_slug = $menu['slug'];
-        $menu_name = $menu['title'];
+        if( !is_array($menu) || !is_string($menu['slug'] ?? null) || !is_string($menu['title'] ?? null) || !is_array($menu['items'] ?? array()) ) return false;
+        $menu_slug = sanitize_title($menu['slug']);
+        $menu_name = sanitize_text_field($menu['title']);
 
         // if menu exists ignore
         $current_menu = get_term_by('slug', $menu_slug, 'nav_menu');
@@ -794,14 +817,15 @@
             // import menu one by one
             if( !empty($menu['items']) ){
                 foreach($menu['items'] as $menu_item){
+                    if( !is_array($menu_item) || !is_string($menu_item['title'] ?? null) || !is_string($menu_item['type'] ?? null) ) continue;
                     $menu_object = array(
-                        'menu-item-title'=> $menu_item['title'],
+                        'menu-item-title'=> sanitize_text_field($menu_item['title']),
                         'menu-item-type'=> $menu_item['type'],
                         'menu-item-status' => 'publish',
                     );
                     switch($menu_item['type']){
                         case 'custom':
-                            if( !empty($menu_item['url']) ){
+                            if( !empty($menu_item['url']) && is_string($menu_item['url']) ){
                                 $menu_object['menu-item-url'] = esc_url_raw($menu_item['url']);
                             }
                             break;
@@ -834,8 +858,10 @@
     function pixe_import_post($page, $post_type = 'page'){
         global $pixe_template_map, $pixe_post_map;
 
+        if( !is_array($page) || !is_string($page['title'] ?? null) ) return false;
+
         $page_data = array(
-            'post_title' => $page['title'],
+            'post_title' => sanitize_text_field($page['title']),
             'post_content' => '',
             'post_status' => 'publish',
             'post_type' => $post_type,

@@ -230,6 +230,7 @@ body.pixe-settings-active .pixe-admin-settings-handle > div:hover{ opacity: 1; }
 .pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab{ gap: 2px; padding: 0; margin-top: 5px; margin-bottom: 10px; border: 0 !important; }
 .pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab > span:hover,
 .pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab > span.pixe-active{ color: #0487ff; background: #ebf5ff; }
+.pixe-admin-settings-area .pixe-sselector-mode-content{ display: flex; flex-direction: column; gap: 15px; }
 /* page settings */
 .pixe-admin-settings-area.pixe-type-page-settings .pixe-admin-settings-tab-content{ background: #fff; border-top: 1px solid #e8e8e8; }
 .pixe-admin-settings-area.pixe-type-page-settings .pixe-admin-settings-tab-content[data-tab="layout"]{ padding: 10px 20px; }

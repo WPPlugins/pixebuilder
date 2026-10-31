@@ -87,7 +87,8 @@
     // enqueue popup
     function pixe_print_popup_close($template_settings){
         if( empty($template_settings['close']['enable']) ){
-            echo '<div class="pixe-close-popup" >';
+            // a div ( not <button> ) so theme / editor button styles never restyle the close icon
+            echo '<div class="pixe-close-popup" role="button" tabindex="0" aria-label="' . esc_attr__('Close', 'pixebuilder') . '" >';
             if( !empty($template_settings['close']['icon']) ){
                 pixe_get_icon($template_settings['close']['icon'], array(), true);
             }else{
@@ -548,6 +549,25 @@ Pixe.ready(function(){
     document.addEventListener('touchend', function(){
         if( touchTime ){ touchTime = Date.now(); }
     }, {passive: true});
+
+    // escape closes the top-most open popup that can be closed ( close button or overlay close )
+    document.addEventListener('keydown', function(e){
+        // enter / space on the focused close control
+        if( (e.key === 'Enter' || e.key === ' ') && e.target instanceof Element && e.target.matches('.pixe-close-popup') ){
+            var closeTarget = e.target.closest('.pixe-popup-lb');
+            if( closeTarget ){
+                e.preventDefault();
+                closePopup(closeTarget);
+            }
+            return;
+        }
+        if( e.key !== 'Escape' && e.key !== 'Esc' ) return;
+        var open = popupLb.filter(function(node){ return node.pixePopupOpen; });
+        var popup = open[open.length - 1];
+        if( !popup ) return;
+        if( !popup.querySelector('.pixe-close-popup') && !popup.getAttribute('data-overlay-close') ) return;
+        closePopup(popup);
+    });
 
     // close the popup when an anchor link inside it is clicked
     document.addEventListener('click', function(e){

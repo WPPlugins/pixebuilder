@@ -274,8 +274,6 @@
             // plugins
             $ret['recaptchaSettingsUrl'] = admin_url('admin.php?page=pixe_plugin_settings_integration');
             $ret['mailchimpSettingsUrl'] = admin_url('admin.php?page=pixe_plugin_settings_integration&type=mailchimp'); 
-            $ret['mailchimpApi'] = get_option('pixe_mailchimp_api', array());
-            $ret['activeCampaignApi'] = get_option('pixe_active_campaign_api', array());
             
             $ret = apply_filters('pixe_editor_script_data', $ret);
 
@@ -302,11 +300,19 @@
 
             // only display page builder inside main query content
             if( is_main_query() ){ 
+
+                // only for the post being viewed: a secondary loop on a singular page (related posts, excerpts)
+                // that applies the_content to another post must not print that post's builder content
+                $post_id = get_the_ID();
+                if( intval($post_id) !== intval(get_queried_object_id()) ){
+                    return $content;
+                }
+
                 if( !empty($content) ){
                     $content = '<div class="pixe-the-content" >' . $content . '</div>';
                 }
 
-                return $content . pixe_get_post_content(get_the_ID(), $this->is_preview);
+                return $content . pixe_get_post_content($post_id, $this->is_preview);
 
             }
 

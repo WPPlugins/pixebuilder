@@ -458,6 +458,7 @@
 
             // clear edit history object
             delete $.pixeInlineContent.editTarget;
+            window.pixeEditHistory = undefined; // side panel history, rebuilt from the current settings on the next edit
 
             function doSteps(slug = true){
                 if( action.prevSteps ){
@@ -553,6 +554,7 @@
 
             // clear edit history object
             delete $.pixeInlineContent.editTarget;
+            window.pixeEditHistory = undefined; // side panel history, rebuilt from the current settings on the next edit
 
             function doSteps(slug = true){
                 if( action.steps ){

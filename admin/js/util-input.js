@@ -106,7 +106,6 @@
                     title: option.title + resetButton,
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeCombobox({
                         slug: slug,
                         value: value,
@@ -132,7 +131,6 @@
                     title: option.title? option.title + resetButton: '',
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeCombobox({
                         slug: slug,
                         value: value,
@@ -164,7 +162,6 @@
                     title: option.title? option.title + resetButton: '',
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeCombobox({
                         slug: slug,
                         value: value,
@@ -196,7 +193,6 @@
                     title: option.title? option.title + resetButton: '',
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeCombobox({
                         slug: slug,
                         value: value,
@@ -286,7 +282,6 @@
             case 'multi-combobox':
             case 'combobox':
                 var options = {};
-                var callbackDefault;
 
                 // combobox option
                 if( typeof(option.options) == 'string' ){
@@ -302,12 +297,6 @@
                     options = $.pixeComboboxOption.object(option.options, withDefault);
                 }
 
-                // callback settings
-                if( option.callback ){
-                    callbackDefault = option['with-default'];
-                    if( option['with-default'] == undefined ) callbackDefault = true;
-                }
-                
                 input = $.pixeInputWrap({
                     title: option.title? option.title + resetButton: '',
                     tipText: option['tip-text'],
@@ -316,9 +305,6 @@
                     placeholder: option.placeholder,
                     descriptionTop: option['description-top'],
                     descriptionBottom: option['description-bottom'],
-                    callback: option.callback,
-                    'callback-data': option['callback-data'],
-                    'callback-default': callbackDefault,
                     content: $.pixeCombobox({
                         slug: slug,
                         type: (option.type == 'multi-combobox')? 'multiple': '',
@@ -330,6 +316,19 @@
                         search: option.search
                     })
                 });
+
+                // combobox callback
+                var callbackDefault;
+                if( option.callback ){
+                    if( option['with-default'] == undefined ){
+                        callbackDefault = true;
+                    }else{
+                        callbackDefault = option['with-default'];
+                    }
+                    if( callbackDefault ){
+                        input.data('callback-default', callbackDefault);
+                    }
+                }
                 input.pixeResetValue();
                 input.pixeCombobox();
                 container.append(input);
@@ -337,7 +336,6 @@
             case 'post-filter':
                 input = $.pixeInputWrap({
                     width: '1-1',
-                    callback: option.callback,
                     content: $.pixePostFilter({
                         slug: slug,
                         value: value,
@@ -354,7 +352,6 @@
                     class: option.class,
                     descriptionTop: option['description-top'],
                     descriptionBottom: option['description-bottom'],
-                    callback: option.callback,
                     content: $.pixeRangeInput({ 
                         slug: slug,
                         min: option.min,
@@ -405,7 +402,6 @@
                     title: option.title + resetButton,
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeTextRatio({ 
                         slug: slug,
                         value: value
@@ -419,7 +415,6 @@
                     title: option.title? option.title + resetButton: '',
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeInput({ 
                         slug: slug,
                         type: 'date',
@@ -434,7 +429,6 @@
                     title: option.title? option.title + resetButton: '',
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeInput({ 
                         slug: slug,
                         value: value,
@@ -452,7 +446,6 @@
                     tipText: option['tip-text'],
                     descriptionTop: option['description-top'],
                     descriptionBottom: option['description-bottom'],
-                    callback: option.callback,
                     content: $.pixeInput({ 
                         slug: slug,
                         value: value,
@@ -471,7 +464,6 @@
                     class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeTextarea({ 
                         slug: slug,
                         value: value
@@ -486,7 +478,6 @@
                     class: 'pixe-upload-input-wrap ' + (option.class? option.class: ''),
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeUploadArea({
                         slug: slug,
                         value: value,
@@ -497,6 +488,22 @@
                     })
                 });
                 input.pixeUploadArea();
+                container.append(input);
+                break;
+            case 'scroll-video-timeline':
+                // set by the Background > Scroll tab when it renders
+                var svContext = $.pixeScrollVideoContext || {};
+                input = $.pixeInputWrap({
+                    title: option.title,
+                    width: option.width,
+                    descriptionTop: option['description-top'],
+                    content: $.pixeScrollVideoTimelineInput({
+                        slug: slug,
+                        value: value,
+                        playback: svContext.playback,
+                        duration: svContext.source? svContext.source.duration: 0
+                    })
+                });
                 container.append(input);
                 break;
             case 'ssdisplay':
@@ -510,7 +517,6 @@
                     class: option.class,
                     width: option.width,
                     content: ssDisplay,
-                    callback: option.callback,
                     descriptionTop: option['description-top'],
                 });
                 container.append(input);
@@ -545,7 +551,6 @@
                     class: option.class,
                     width: option.width,
                     content: colorInput,
-                    callback: option.callback,
                     descriptionTop: option['description-top'],
                 });
                 container.append(input);
@@ -592,7 +597,6 @@
                 input = $.pixeInputWrap({
                     title: option.title,
                     width: option.width,
-                    callback: option.callback,
                 });
                 input.append(ss.colorpicker(slug, value, option.gradient, option.preset));
                 container.append(input);
@@ -671,7 +675,6 @@
                     class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeMultiCheckboxRaw({ 
                         slug: slug,
                         value: value,
@@ -692,7 +695,6 @@
                     descriptionTop: option['description-top'],
                     descriptionBottom: option['description-bottom'],
                     tipText: option['tip-text'],
-                    callback: option.callback,
                     content: $.pixeCheckbox({ 
                         slug: slug,
                         value: value,
@@ -711,7 +713,6 @@
                     class: option.class,
                     width: option.width,
                     descriptionTop: option['description-top'],
-                    callback: option.callback,
                     content: $.pixeRadioIcon({ 
                         slug: slug,
                         value: value,
@@ -769,10 +770,25 @@
                 break;
         }
 
+        // Store callback settings once for every input type, before custom events run.
+        if( input ){
+            if( option.callback !== undefined ){
+                input.data('callback', option.callback);
+            }
+            if( option['callback-data'] !== undefined ){
+                input.data('callback-data', option['callback-data']);
+            }
+        }
+
         // conditional
         if( input && option.condition ){
             input.attr('data-condition', '');
             input.data('condition', option.condition);
+        }
+
+        // callback data ( 3rd argument of a 'callback' function )
+        if( input && option['callback-data'] ){
+            input.data('callback-data', option['callback-data']);
         }
 
         // custom events
@@ -1239,7 +1255,7 @@
                 var callback = input.data('callback');
                 var callbackData = input.data('callback-data');
                 if( typeof(callback) == 'function' ){
-                    display = display && callback(input, currentValue);
+                    display = display && callback(input, currentValue, callbackData);
                 }else if( callbackData ){
                     display = display && $.pixeComboboxCallback(callback, input, callbackData);
                 }else{
@@ -1843,19 +1859,6 @@
             wrap.append('<div class="pixe-description pixe-bottom" >' + settings.descriptionBottom + '</div>');
         }
         
-        // callback module
-        if( settings.callback ){
-            wrap.data('callback', settings.callback);
-        }
-        // default callback data
-        if( settings['callback-data'] ){
-            wrap.data('callback-data', settings['callback-data']);
-        }
-        // allow default combobox options in callback
-        if( settings['callback-default'] ){
-            wrap.data('callback-default', settings['callback-default']);
-        }
-
         return wrap;
     }
 
@@ -1940,6 +1943,10 @@
             'px': {min: 0, max: 1000},
             'vh': {min: 0, max: 100},
             '%': {min: 0, max: 100}
+        },
+        'min-height': {
+            'px': {min: 0, max: 1000},
+            'vh': {min: 0, max: 100}
         },
         'image-height-px': {
             'px': {min: 100, max: 500}
@@ -3343,6 +3350,9 @@
                                 break;
                             case 'json':
                                 type.push('application/json');
+                                break;
+                            case 'video':
+                                type.push('video/mp4');
                                 break;
                             case 'font':
                                 type.push('font/woff2');

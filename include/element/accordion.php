@@ -31,7 +31,7 @@
             $ret = '';
 
             if( !empty($settings['_tab']) ){
-                $title_tag = !empty($settings['title-tag']) && in_array($settings['title-tag'], array('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span'), true)? $settings['title-tag']: 'span';
+                $title_tag = pixe_validate_html_tag($settings['title-tag'] ?? '', 'span');
                 $plus_icon = '';
                 $minus_icon = '';
                 if( !empty($settings['icon']['plus']) && $settings['icon']['plus'] != 'none' ){

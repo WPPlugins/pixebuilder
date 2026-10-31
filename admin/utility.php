@@ -140,24 +140,55 @@
         }
     }
 
+    if( !function_exists('pixe_validate_html_tag') ){
+        function pixe_validate_html_tag($tag, $default = 'div'){
+            $allowed = array('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span');
+            if( in_array($tag, $allowed, true) ) return $tag;
+            return in_array($default, $allowed, true)? $default: 'div';
+        }
+    }
+
+    // kses drops a style declaration with "(" outside var()/calc(), but the editor writes text colours as rgb().
+    function pixe_safecss_allow_color_functions($allow_css, $css_test_string){
+        if( $allow_css || !is_string($css_test_string) ) return $allow_css;
+        $css_test_string = preg_replace('/\b(?:rgba?|hsla?)\([-+0-9.%,\/\sa-z]*\)/i', '', $css_test_string);
+        return 0 === preg_match('%[\\\\\(&=}]|/\*%', $css_test_string);
+    }
+
     // array walk sanitize function
-    function pixe_sanitize_builder_data(&$item , $key){
+    function pixe_sanitize_builder_data(&$item , $key, $force_filter = false){
         switch($key){
             case 'title':
             case 'text':
             case 'content':
             case 'svg':
                 $general_settings = get_option('pixe_general', array());
-                if( isset($general_settings['unfiltered-html']) && $general_settings['unfiltered-html'] === 'yes' && current_user_can('unfiltered_html') ){
+                if( !$force_filter && isset($general_settings['unfiltered-html']) && $general_settings['unfiltered-html'] === 'yes' && current_user_can('unfiltered_html') ){
                     break;
                 }
+                add_filter('safecss_filter_attr_allow_css', 'pixe_safecss_allow_color_functions', 10, 2);
                 $item = wp_kses($item, pixe_get_allowed_content());
+                remove_filter('safecss_filter_attr_allow_css', 'pixe_safecss_allow_color_functions', 10);
                 break;
 
             default:
                 $item = sanitize_textarea_field($item);
+                if( !is_string($key) || $item === '' ) break;
+
+                // tag keys hold a bare tag name; renderers still allow-list the tag
+                if( $key === 'tag' || substr($key, -4) === '-tag' ){
+                    $item = strtolower(trim($item));
+                    if( !preg_match('/^[a-z][a-z0-9]{0,9}$/', $item) ) $item = '';
+
+                // url keys keep a safe protocol only, data: for inline images only
+                }else if( in_array($key, array('url', 'href', 'src'), true) || substr($key, -4) === '-url' ){
+                    if( wp_kses_bad_protocol($item, array_merge(wp_allowed_protocols(), array('data'))) !== $item ||
+                        (preg_match('/^\s*data:/i', $item) && !preg_match('#^\s*data:image/(?:png|jpe?g|gif|webp|avif|svg\+xml)[;,]#i', $item)) ){
+                        $item = '';
+                    }
+                }
         }
-    }  
+    }
 
     // deep sanitizing function
     function pixe_kses_post($fields){
@@ -206,7 +237,10 @@
         }
         
         if( is_string($value) ){
-            return wp_kses($value, pixe_get_allowed_content());
+            add_filter('safecss_filter_attr_allow_css', 'pixe_safecss_allow_color_functions', 10, 2);
+            $value = wp_kses($value, pixe_get_allowed_content());
+            remove_filter('safecss_filter_attr_allow_css', 'pixe_safecss_allow_color_functions', 10);
+            return $value;
         }
 
         return $value;
@@ -569,9 +603,7 @@
             'product_type', 
             'product_visibility', 
             'product_shipping_class',
-            'pos_product_visibility',
-            'pa_color', 
-            'pa_size'
+            'pos_product_visibility'
         );
         
         foreach( $wp_tax_types as $slug => $object ){

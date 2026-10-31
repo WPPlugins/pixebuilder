@@ -154,7 +154,7 @@
                 'type': 'checkbox-multiple-raw',
                 'options': {
                     'svg': '<span class="pixe-title" >Enable SVG Uploads</span>' + 
-                           '<span class="pixe-caption" >Allows uploading SVG files. Required for SVG icons and graphics.</span>',
+                           '<span class="pixe-caption" >Allows uploading SVG files for users with \'unfiltered_html\' capability. Required for SVG icons and graphics.</span>',
                     'json': '<span class="pixe-title" >Enable JSON uploads</span>' + 
                             '<span class="pixe-caption" >Allows uploading JSON files. Required for importing custom blocks and pages.</span>',
                     'fonts': '<span class="pixe-title" >Enable font uploads</span>' + 

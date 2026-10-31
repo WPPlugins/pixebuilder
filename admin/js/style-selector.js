@@ -310,10 +310,7 @@
 
                 case 'bg-media':
                     container.append(t.header('Background Media'));
-                    
-                    var content = $('<div class="pixe-sselector-content" ></div>');
-                    content.appendTo(container);
-                    t.bgMediaOption(content);
+                    t.bgMediaMode(container);
                     break;
 
                 default:
@@ -374,6 +371,74 @@
             });
 
             return head;
+        },
+
+        // static / scroll mode : scroll video has no state or device ( tablet / mobile files live inside it )
+        bgMediaMode: function(container, inline = false){
+            var t = this;
+
+            // scroll is for containers only ( a column already set to scroll keeps the switch to turn it off )
+            var item = t.settings.obj;
+            var isScroll = t.style['desktop'] && t.style['desktop'].type == 'scroll';
+            if( !$.pixeStyleSelectorOption['container-bg-scroll'] || (!isScroll && (!item || item._type != 'wrapper')) ){
+                if( inline ){
+                    t.bgMediaOption(container);
+                }else{
+                    t.bgMediaOption($('<div class="pixe-sselector-content" ></div>').appendTo(container));
+                }
+                return;
+            }
+
+            var content = $('<div class="' + (inline? 'pixe-sselector-mode-content': 'pixe-sselector-content') + '" ></div>');
+
+            var activeMode = (t.style['desktop'] && t.style['desktop'].type == 'scroll')? 'scroll': 'static';
+            var head = $('<div class="pixe-sselector-head pixe-style-tab" ></div>');
+            head.append('<span data-tab="static" >Static</span>');
+            head.append('<span data-tab="scroll" >Scroll</span>');
+            head.find('[data-tab="' + activeMode + '"]').addClass('pixe-active');
+            head.appendTo(container);
+            content.appendTo(container);
+
+            function getModeContent(isChange = true){
+                content.empty().off();
+
+                var background = t.style['desktop'];
+                if( !background ){ background = {}; }
+
+                if( activeMode == 'scroll' ){
+
+                    // scroll plays on every device : remove hover / tablet / mobile background
+                    var hasOther = false;
+                    for( var key in t.style ){
+                        if( key != 'desktop' ){
+                            t.updateVal(key, '', false, false);
+                            hasOther = true;
+                        }
+                    }
+
+                    var inner = $('<div class="pixe-sselector-inner" ></div>');
+                    inner.appendTo(content);
+                    t.tabMediaContent('scroll', inner, 'desktop', background);
+
+                    background.type = 'scroll';
+                    t.updateVal('desktop', background, isChange || hasOther);
+                }else{
+                    if( background.type == 'scroll' ){
+                        delete background.type;
+                        t.updateVal('desktop', background, isChange);
+                    }
+                    t.bgMediaOption(content);
+                }
+            }
+
+            getModeContent(false);
+            head.on('click', '[data-tab]', function(){
+                if( $(this).hasClass('pixe-active') ) return;
+                $(this).addClass('pixe-active').siblings().removeClass('pixe-active');
+
+                activeMode = $(this).attr('data-tab');
+                getModeContent();
+            });
         },
 
         bgMediaOption: function(content, hasState = true){
@@ -977,6 +1042,10 @@
                     break;
                 case 'map':
                     settings = $.pixeStyleSelectorOption['container-bg-map'];
+                    break;
+                case 'scroll':
+                    settings = $.pixeStyleSelectorOption['container-bg-scroll'];
+                    $.pixeScrollVideoContext = { playback: background, source: background };
                     break;
             }
             settings.group = key;

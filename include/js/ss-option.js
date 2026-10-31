@@ -1877,4 +1877,463 @@
             }
         }
     }
+
+    // scroll video
+    // the editor frame ( the items and the core scripts live there; the settings panel can run in the builder window )
+    $.pixeScrollVideoFrame = function(){
+        if( !window.pixeEditor && $.pixeBuilder && $.pixeBuilder.iframe && $.pixeBuilder.iframe[0].contentWindow.jQuery ){
+            return $.pixeBuilder.iframe[0].contentWindow;
+        }
+        return window;
+    }
+
+    // Scroll background settings ( bg-media.desktop ) -> the config the front end reads ( same as Scroll_Video::get_markup() )
+    $.pixeScrollVideoConfig = function(bg){
+        bg = bg? bg: {};
+        var src = {};
+        $.each({ desktop: '', tablet: 'tablet-', mobile: 'mobile-' }, function(device, prefix){
+            var url = $.pixeScrollVideoUrl? $.pixeScrollVideoUrl(bg, prefix): '';
+            if( url ){ src[device] = url; }
+        });
+        var timeline = $.map(bg.timeline || [], function(row){
+            row = row || {};
+            return { type: row.type == 'hold'? 'hold': 'play', seg: row.seg || '', from: row.from || '', to: row.to || '', speed: row.speed || '', screens: row.screens || '' };
+        });
+        var number = function(value, initial){ return (value === undefined || value === '')? initial: parseFloat(value); };
+        return {
+            src: src,
+            duration: bg.duration? parseFloat(bg.duration): '',
+            timeline: timeline,
+            speed: bg.speed || 'normal',
+            speedCustom: bg['speed-custom']? parseFloat(bg['speed-custom']): '',
+            easing: bg.easing || '',
+            smooth: number(bg.smooth, 0.085),
+            breathe: number(bg.breathe, 6),
+            preload: bg.preload || 'lazy',
+            reduced: bg['reduced-frame'] || 'poster'
+        };
+    }
+
+    // timeline rows of a Scroll background : the front end maths ( Pixe.scrollVideoRows() of the scroll-video core script )
+    $.pixeScrollVideoRows = function(bg, duration){
+        var core = $.pixeScrollVideoFrame().Pixe;
+        if( !core || !core.scrollVideoRows ) return [];
+        return core.scrollVideoRows($.pixeScrollVideoConfig(bg), duration);
+    }
+
+    // scroll length ( screens ) of every timeline segment + the scene height ( vh )
+    $.pixeScrollVideoLengths = function(bg, duration){
+        var rows = $.pixeScrollVideoRows(bg, duration);
+        var total = 0;
+        var ret = $.map(rows, function(row){ total += row.length; return row.length; });
+
+        duration = parseFloat(duration) || 0;
+        return { segments: ret, total: total, pin: duration? Math.round(100 + total * 100): 0 };
+    }
+
+    // segments of a Scroll background timeline as % of the scene ( start / end ) + a label
+    $.pixeScrollVideoSegments = function(bg, duration){
+        bg = bg? bg: {};
+        var rows = $.pixeScrollVideoRows(bg, duration);
+        var total = 0, run = 0, plays = 0, holds = 0;
+        $.each(rows, function(i, row){ total += row.length; });
+
+        return $.map(rows, function(row, i){
+            var start = total? run / total * 100: 0;
+            run += row.length;
+            var end = total? run / total * 100: 100;
+            var label;
+            if( row.type == 'hold' ){
+                holds++;
+                label = 'Hold ' + holds + ' · ' + ((bg.timeline && bg.timeline[i] && bg.timeline[i].screens)? bg.timeline[i].screens: '1') + ' screens';
+            }else{
+                plays++;
+                label = 'Play ' + plays + ' · ' + Math.round(row.from * 10) / 10 + '–' + Math.round(row.to * 10) / 10 + ' s';
+            }
+            return { type: row.type, seg: row.seg, start: Math.round(start * 10) / 10, end: Math.round(end * 10) / 10, label: label };
+        });
+    }
+
+    // the segment a 'seg-N' reference points at ( the row numbered N, same as Pixe.scrollVideoSegment() ), null when that row is gone
+    $.pixeScrollVideoSegment = function(segments, ref){
+        var match = /^seg-(\d+)$/.exec(ref || '');
+        if( !segments || !match ) return null;
+        return $.grep(segments, function(segment){ return segment.seg == parseInt(match[1]); })[0] || null;
+    }
+
+    // the container whose Scroll background is the scroll track of a node ( Scroll Motion sync, Pro Scroll Counter )
+    // node = data-id or element · nearest = only the closest container ( a Scroll Motion item runs on its own container )
+    // -> { wrapper, bg, segments } or null
+    $.pixeGetWrapperScrollTimeline = function(node, nearest){
+        var $editor = $.pixeScrollVideoFrame().jQuery || $;
+        node = (typeof(node) == 'string')? $editor('[data-id="' + node + '"]').first(): $editor(node);
+
+        var wrapper = node.parent().closest('.pixe-wrapper');
+        while( wrapper.length ){
+            var settings = wrapper.data('settings') || {};
+            var bg = settings['bg-media'] && settings['bg-media'].desktop;
+            if( bg && bg.type == 'scroll' ){
+                return { wrapper: wrapper, bg: bg, segments: $.pixeScrollVideoSegments(bg, bg.duration) };
+            }
+            if( nearest ) break;
+            wrapper = wrapper.parent().closest('.pixe-wrapper');
+        }
+        return null;
+    }
+
+    // Scroll Motion "Sync to timeline" : st = a - lead-in, pt = b ( pause only ), et = b + lead-out · scene = st 0 / et 100
+    $.pixeScrollVideoSyncTriggers = function(motion, bg){
+        if( !motion || !motion.sync || !bg ) return null;
+        if( motion.sync == 'scene' ) return { st: 0, et: 100 };
+        var segment = $.pixeScrollVideoSegment($.pixeScrollVideoSegments(bg, bg.duration), motion.sync);
+        if( !segment ) return null;
+        var leadIn = parseFloat(motion['sync-in']), leadOut = parseFloat(motion['sync-out']);
+        if( isNaN(leadIn) ){ leadIn = 4; }
+        if( isNaN(leadOut) ){ leadOut = 3; }
+        var round = function(v){ return Math.round(Math.min(Math.max(v, 0), 100) * 10) / 10; };
+        return { st: round(segment.start - leadIn), pt: round(segment.end), et: round(segment.end + leadOut) };
+    }
+
+    // Scroll Motion Trigger Position ( st / pt / et ) while synced : hidden, the field keeps the computed % ( the manual value stays saved )
+    // registered as the input 'callback' of a 'pixe-callback' condition on 'sync', slug ( st / pt / et ) = 'callback-data'
+    $.pixeScrollMotionSyncedField = function(input, sync, slug){
+        var data = $.pixeSettingsEdit? $.pixeSettingsEdit.activeData: undefined;
+        var triggers = sync? $.pixeScrollVideoSyncTriggers((data && data['scroll-motion']) || {}, $.pixeScrollVideoSyncContext()): null;
+        var synced = !!(triggers && typeof(triggers[slug]) != 'undefined');
+        var field = input.find('.pixe-range-input input[type="text"]');
+
+        input.toggleClass('pixe-sm-synced', synced).attr('title', synced? 'Set by Sync to Timeline': null);
+        field.prop('readonly', synced);
+        if( synced ){
+            field.val(triggers[slug]);
+            input.data('sm-synced', true);
+        }else if( input.data('sm-synced') ){
+            input.data('sm-synced', false);
+            input.find('.pixe-range-input input[type="hidden"]').trigger('initvalue');
+        }
+        // synced = the trigger comes from the timeline row ( shown in the Sync note ), so the field is hidden
+        return !synced;
+    }
+
+    // container General > Height while the container has a Scroll background : hidden, the timeline sets the height
+    // registered as the input 'callback' of a 'pixe-callback' condition on 'bg-media', 'callback-data' = 'note' : the Height field itself also shows a line that says so
+    $.pixeScrollVideoHeightField = function(input, bgMedia, note){
+        var data = $.pixeSettingsEdit? $.pixeSettingsEdit.activeData: undefined;
+        var bg = (data && data['bg-media'])? data['bg-media'].desktop: null;
+        var scroll = !!(bg && bg.type == 'scroll');
+        if( note ){
+            var line = input.next('.pixe-sv-height-note');
+            if( scroll && !line.length ){
+                line = $('<div class="pixe-input-description pixe-sv-height-note" >Height: set by the Scroll background timeline ( Background › Scroll ).</div>').insertAfter(input);
+            }
+            line.toggle(scroll);
+        }
+        return !scroll;
+    }
+
+    // the Scroll background ( bg-media.desktop ) of the container that is the scroll track of the node being edited
+    $.pixeScrollVideoSyncContext = function(){
+        var data = $.pixeSettingsEdit? $.pixeSettingsEdit.activeData: undefined;
+        if( !data || !data._id ) return null;
+        var timeline = $.pixeGetWrapperScrollTimeline(data._id, true);
+        return timeline? timeline.bg: null;
+    }
+    $.pixeScrollVideoSyncOptions = function(){
+        var bg = $.pixeScrollVideoSyncContext();
+        if( !bg ) return { '': 'Manual (this container has no Scroll background)' };
+        var options = { '': 'Manual', 'scene': 'Whole scene' };
+        $.each($.pixeScrollVideoSegments(bg, bg.duration), function(i, segment){
+            options['seg-' + segment.seg] = segment.label + ' (' + segment.start + '–' + segment.end + '%)';
+        });
+        // synced to a row that was removed : the item uses its own triggers until another row is picked
+        var data = $.pixeSettingsEdit? $.pixeSettingsEdit.activeData: undefined;
+        var current = (data && data['scroll-motion'])? data['scroll-motion'].sync: '';
+        if( current && !options[current] ){ options[current] = 'Row not found (uses the manual triggers)'; }
+        return options;
+    }
+
+    // timeline input ( list of play / hold segments )
+    $.pixeScrollVideoTimelineInput = function(settings){
+        settings = $.extend({ slug: '', value: undefined, playback: {}, duration: 0 }, settings);
+
+        // compact summary in the panel, the rows are edited in a builder popup ( "Edit Timeline" ) so the panel stays short
+        var input = $('<div class="pixe-sv-timeline-input" ></div>');
+        input.attr('data-slug', settings.slug);
+        input.data('value', settings.value);
+
+        var bar = $('<div class="pixe-sv-timeline-bar" ></div>').appendTo(input);
+        var info = $('<div class="pixe-sv-timeline-info" ></div>').appendTo(input);
+        var openButton = $('<div class="pixe-ss-button pixe-grey pixe-full pixe-sv-open" >Edit Timeline</div>').appendTo(input);
+
+        // popup content ( rows )
+        var editor = $('<div class="pixe-sv-timeline-editor" ></div>');
+        var popupBar = $('<div class="pixe-sv-timeline-bar pixe-large" ></div>').appendTo(editor);
+        var popupInfo = $('<div class="pixe-sv-timeline-info" ></div>').appendTo(editor);
+        editor.append('<div class="pixe-input-description" >Play clip = play the video from one time to another (seconds). Hold = keep the frame still for some screens of scrolling while other elements move. No rows = play the whole video.</div>');
+        var list = $('<div class="pixe-sv-timeline-list" ></div>').appendTo(editor);
+        var actions = $('<div class="pixe-sv-timeline-actions" ></div>').appendTo(editor);
+        actions.append('<div class="pixe-ss-button pixe-small pixe-sv-add" data-type="play" >' + $.pixeGetAdminIcon('plus') + 'Play Clip</div>');
+        actions.append('<div class="pixe-ss-button pixe-small pixe-grey pixe-sv-add" data-type="hold" >' + $.pixeGetAdminIcon('plus') + 'Hold</div>');
+
+        var maxTime = settings.duration? Math.ceil(parseFloat(settings.duration) * 10) / 10: 60;
+        // every row keeps its number ( 'seg-N' of Scroll Motion sync / Pro Scroll Counter ) when the rows are sorted,
+        // a new row counts up from the highest one, a row saved without a number ( older data ) gets its position
+        var lastSeg = 0;
+        $.each(settings.value || [], function(i, segment){
+            var seg = (segment && parseInt(segment.seg) > 0)? parseInt(segment.seg): i + 1;
+            lastSeg = Math.max(lastSeg, seg);
+        });
+
+        function getRow(segment, index){
+            segment = segment? segment: {};
+            var isHold = segment.type == 'hold';
+            var row = $('<div class="pixe-sv-timeline-row" ></div>');
+            row.attr('data-type', isHold? 'hold': 'play');
+
+            row.data('sv-seg', parseInt(segment.seg) > 0? parseInt(segment.seg): (index === undefined? ++lastSeg: index + 1));
+            var head = $('<div class="pixe-sv-row-head" ></div>').appendTo(row);
+            head.append('<span class="pixe-sv-drag" data-tip-text="Drag to reorder" ></span>');
+            head.append('<span class="pixe-sv-row-tag" ></span>');
+            head.append('<span class="pixe-sv-row-meta" ></span>');
+            head.append('<span class="pixe-sv-remove" data-tip-text="Remove" >' + $.pixeGetAdminIcon('remove') + '</span>');
+
+            var fields = $('<div class="pixe-sv-row-fields" ></div>').appendTo(row);
+            if( isHold ){
+                $.pixeGetInput('screens', segment.screens, { 'title': 'Length (screens of scrolling)', 'type': 'range-input', 'min': 0, 'max': 100, 'decimal': 1, 'placeholder': '1', 'width': '1-1', 'hide-reset': true }, fields);
+            }else{
+                $.pixeGetInput('from', segment.from, { 'title': 'From', 'type': 'range-input', 'min': 0, 'max': Math.round(maxTime * 10), 'decimal': 1, 'suffix-text': 's', 'placeholder': '0', 'width': '1-3', 'hide-reset': true }, fields);
+                $.pixeGetInput('to', segment.to, { 'title': 'To', 'type': 'range-input', 'min': 0, 'max': Math.round(maxTime * 10), 'decimal': 1, 'suffix-text': 's', 'placeholder': 'end', 'width': '1-3', 'hide-reset': true }, fields);
+                $.pixeGetInput('speed', segment.speed? segment.speed: '', {
+                    'title': 'Speed', 'type': 'combobox', 'with-default': false, 'width': '1-3', 'hide-reset': true,
+                    'options': { '': 'Default', 'slow': 'Slow (more scrolling)', 'normal': 'Normal', 'fast': 'Fast (less scrolling)' }
+                }, fields);
+            }
+            return row;
+        }
+
+        function getValue(){
+            var value = [];
+            list.children('.pixe-sv-timeline-row').each(function(){
+                var segment = { type: $(this).attr('data-type'), seg: String($(this).data('sv-seg')) };
+                $(this).find('.pixe-sv-row-fields [data-slug]').each(function(){
+                    var val = $.pixeGetInputVal($(this));
+                    if( val !== '' && val !== null && val !== undefined ){ segment[$(this).attr('data-slug')] = val; }
+                });
+                value.push(segment);
+            });
+            return value;
+        }
+
+        function drawBar(target, value, lengths){
+            var segments = (value && value.length)? value: [{ type: 'play' }];
+            target.children().trigger('mouseleave');
+            target.empty();
+            for( var i = 0; i < segments.length; i++ ){
+                var share = lengths.total? lengths.segments[i] / lengths.total: 1 / segments.length;
+                var isHold = segments[i].type == 'hold';
+                var part = $('<span class="pixe-sv-seg" ></span>').addClass(isHold? 'pixe-hold': 'pixe-play');
+                part.css('flex-grow', Math.max(share, 0.02));
+                part.attr('data-tip-text', (isHold? 'Hold': 'Play') + ' · ' + Math.round(lengths.segments[i] * 100) + 'vh');
+                target.append(part);
+            }
+        }
+
+        function updateInfo(value){
+            var playback = $.extend({}, settings.playback, { timeline: value });
+            var lengths = $.pixeScrollVideoLengths(playback, settings.duration);
+            var segments = (value && value.length)? value: [{ type: 'play' }];
+            var progress = 0, edges = [];
+            for( var i = 0; i < segments.length - 1; i++ ){
+                progress += lengths.total? lengths.segments[i] / lengths.total: 0;
+                edges.push(Math.round(progress * 100) + '%');
+            }
+
+            drawBar(bar, value, lengths);
+            drawBar(popupBar, value, lengths);
+
+            var text = (value && value.length)? value.length + (value.length == 1? ' row': ' rows'): 'Whole video';
+            if( lengths.pin ){ text += ' · scene height ' + lengths.pin.toLocaleString() + 'vh'; }
+            if( edges.length ){ text += ' · rows change at ' + edges.join(' · ') + ' of the scene'; }
+            var noLength = !settings.duration && $.pixeScrollVideoUrl && $.pixeScrollVideoUrl(settings.playback, '');
+            if( !settings.duration ){ text += noLength? ' · ⚠ can\'t read the video length ( a URL on another host needs CORS, or upload the file ), so the scene height can\'t be set': ' · upload the desktop video to see the lengths'; }
+            info.text(text).toggleClass('pixe-sv-warn-text', !!noLength);
+            popupInfo.text(text).toggleClass('pixe-sv-warn-text', !!noLength);
+
+            // row labels : Play 1 / Hold 1 ... + scroll length, a play row's empty From / To show the time it really uses
+            var count = { play: 0, hold: 0 };
+            var duration = parseFloat(settings.duration) || 0;
+            var rows = $.pixeScrollVideoRows(playback, settings.duration);
+            list.children('.pixe-sv-timeline-row').each(function(index){
+                var type = $(this).attr('data-type');
+                count[type]++;
+                if( type == 'play' && rows[index] ){
+                    // the visible field of the range-input ( the slug is on its hidden input )
+                    $(this).find('[data-slug="from"]').siblings('input[type="text"]').attr('placeholder', Math.round(rows[index].from * 10) / 10);
+                    $(this).find('[data-slug="to"]').siblings('input[type="text"]').attr('placeholder', duration? Math.round(duration * 10) / 10: 'end');
+                }
+                $(this).find('.pixe-sv-row-tag').text((type == 'hold'? 'Hold ': 'Play ') + count[type]);
+                // unknown until the video length is read ( a play row without "to" runs to the end )
+                $(this).find('.pixe-sv-row-meta').text(lengths.segments[index]? Math.round(lengths.segments[index] * 100) + 'vh of scrolling': '—');
+            });
+        }
+
+        if( settings.value && settings.value.length ){
+            $.each(settings.value, function(i, segment){ list.append(getRow(segment, i)); });
+        }
+        updateInfo(settings.value);
+
+        // drag to reorder ( jQuery UI sortable, as the navigator )
+        if( list.sortable ){
+            list.sortable({
+                handle: '.pixe-sv-drag',
+                axis: 'y',
+                opacity: 0.8,
+                placeholder: 'pixe-sortable-placeholder',
+                start: function(e, ui){ ui.item.find('[data-tip-text]').trigger('mouseleave'); },
+                update: function(){ update(); }
+            });
+        }
+
+        function update(){
+            var value = getValue();
+            updateInfo(value);
+            input.data('value', value).trigger('change');
+        }
+
+        editor.on('click', '.pixe-sv-add', function(){
+            list.append(getRow({ type: $(this).attr('data-type') }));
+            update();
+        });
+        editor.on('click', '.pixe-sv-remove', function(){
+            $(this).trigger('mouseleave');
+            $(this).closest('.pixe-sv-timeline-row').remove();
+            update();
+        });
+        editor.on('change', '[data-slug]', function(e){
+            e.stopPropagation();
+            update();
+        });
+        editor.on('input', '[data-slug]', function(e){ e.stopPropagation(); });
+
+        // builder popup ( same look as the other settings popups )
+        var popup;
+        openButton.on('click', function(){
+            // a click on the button while open closes the popup ( click outside ) - don't reopen it
+            if( openButton.hasClass('pixe-target-close') ){ openButton.removeClass('pixe-target-close'); return; }
+            if( popup ){ popup.close(); return; }
+
+            var content = $('<div class="pixe-sselector pixe-box-sizing pixe-sv-timeline-popup-content" ></div>');
+            var head = $('<div class="pixe-sselector-head" ><div class="pixe-text" >Timeline</div></div>').appendTo(content);
+            head.append('<div class="pixe-close" >' + $.pixeGetAdminIcon('cancel') + '</div>');
+            $('<div class="pixe-sselector-options pixe-scrollbar" ></div>').append(editor).appendTo(content);
+            var foot = $('<div class="pixe-sv-timeline-foot" ><div class="pixe-ss-button pixe-sv-done" >Done</div></div>').appendTo(content);
+
+            var panel = openButton.closest('.pixe-popup');
+            if( !panel.length ){ panel = openButton.closest('.pixe-sselector-options, .pixe-sselector, .pixe-input-wrap'); }
+            popup = new $.pixePopup({
+                content: content,
+                target: openButton,
+                targetArea: panel.length? panel: undefined,
+                targetAreaPos: ['left', 'right'],
+                targetPointer: true,
+                position: 'left',
+                style: 'pixe-style-selector-popup pixe-sv-timeline-popup',
+                closeOnMediaSelection: false,
+                onClose: function(){
+                    editor.find('[data-tip-text]').trigger('mouseleave');
+                    editor.detach();
+                    $(document).off('keydown.svtimeline');
+                    popup = null;
+                }
+            });
+            content.pixeDraggable({ handlerClass: '.pixe-sselector-head', frameSelector: '.pixe-popup' });
+
+            head.on('click', '.pixe-close', function(){ popup.close(); });
+            foot.on('click', '.pixe-sv-done', function(){ popup.close(); });
+            $(document).on('keydown.svtimeline', function(e){ if( e.key === 'Escape' && popup ){ popup.close(); } });
+        });
+
+        return input;
+    }
+
+    // wrapper background > Scroll tab ( source + playback in one object, bg-media.desktop )
+    // per-device fields of the Scroll background : one full-width field at a time, switched with the device selector
+    // ( local switch only - the Scroll settings live in the desktop background, so the builder viewport is not changed )
+    $.pixeScrollVideoDeviceField = function(device){
+        return function(input){ input.attr('data-sv-device', device); };
+    };
+    $.pixeScrollVideoDeviceHead = function(title){
+        return function(){
+            return '<div class="pixe-sv-device-head" ><label>' + title + '</label>' + $.pixeDeviceSelector('desktop') + '</div>';
+        };
+    };
+    $.pixeScrollVideoDeviceSwitch = function(input){
+        input.on('click', '[data-device]', function(e){
+            e.stopPropagation();
+            var device = $(this).attr('data-device');
+            var options = input.closest('.pixe-sselector-options');
+            options.removeClass('pixe-sv-device-desktop pixe-sv-device-tablet pixe-sv-device-mobile').addClass('pixe-sv-device-' + device);
+            options.find('.pixe-sv-device-head [data-device]').removeClass('pixe-active');
+            options.find('.pixe-sv-device-head [data-device="' + device + '"]').addClass('pixe-active');
+        });
+    };
+
+    $.pixeStyleSelectorOption['container-bg-scroll'] = {
+        'options': {
+            'description': {
+                'type': 'description',
+                'description': 'Scroll down plays the video, scroll up rewinds it. Add Hold rows in the Timeline to pause while your content appears. <a class="pixe-link" target="_blank" rel="noopener" href="https://docs.pixebuilder.com/scroll-video/" >Learn more</a>'
+            },
+            'sv-files-head': { 'type': 'html', 'html': $.pixeScrollVideoDeviceHead('Video & Poster'), 'event': $.pixeScrollVideoDeviceSwitch },
+            'video': { 'title': 'Video (MP4) - required', 'type': 'upload', 'media-type': 'video', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('desktop') },
+            'video-url': { 'title': 'Or Video URL', 'type': 'text', 'placeholder': 'https://', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('desktop') },
+            'tablet-video-note': { 'type': 'description', 'description': 'Optional - leave empty to use the desktop video on tablets.', 'event': $.pixeScrollVideoDeviceField('tablet') },
+            'tablet-video': { 'title': 'Tablet Video (MP4)', 'type': 'upload', 'media-type': 'video', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('tablet') },
+            'tablet-video-url': { 'title': 'Or Tablet Video URL', 'type': 'text', 'placeholder': 'https://', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('tablet') },
+            'mobile-video-note': { 'type': 'description', 'description': 'Optional - leave empty to use the tablet ( or desktop ) video on phones. A portrait video works here.', 'event': $.pixeScrollVideoDeviceField('mobile') },
+            'mobile-video': { 'title': 'Mobile Video (MP4)', 'type': 'upload', 'media-type': 'video', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('mobile') },
+            'mobile-video-url': { 'title': 'Or Mobile Video URL', 'type': 'text', 'placeholder': 'https://', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('mobile') },
+            'poster': { 'title': 'Poster (shown while loading)', 'type': 'upload', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('desktop') },
+            'tablet-poster': { 'title': 'Tablet Poster', 'type': 'upload', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('tablet') },
+            'mobile-poster': { 'title': 'Mobile Poster', 'type': 'upload', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('mobile') },
+            'timeline': { 'title': 'Timeline', 'type': 'scroll-video-timeline', 'width': '1-1' },
+            'speed': {
+                'title': 'Playback Speed',
+                'type': 'combobox',
+                'with-default': false,
+                'options': {
+                    '': 'Normal',
+                    'slow': 'Slow (more scrolling)',
+                    'fast': 'Fast (less scrolling)',
+                    'custom': 'Custom'
+                },
+                'width': '1-1'
+            },
+            'speed-custom': { 'title': 'Screens of Scrolling per Second of Video', 'type': 'range-input', 'min': 10, 'max': 300, 'decimal': 2, 'placeholder': '0.5', 'width': '1-1', 'condition': { 'speed': 'custom' } },
+            'smooth': { 'title': 'Smoothing', 'type': 'range-input', 'min': 0, 'max': 1000, 'decimal': 3, 'placeholder': '0.085', 'width': '1-2' },
+            'breathe': { 'title': 'Hold Zoom', 'type': 'range-input', 'min': 0, 'max': 100, 'decimal': 1, 'suffix-text': '%', 'placeholder': '6', 'width': '1-2' },
+            'smooth-note': { 'type': 'description', 'description': 'Smoothing: smaller = softer glide after the scroll (0.05 soft, 0.2 quick) · 0 = no smoothing. Hold Zoom: a slow push-in while a Hold row keeps the frame still · 0 = off.' },
+            'preload': {
+                'title': 'Loading',
+                'type': 'combobox',
+                'with-default': false,
+                'options': { '': 'Lazy (when close to the screen)', 'eager': 'Eager (top of the page)' },
+                'width': '1-2'
+            },
+            'reduced-frame': {
+                'title': 'Reduced Motion Shows',
+                'type': 'combobox',
+                'with-default': false,
+                'options': { '': 'Poster', 'first': 'First Frame', 'last': 'Last Frame' },
+                'width': '1-2'
+            },
+            'sv-overlay-head': { 'type': 'html', 'html': $.pixeScrollVideoDeviceHead('Overlay'), 'event': $.pixeScrollVideoDeviceSwitch },
+            'overlay-color': { 'title': 'Color or Gradient (over the video)', 'type': 'colordisplay', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('desktop') },
+            'tablet-overlay-color': { 'title': 'Tablet Color (empty = desktop)', 'type': 'colordisplay', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('tablet') },
+            'mobile-overlay-color': { 'title': 'Mobile Color (empty = tablet)', 'type': 'colordisplay', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('mobile') },
+            'pos-x': { 'title': 'Focal Point X', 'type': 'range-input', 'range': { '%': { min: 0, max: 100 } }, 'placeholder': '50', 'width': '1-2' },
+            'pos-y': { 'title': 'Focal Point Y', 'type': 'range-input', 'range': { '%': { min: 0, max: 100 } }, 'placeholder': '50', 'width': '1-2' },
+            'alt': { 'title': 'Alt Text (screen readers)', 'type': 'text', 'width': '1-1' }
+        }
+    };
 })(jQuery);

@@ -61,7 +61,21 @@
             $ret .= pixe_get_data_atts($content_atts);
             $ret .= ' >';
             $ret .= pixe_get_shape_divider($settings);
+            // a Scroll background is the scroll track of the items inside ( e.g. the Pro Scroll Counter start value )
+            $scroll_background = (!empty($settings['bg-media']['desktop']['type']) && $settings['bg-media']['desktop']['type'] == 'scroll')? $settings['bg-media']['desktop']: null;
+            if( $scroll_background ){
+                $parent_scroll_background = isset($GLOBALS['pixe_scroll_background'])? $GLOBALS['pixe_scroll_background']: null;
+                $GLOBALS['pixe_scroll_background'] = $scroll_background;
+            }
             $ret .= empty($settings['_elements'])? '': pixe_get_builder_content($settings['_elements']);
+            // wrapper end : back to the outer Scroll background, or none
+            if( $scroll_background ){
+                if( $parent_scroll_background === null ){
+                    unset($GLOBALS['pixe_scroll_background']);
+                }else{
+                    $GLOBALS['pixe_scroll_background'] = $parent_scroll_background;
+                }
+            }
             $ret .= '</div>'; // pixe-wrapper-content
 
             if( !empty($settings['wrapper-link']) ){

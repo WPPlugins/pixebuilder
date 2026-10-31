@@ -26,7 +26,7 @@
         static function render_content($settings){
             
             // get variables
-            $tag = !empty($settings['text-tag']) && in_array($settings['text-tag'], array('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span'), true)? $settings['text-tag']: 'div';
+            $tag = pixe_validate_html_tag($settings['text-tag'] ?? '', 'div');
 
             $atts = array();
             if( !empty($settings['text-typo']['preset']) ){

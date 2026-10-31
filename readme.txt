@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, visual editor
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.5
+Stable tag: 1.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -223,6 +223,22 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.2.0 =
+* New: Scroll Video background with per-device files, timeline holds and speed
+* New: Background Media Static / Scroll switch for containers
+* New: Column Extend Background gets an Extend Width option with a Compact step table
+* New: Scroll Motion Sync to timeline for layers in a Scroll background container
+* Improvement: Popup close control is keyboard accessible
+* Improvement: Security hardening for imported content, builder post meta, Mailchimp / ActiveCampaign, sanitizer and lightGallery
+* Improvement: Prebuilt import downloads media over https only
+* Improvement: DOMPurify updated to 3.4.17
+* Fix: Settings panels not opening
+* Fix: Undo / Redo cached values
+* Fix: Flipbox drag & drop in the editor
+* Fix: Post Categories wrap onto new lines instead of overflowing
+* Fix: rgb() / hsl() text colours are kept
+* Fix: Empty column with a background uses its own phone height
+
 = 1.1.5 =
 * New: Default container side padding (40 / 30 / 20 px on desktop / tablet / mobile) keeps content off the screen edge. Enter 0 to turn it off
 * New: Prebuilt site import sets the WooCommerce shop page and shop template
@@ -308,8 +324,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.1.5 =
-Security hardening, default container side padding and better prebuilt site import. Recommended for all users.
+= 1.2.0 =
+Scroll Video background, new Background Media and column options, security hardening and bug fixes. Recommended for all users.
 
 == Third Party / External Services ==
 

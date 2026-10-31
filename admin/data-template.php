@@ -978,13 +978,14 @@
     function pixe_copy_templates($templates){
         $templates_data = array();
 
-        if( !empty($templates) ){
+        if( is_array($templates) && !empty($templates) ){
             foreach($templates as $template){
                 if( !is_array($template) ) continue;
+                if( !is_string($template['pixe_type'] ?? null) || !is_string($template['title'] ?? null) || !is_string($template['pixe_subtype'] ?? '') || !is_string($template['style'] ?? '') ) continue;
 
                 if( !empty($template['pixe_type']) && !empty($template['title']) ){
                     $content = empty($template['content'])? array(): $template['content'];
-                    if( !is_array($content) ) $content = json_decode($content, true);
+                    if( is_string($content) ) $content = json_decode($content, true);
                     if( !is_array($content) ) continue;
                     array_walk_recursive($content, 'pixe_sanitize_builder_data');
                     
@@ -993,7 +994,7 @@
                     $template['style'] = empty($template['style'])? '': sanitize_textarea_field($template['style']);
                     foreach( array('settings', 'dependency') as $field ){
                         $value = empty($template[$field])? array(): $template[$field];
-                        if( !is_array($value) ) $value = json_decode($value, true);
+                        if( is_string($value) ) $value = json_decode($value, true);
                         $template[$field] = wp_json_encode(is_array($value)? map_deep($value, 'sanitize_textarea_field'): array());
                     }
                     $template_id = pixe_copy_template($template);

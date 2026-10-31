@@ -153,11 +153,7 @@
                     $.pixeEditor.changeViewport(e.data.action);
                     break;
                 case 'preview':
-                    if( e.data.value ){
-                        $(document.body).addClass('pixe-preview');
-                    }else{
-                        $(document.body).removeClass('pixe-preview');
-                    }
+                    $.pixeEditor.setPreview(e.data.value);
                     break;
                 case 'addNew':
                     if( e.data.value ){
@@ -255,8 +251,7 @@
                         }else{
                             item = $('[data-id="' + e.data.value._id + '"]');
                             if( item.length ){
-                                window.pixeEditTarget = item;
-                                window.pixeEditHistory = undefined;
+                                $.pixeEditor.markEditTarget(item);
                             }
                         }
                         if( item.length ){
@@ -1001,8 +996,16 @@
         },
 
         // update settings on side panel
+        // the element being edited ( empty = none ) : edit target with a new edit history, and the pixe-edit-target class
+        // ( e.g. so editor-only labels can step aside )
+        markEditTarget: function(item){
+            window.pixeEditTarget = (item && item.length)? item: undefined;
+            window.pixeEditHistory = undefined;
+            $('.pixe-edit-target').removeClass('pixe-edit-target');
+            if( window.pixeEditTarget ){ item.addClass('pixe-edit-target'); }
+        },
         clearEditTarget: function(resetPanel = true){
-            window.pixeEditTarget = undefined;
+            $.pixeEditor.markEditTarget();
             
             if( resetPanel ){
                 $.pixeEditor.setParentStatus({
@@ -1012,8 +1015,7 @@
         },
         setEditTarget: function(item, activeTab, isOpenPanel = true){
             if( !window.pixeEditTarget || !window.pixeEditTarget.is(item) ){
-                window.pixeEditTarget = item;
-                window.pixeEditHistory = undefined;
+                $.pixeEditor.markEditTarget(item);
             }
 
             $.pixeEditor.setParentStatus({
@@ -1021,6 +1023,22 @@
                 value: item.data('settings'),
                 activeTab: activeTab,
                 isOpenPanel: isOpenPanel
+            });
+        },
+
+        // editor Preview ( builder eye button ) : body.pixe-preview, then every preview callback with ( true / false )
+        // ( e.g. a Scroll background runs its front end behaviour while Preview is on )
+        previewCallbacks: [],
+        addPreviewCallback: function(callback){
+            $.pixeEditor.previewCallbacks.push(callback);
+        },
+        setPreview: function(on){
+            on = !!on;
+            if( on == $(document.body).hasClass('pixe-preview') ) return;
+
+            $(document.body).toggleClass('pixe-preview', on);
+            $.each($.pixeEditor.previewCallbacks, function(i, callback){
+                try{ callback(on); }catch(e){ console.error('PixeBuilder preview callback failed:', e); }
             });
         },
 

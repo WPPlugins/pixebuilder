@@ -1783,7 +1783,7 @@
             switch(type){
                 case 'bg-media':
                     var ss = new $.pixeStyleSelector(ssSettings);
-                    ss.bgMediaOption(container);
+                    ss.bgMediaMode(container, true);
                     break;
                 case 'gallery':
                     if( settings['gallery-filter'] ){
@@ -2216,7 +2216,7 @@
                     }else{
                         element.data('value', [{ _type: 'block-dragging', type: block['content-type'], ID: block.id }]);
                     }
-                    element.append('<label>' + block.title + '</label>');
+                    element.append($('<label></label>').text(block.title));
                     elements.append(element);
                 }
             }else{
@@ -2487,9 +2487,15 @@
             var search = $.pixeBuilderSearchBox('Search Elements');
             search.appendTo(container);
 
+            // Scroll Video is not an element ( it is a container background ), point a search for it there
+            var scrollVideoHint = $('<div class="pixe-input-description pixe-search-hint" >Scroll Video lives in a container: select the container, open its Background and switch it to Scroll.</div>');
+            scrollVideoHint.insertAfter(search).hide();
+
             search.on('input change', 'input', function(){
                 var text = $(this).val().toLowerCase();
                 var elements = search.siblings('.pixe-elements');
+                var term = $.trim(text);
+                scrollVideoHint.toggle(term.length >= 3 && ('scroll video'.indexOf(term) >= 0 || term.indexOf('video') >= 0 || term.indexOf('sequence') >= 0));
 
                 elements.each(function(){
                     if( !text ){

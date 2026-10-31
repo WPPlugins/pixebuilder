@@ -31,6 +31,9 @@
             if( !empty($settings['mobile-extend-background']) ){
                 $extra_class .= ' pixe-mbgext-' . $settings['mobile-extend-background'];
             }
+            if( !empty($settings['extend-width']) ){
+                $extra_class .= ' pixe-bgext-' . $settings['extend-width'];
+            }
 
             // query subtype    
             if( !empty($settings['_subtype']) && $settings['_subtype'] == 'query' ){

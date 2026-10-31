@@ -633,15 +633,46 @@ Pixe.lightGallery = function(container){
     if( typeof(lgZoom) != 'undefined' ){ lgPlugins.push(lgZoom); }
     if( typeof(lgThumbnail) != 'undefined' ){ lgPlugins.push(lgThumbnail); }
     
+    // lightGallery builds its markup by string concatenation, so escape what it reads from the page
+    // (other item options can only come from data-*, which are removed below)
+    function escUrl(url){ return url.replace(/["'<>\s]/g, encodeURIComponent); }
+    function escItems(lg){
+        if( !lg || !lg.galleryItems ) return;
+        lg.galleryItems.forEach(function(item){
+            if( typeof(item.alt) == 'string' ){
+                item.alt = item.alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            }
+            ['src', 'thumb'].forEach(function(key){
+                if( typeof(item[key]) == 'string' ) item[key] = escUrl(item[key]);
+            });
+        });
+    }
+
     var groups = [];
     container.querySelectorAll('.pixe-lightbox').forEach(function(link){
         if( link.getAttribute('data-lg-id') ) return;
+
+        // Only web URLs (including relative URLs and fragments) may enter the lightbox.
+        if( !link.getAttribute('href') || ['http:', 'https:'].indexOf(link.protocol) === -1 ){
+            link.removeAttribute('href');
+            link.classList.remove('pixe-lightbox');
+            return;
+        }
+
+        // every data-* attribute becomes a lightGallery item option (data-sub-html is raw HTML), keep only ours
+        // (lightbox group + the button / typography preset styles of the Button and Link elements)
+        var keepAtts = ['data-lightbox-group', 'data-button-preset', 'data-typo-preset'];
+        Array.prototype.slice.call(link.attributes).forEach(function(attr){
+            if( attr.name.indexOf('data-') === 0 && keepAtts.indexOf(attr.name) === -1 ){
+                link.removeAttribute(attr.name);
+            }
+        });
         
         // convert video file data
         var href = link.getAttribute('href');
         if( href && href.endsWith('.mp4') ){
             link.setAttribute('data-video', JSON.stringify({
-                source: [{src: href, type: "video/mp4"}],
+                source: [{src: escUrl(href), type: "video/mp4"}],
                 attributes: {preload: false, playsinline: true, controls: true, muted: false}
             }));
             link.removeAttribute('href');
@@ -657,28 +688,30 @@ Pixe.lightGallery = function(container){
 
         // individual image
         }else{
-            lightGallery(link, {
+            escItems(lightGallery(link, {
                 selector: 'this',
                 plugins: lgPlugins,
                 zoomFromOrigin: false,
                 download: false,
+                getCaptionFromTitleOrAlt: false,
                 mobileSettings: {
                     showCloseIcon: true
                 }
-            });
+            }));
         }
     });
 
     // group images
     for( var i in groups ){
-        lightGallery(container, {
+        escItems(lightGallery(container, {
             selector: '.pixe-lightbox[data-lightbox-group="' + groups[i] + '"]',
             plugins: lgPlugins,
             zoomFromOrigin: false,
+            getCaptionFromTitleOrAlt: false,
             mobileSettings: {
                 showCloseIcon: true
             }
-        });
+        }));
     }
 };
 Pixe.gLightbox = function(container){

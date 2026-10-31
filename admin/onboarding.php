@@ -16,7 +16,7 @@
 
     // 2-minute tutorial link
     function pixe_tutorial_url(){
-        return apply_filters('pixe_tutorial_url', 'https://www.youtube.com/watch?v=eGdsvyyD96g&list=PL4yAoI6rgxgNoZ5p3pjNnCw3-PU4mFfXx');
+        return apply_filters('pixe_tutorial_url', 'https://www.youtube.com/watch?v=OZnkhgIfWiw&list=PL4yAoI6rgxgNoZ5p3pjNnCw3-PU4mFfXx');
     }
 
     // allow site owners to turn the checklist off
@@ -579,7 +579,7 @@
 <a class="pixe-onboarding-tutorial" href="<?php echo esc_url(pixe_tutorial_url()); ?>" target="_blank" rel="noopener noreferrer" >
     <span class="pixe-icon" ><?php echo pixe_onboarding_icon('play', '#1F1BA5'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static svg ?></span>
     <span class="pixe-head-text" ><?php esc_html_e('Watch the 2-minute tutorial', 'pixebuilder'); ?></span>
-    <span class="pixe-tail-text" ><?php esc_html_e('2:14 · Basics and the structure tree', 'pixebuilder'); ?></span>
+    <span class="pixe-tail-text" ><?php esc_html_e('1:38 · Install and publish your first page', 'pixebuilder'); ?></span>
 </a>
 <?php
         return ob_get_clean();
@@ -905,7 +905,7 @@
         <div class="pixe-onboarding-compact-foot" >
             <a href="<?php echo esc_url(pixe_tutorial_url()); ?>" target="_blank" rel="noopener noreferrer" >
                 <?php echo pixe_onboarding_icon('play', '#1F1BA5'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static svg ?>
-                <?php esc_html_e('Watch the 2-minute tutorial (2:14)', 'pixebuilder'); ?>
+                <?php esc_html_e('Watch the 2-minute tutorial (1:38)', 'pixebuilder'); ?>
             </a>
             <a href="<?php echo esc_url(pixe_onboarding_getting_started_url()); ?>" >
                 <?php echo pixe_onboarding_icon('arrow', '#B2DF20'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static svg ?>

@@ -138,6 +138,10 @@
 
         $theme_recommendation = true;
         if( isset($_GET['theme-recommendation']) ){
+            if( !current_user_can('manage_options') ){
+                wp_die(esc_html__('Sorry, you are not allowed to do this.', 'pixebuilder'));
+            }
+            check_admin_referer('pixe-dismiss-theme-recommendation');
             $theme_recommendation = false;
             update_option('pixe-disable-theme-recommendation', 1, false);
         }else{
@@ -294,7 +298,7 @@
                     </a>
                 </div>
             </div>
-            <a class="pixe-close" href="<?php echo esc_attr(add_query_arg(array('theme-recommendation' => '0'))); ?>" >
+            <a class="pixe-close" href="<?php echo esc_url(wp_nonce_url(add_query_arg(array('theme-recommendation' => '0')), 'pixe-dismiss-theme-recommendation')); ?>" >
                 <svg width="12" height="12" viewBox="0 0 12 12" ><path d="M0.583984 0.583496L10.584 10.5835M10.584 0.583496L0.583984 10.5835" stroke="#8A88A0" stroke-width="1.16667" stroke-linecap="round"/></svg>
             </a>
         </div>

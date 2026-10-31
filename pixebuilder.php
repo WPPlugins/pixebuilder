@@ -3,7 +3,7 @@
 	Plugin Name: PixeBuilder
 	Plugin URI: https://pixebuilder.com
 	Description: Advanced page builder
-	Version: 1.1.5
+	Version: 1.2.0
 	Author: PixeBuilder
 	Author URI: https://pixebuilder.com/about-us/
 	License: GPLv3
@@ -14,7 +14,7 @@
 	if( !defined( 'ABSPATH' ) ) exit;
 
 	// define necessary variable for the site.
-	define('PIXE_VERSION', '1.1.5');
+	define('PIXE_VERSION', '1.2.0');
 	define('PIXE_URL', plugins_url('', __FILE__));
 	define('PIXE_LOCAL_URL', dirname(__FILE__));
 	define('PIXE_PRICING_URL', 'https://pixebuilder.com/pricing');
@@ -96,6 +96,11 @@
 			pixe_autoload_directory(PIXE_LOCAL_URL . '/include/element/woocommerce-item');
 			pixe_autoload_directory(PIXE_LOCAL_URL . '/include/element/woocommerce-single');
 		}
+	}
+
+	register_deactivation_hook(__FILE__, 'pixe_clear_daily_request');
+	function pixe_clear_daily_request(){
+		wp_clear_scheduled_hook('pixe_daily_request_event');
 	}
 
 	// on plugin acitvation
@@ -198,7 +203,9 @@
                         break;
 
                     case 'svg':
-                        $mimes['svg'] = 'image/svg+xml';
+                        if( current_user_can('upload_files') && current_user_can('unfiltered_html') ){
+                            $mimes['svg'] = 'image/svg+xml';
+                        }
                         break;
                 }
             }

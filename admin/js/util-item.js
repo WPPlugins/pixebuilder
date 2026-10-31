@@ -444,12 +444,16 @@
         background.removeClass('pixe-has-tablet pixe-has-mobile');
 
         if( updateMedia ){ background.empty(); }
-        if( !media ) return;
+        if( !media ){
+            if( $.pixeScrollVideoEditorLayers ){ $.pixeScrollVideoEditorLayers(item, false); }
+            return;
+        }
 
         // variable
         var css = '', tabletCss = '', mobileCss = '';
         var hasParallax = false;
         var hasVideo = false;
+        var hasScroll = false;
 
         // get bg for each devices
         var devices = {
@@ -489,6 +493,12 @@
                 hasVideo = true;
             }else if( media[slug].type == 'map' ){
                 bg = $.pixeGetBackgroundMap(bgClass, media[slug]);
+            }else if( media[slug].type == 'scroll' && slug == 'desktop' && $.pixeGetBackgroundScroll && $.pixeScrollVideoUrl(media[slug], '') ){
+                bg = $.pixeGetBackgroundScroll(bgClass, media[slug], item, updateMedia);
+                deviceCss = $.pixeGetBackgroundScrollCss(id, media[slug]);
+                tabletCss += $.pixeGetBackgroundScrollCss(id, media[slug], 'tablet-');
+                mobileCss += $.pixeGetBackgroundScrollCss(id, media[slug], 'mobile-');
+                hasScroll = true;
             }else if( media[slug].type == 'none' ){
                 if( slug == 'tablet' ){
                     background.addClass('pixe-has-tablet');
@@ -525,6 +535,12 @@
             }
         }
 
+        // Scroll background with a tablet / mobile Image / Video / None override : no scene height on that device
+        if( hasScroll && $.pixeGetBackgroundScrollResetCss ){
+            if( media['tablet'] && media['tablet'].type != 'scroll' ){ tabletCss += $.pixeGetBackgroundScrollResetCss(id, settings, 'tablet-'); }
+            if( media['mobile'] && media['mobile'].type != 'scroll' ){ mobileCss += $.pixeGetBackgroundScrollResetCss(id, settings, 'mobile-'); }
+        }
+
         // background style
         $.pixeAddCss(item, 'bg-media', css);
         $.pixeAddCss(item, 'bg-media', tabletCss, 'tablet');
@@ -532,6 +548,9 @@
 
         // dependency
         $.pixeAddDependency(item, 'video-js', hasVideo);
+        $.pixeAddDependency(item, 'scroll-video', hasScroll);
+        background.toggleClass('pixe-has-scroll', hasScroll);
+        if( $.pixeScrollVideoEditorLayers ){ $.pixeScrollVideoEditorLayers(item, hasScroll); }
         $.pixeAddDependency(item, 'bg-parallax', hasParallax);
     }
     $.pixeGetBackgroundMap = function(className, settings){
