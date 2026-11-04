@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,11 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.2.2 =
+* New: Image overlay icon Background, Padding and Border Radius (per device and hover)
+* Fix: Image overlay link icon no longer disappears after editing another option
+* Fix: Undo / Redo of an image overlay option
+
 = 1.2.1 =
 * New: Background Media Overlay colour (solid, gradient, radial) over the image or video of containers and columns
 * Improvement: Editor focus state and overlapping areas
@@ -333,8 +338,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-New Background Media Overlay colour for containers and columns, plus editor UX fixes.
+= 1.2.2 =
+New image overlay icon styling and editor fixes.
 
 == Third Party / External Services ==
 

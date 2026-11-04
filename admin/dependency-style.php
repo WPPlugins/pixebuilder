@@ -125,7 +125,7 @@ svg.pixe-svg-glyph.pixe-svg-pending{ width: 1em; height: 1em; }
 .pixe-overlay-content .pixe-icon,
 .pixe-overlay-content .pixe-title,
 .pixe-overlay-content .pixe-caption,
-.pixe-overlay-content .pixe-description{ max-width: 100%; transition: color 300ms, opacity 300ms, transform 300ms, margin 300ms; }
+.pixe-overlay-content .pixe-description{ max-width: 100%; transition: color 300ms, opacity 300ms, transform 300ms, margin 300ms, background 300ms, padding 300ms, border-radius 300ms; }
 .pixe-overlay-content .pixe-icon.pixe-type-svg{ width: 25px; margin-bottom: 10px; }
 .pixe-divider{ transition: border 300ms, background 300ms; }
 .pixe-sep.pixe-divider{ height: 13px; border-left-width: 1px; border-style: solid; }

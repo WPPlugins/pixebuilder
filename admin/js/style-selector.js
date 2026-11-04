@@ -3712,6 +3712,19 @@
                             'range': 'font-size',
                             'width': '1-2'
                         },
+                        'icon-background': {
+                            'title': 'Background',
+                            'type': 'colordisplay',
+                            'width': '1-2'
+                        },
+                        'icon-padding': {
+                            'title': 'Padding',
+                            'type': 'padding'
+                        },
+                        'icon-radius': {
+                            'title': 'Border Radius',
+                            'type': 'border-radius'
+                        },
                     }
                 },
             }

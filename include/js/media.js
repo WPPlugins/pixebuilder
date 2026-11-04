@@ -81,6 +81,7 @@
 
     // image overlay
     $.pixeIsImageOverlayChanged = function(type){
+        if( !type ) return true; // undo / redo restores the whole overlay object
         if( type.indexOf('enable-title') >= 0 || type.indexOf('enable-caption') >= 0 || type.indexOf('enable-description') >= 0 ||
             type.indexOf('enable-icon') >= 0 || type == 'icon-position' || type == 'image-icon' || type == 'video-icon' || type == 'link-icon' ){
             return true;
@@ -272,12 +273,18 @@
             }
             if( overlayAtts['icon'] ){
                 if( overlay[device + 'enable-icon'] ){
+                    // padding is added around the icon width, not taken from it
+                    var iconPadding = $.pixeGetCss('padding', overlay[device + 'icon-padding']) || $.pixeGetCss('padding', overlay[device + 'icon-padding-hover']);
                     ret += $.pixeSetCss(id + ' .pixe-image .pixe-icon', {
                         'display': 'block',
                         'color': overlay[device + 'icon-color'],
                         'fill': overlay[device + 'icon-color'],
                         'font-size': overlay[device + 'icon-width'],
                         'margin-bottom': overlay[device + 'icon-bottom-margin'],
+                        'background': overlay[device + 'icon-background'],
+                        'padding': overlay[device + 'icon-padding'],
+                        'box-sizing': (iconPadding? 'content-box': ''),
+                        'border-radius': overlay[device + 'icon-radius'],
                         'transition-delay': ((overlay['icon-position'] == 'bottom' && delay)? delay + 'ms': '')
                     });
                     ret += $.pixeSetCss(id + ' .pixe-image .pixe-icon.pixe-type-image, ' + id + ' .pixe-image .pixe-icon.pixe-type-svg', {
@@ -287,7 +294,10 @@
                         'color': overlay[device + 'icon-color-hover'],
                         'fill': overlay[device + 'icon-color-hover'],
                         'font-size': overlay[device + 'icon-width-hover'],
-                        'margin-bottom': overlay[device + 'icon-bottom-margin-hover']
+                        'margin-bottom': overlay[device + 'icon-bottom-margin-hover'],
+                        'background': overlay[device + 'icon-background-hover'],
+                        'padding': overlay[device + 'icon-padding-hover'],
+                        'border-radius': overlay[device + 'icon-radius-hover']
                     });
                     ret += $.pixeSetCss(id + ' .pixe-image:hover .pixe-icon.pixe-type-image, ' + id + ' .pixe-image:hover .pixe-icon.pixe-type-svg', {
                         'width': overlay[device + 'icon-width-hover'],
@@ -943,6 +953,9 @@
         var settings = item.data('settings');
         var renderHtml = false; 
 
+        // the settings panel sends back its own copy of the settings, which has no overlay-atts
+        $.pixeSetImageOverlayAtts(item, settings['overlay']);
+
         switch(type){
             case 'item':
                 renderHtml = true;
@@ -969,7 +982,6 @@
             
             case 'overlay':
                 if( $.pixeIsImageOverlayChanged(subtype) ){ 
-                    $.pixeSetImageOverlayAtts(item, settings['overlay']); 
                     renderHtml = true;
                 }
                 break;
@@ -1117,6 +1129,9 @@
         var settings = item.data('settings');
         var renderHtml = false;
 
+        // the settings panel sends back its own copy of the settings, which has no overlay-atts
+        $.pixeSetImageOverlayAtts(item, settings['overlay']);
+
         switch(type){
             case 'item':
                 renderHtml = true;
@@ -1180,7 +1195,6 @@
   
             case 'overlay':
                 if( $.pixeIsImageOverlayChanged(subtype) ){ 
-                    $.pixeSetImageOverlayAtts(item, settings['overlay']); 
                     renderHtml = true;
                 }
                 break;
