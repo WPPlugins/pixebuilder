@@ -2548,6 +2548,11 @@
                     'width': '1-2',
                     'suffix-text': '%'
                 },
+                'overlay-color': {
+                    'title': 'Overlay',
+                    'type': 'colordisplay',
+                    'width': '1-1'
+                },
                 'object-fit': {
                     'title': 'Display Size',
                     'type': 'combobox',
@@ -2668,6 +2673,11 @@
                     'type': 'checkbox',
                     'default': 'no',
                     'width': '1-2'
+                },
+                'overlay-color': {
+                    'title': 'Overlay',
+                    'type': 'colordisplay',
+                    'width': '1-1'
                 },
             }
         },

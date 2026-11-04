@@ -1,14 +1,14 @@
 === PixeBuilder – Drag & Drop Page Builder & Website Builder ===
 Contributors: pixebuilder
-Tags: page builder, drag and drop, website builder, landing page, visual editor
+Tags: page builder, drag and drop, website builder, landing page, scroll animation
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
-Free drag & drop page builder. Click any element to edit it in place or use a side panel. Clean pages that load only what they use.
+Free drag & drop page builder. Edit in place or in a side panel, add scroll-driven video with no add-on, and keep pages clean.
 
 == Description ==
 
@@ -23,6 +23,9 @@ The free version is a complete builder, not a trial: no time limit, no credit ca
 Built by a team with 14+ years of WordPress theme and plugin development.
 
 = Why PixeBuilder =
+
+**Scroll Video, built in**
+Turn a video into a scroll story. Set it as the background of a container and it plays forward as visitors scroll down, rewinds as they scroll up, and holds still while your text scrolls past. Plan the scenes on a simple timeline of Play and Hold rows, and add separate files for tablets and phones if you like. No add-on, no code. Visitors who prefer reduced motion see a still image instead. Want text and cards to animate over the video? That's Scroll Motion, part of PixeBuilder Pro.
 
 **Two ways to edit, one click apart**
 Click any element to open a compact settings popup right on the canvas, or switch to the Side Panel when you want every setting in view. Change modes at any time.
@@ -44,6 +47,7 @@ The free plugin is a complete page builder, not a demo: no time limit, no credit
 * Font Library: Google Fonts or your own uploaded fonts
 * Typography presets and color presets, reused site-wide
 * Parallax backgrounds
+* Scroll Video: a container background that plays as visitors scroll, with Play and Hold timeline rows, per-device video files and a still image for reduced motion
 * Page transitions
 * Clean HTML output that loads only the CSS and JavaScript a page uses
 * Adds no jQuery to your pages: its scripts are plain JavaScript
@@ -73,7 +77,7 @@ Upgrade to a Pro plan to unlock the complete toolkit for professional and agency
 * Content hover animations
 * Custom CSS per element
 * Revision history with undo/redo
-* Scroll motion effects
+* Scroll Motion and Scroll Counter: animate text, cards and numbers as visitors scroll, in sync with a Scroll Video timeline when you use one
 
 **Site-Wide Design Tools**
 
@@ -220,8 +224,13 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 7. Color Presets: save your brand colors once and pick them in any color setting instead of pasting hex codes. Change a preset and every element that uses it updates. (Free)
 8. Switch between desktop, tablet and mobile views and set values per device, like a smaller heading on phones. (Free)
 9. Design header, footer and popup templates in the same editor (a footer template is shown). (Pro)
+10. Scroll Video: pick a container, open Background > Scroll and add an MP4. The video plays as visitors scroll, rewinds when they scroll back, and holds where you add Hold rows in the Timeline. (Free; text animated over the video uses Scroll Motion, Pro)
 
 == Changelog ==
+
+= 1.2.1 =
+* New: Background Media Overlay colour (solid, gradient, radial) over the image or video of containers and columns
+* Improvement: Editor focus state and overlapping areas
 
 = 1.2.0 =
 * New: Scroll Video background with per-device files, timeline holds and speed
@@ -324,8 +333,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.2.0 =
-Scroll Video background, new Background Media and column options, security hardening and bug fixes. Recommended for all users.
+= 1.2.1 =
+New Background Media Overlay colour for containers and columns, plus editor UX fixes.
 
 == Third Party / External Services ==
 

@@ -431,8 +431,10 @@
     
         // prepare id and background element
         var settings = item.data('settings');
-        var updateMedia = (['pos-x', 'pos-y'].indexOf(subtype) === -1);
         var media = settings['bg-media'];
+
+        // css only changes, rebuilding the layer would reload the video
+        var updateMedia = (['pos-x', 'pos-y', 'overlay-color'].indexOf(subtype) === -1);
         
         var id = '[data-id="' + settings._id + '"]';
         var background;
@@ -441,9 +443,11 @@
         }else{
             background = item.children('.pixe-bg-style');
         }
-        background.removeClass('pixe-has-tablet pixe-has-mobile');
 
-        if( updateMedia ){ background.empty(); }
+        if( updateMedia ){
+            background.removeClass('pixe-has-tablet pixe-has-mobile');
+            background.empty();
+        }
         if( !media ){
             if( $.pixeScrollVideoEditorLayers ){ $.pixeScrollVideoEditorLayers(item, false); }
             return;
@@ -452,6 +456,7 @@
         // variable
         var css = '', tabletCss = '', mobileCss = '';
         var hasParallax = false;
+        var hasOverlay = false;
         var hasVideo = false;
         var hasScroll = false;
 
@@ -486,13 +491,16 @@
    
                 // check if parallax is enabled
                 if( settings['bg-media'][slug]['parallax-speed'] ){ hasParallax = true; }
+                if( media[slug]['overlay-color'] ){ hasOverlay = true; }
             }else if( media[slug].type == 'video' ){
                 bg = $.pixeGetBackgroundVideo(bgClass, media[slug]);
                 deviceCss = $.pixeGetBackgroundVideoCss(deviceId, slug, media[slug]);
 
                 hasVideo = true;
+                if( media[slug]['overlay-color'] ){ hasOverlay = true; }
             }else if( media[slug].type == 'map' ){
                 bg = $.pixeGetBackgroundMap(bgClass, media[slug]);
+                if( hasOverlay ){ deviceCss = deviceId + ':after{ background: none; }'; }
             }else if( media[slug].type == 'scroll' && slug == 'desktop' && $.pixeGetBackgroundScroll && $.pixeScrollVideoUrl(media[slug], '') ){
                 bg = $.pixeGetBackgroundScroll(bgClass, media[slug], item, updateMedia);
                 deviceCss = $.pixeGetBackgroundScrollCss(id, media[slug]);
@@ -505,6 +513,7 @@
                 }else if( slug == 'mobile' ){
                     background.addClass('pixe-has-mobile');
                 }
+                if( hasOverlay ){ deviceCss = deviceId + ':after{ background: none; }'; }
             }
 
             // add extra class for hiding desktop bg
@@ -539,6 +548,12 @@
         if( hasScroll && $.pixeGetBackgroundScrollResetCss ){
             if( media['tablet'] && media['tablet'].type != 'scroll' ){ tabletCss += $.pixeGetBackgroundScrollResetCss(id, settings, 'tablet-'); }
             if( media['mobile'] && media['mobile'].type != 'scroll' ){ mobileCss += $.pixeGetBackgroundScrollResetCss(id, settings, 'mobile-'); }
+        }
+
+        // overlay layer ( on the background layer, the parallax image moves and resizes ), only when this item sets an overlay colour
+        if( hasOverlay ){
+            var overlayId = id + (contentSelector? ' > ' + contentSelector: '') + ' > .pixe-bg-style:after';
+            css = overlayId + "{ content: ' '; position: absolute; top: 0px; right: 0px; bottom: 0px; left: 0px; pointer-events: none; transition: background 300ms; }" + css;
         }
 
         // background style
@@ -582,6 +597,7 @@
                 'pos-y': settings['pos-y']
             },
         });
+        ret += $.pixeSetCss(id + ':after', {'background': settings['overlay-color']});
 
         return ret;
     }
@@ -662,6 +678,7 @@
                 'filter': media
             });
         }
+        ret += $.pixeSetCss(id + ':after', {'background': media['overlay-color']});
 
         return ret;
     }
