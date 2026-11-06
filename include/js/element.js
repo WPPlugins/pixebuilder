@@ -2423,7 +2423,7 @@
                 filter.removeAttr('data-filter-bar');
             }
 
-            Pixe.initFilterBar(filter[0]);
+            if( filter.length ) Pixe.initFilterBar(filter[0]);
         }
         
         return ret;

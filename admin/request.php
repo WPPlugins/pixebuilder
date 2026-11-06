@@ -893,7 +893,7 @@
         if( !empty($page['content']) ){
             $content = pixe_update_elem_import_data($page['content']);
             update_post_meta($post_id, 'pixe-builder-main', wp_slash($content));
-            update_post_meta($post_id, 'use-pixe-builder', '1');
+            update_post_meta($post_id, 'use-pixe-builder', time());
         }
         if( !empty($page['style']) ){
             update_post_meta($post_id, 'pixe-builder-styles', wp_slash(map_deep($page['style'], 'sanitize_textarea_field')));

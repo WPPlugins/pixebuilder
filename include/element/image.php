@@ -25,7 +25,8 @@
         static function render_content($settings){
             if( empty($settings['image']['id']) && empty($settings['image']['url']) ) return '';
             if( !isset($settings['overlay']) ) $settings['overlay'] = '';
-            if( !isset($settings['overlay-atts']) ) $settings['overlay-atts'] = '';
+            if( empty($settings['overlay-atts']) ) $settings['overlay-atts'] = array();
+            if( !empty($settings['overlay-typo']) ) $settings['overlay-atts']['typo'] = $settings['overlay-typo'];
             
             $image_size = empty($settings['layout']['image-size'])? 'full': $settings['layout']['image-size'];
             $image_link = empty($settings['link'])? array('link-to' => 'none'): $settings['link'];

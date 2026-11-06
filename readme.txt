@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,14 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.2.3 =
+* Improvement: Editor works with cache / optimization plugins that delay or defer JavaScript (WP-Optimize, WP Rocket, LiteSpeed Cache, W3 Total Cache, Autoptimize, Jetpack Boost, Hummingbird, SiteGround Optimizer, Perfmatters)
+* Improvement: Notice in the editor when the page scripts can't load, with steps to fix it
+* Improvement: Scroll Counter Sections panel design
+* Fix: Image overlay title, caption and description typography presets
+* Fix: Filter bar script error when the filter is missing
+* Fix: Prebuilt page, block and template library updates
+
 = 1.2.2 =
 * New: Image overlay icon Background, Padding and Border Radius (per device and hover)
 * Fix: Image overlay link icon no longer disappears after editing another option
@@ -338,8 +346,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.2.2 =
-New image overlay icon styling and editor fixes.
+= 1.2.3 =
+Editor compatibility with cache and optimization plugins, plus fixes.
 
 == Third Party / External Services ==
 

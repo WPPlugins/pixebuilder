@@ -25,7 +25,8 @@
         
         static function render_content($settings){
             if( !isset($settings['overlay']) ) $settings['overlay'] = '';
-            if( !isset($settings['overlay-atts']) ) $settings['overlay-atts'] = '';
+            if( empty($settings['overlay-atts']) ) $settings['overlay-atts'] = array();
+            if( !empty($settings['overlay-typo']) ) $settings['overlay-atts']['typo'] = $settings['overlay-typo'];
 
             $ret = '';
 

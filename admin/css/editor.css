@@ -947,3 +947,9 @@ body[data-device="mobile"] .pixe-tab-settings-wrap{ display: none; }
 .pixe-editor-body.pixe-preview .pixe-scroll-counter{ text-shadow: none; }
 .pixe-editor-body.pixe-preview .pixe-scroll-counter.pixe-sc-no-color{ color: inherit; }
 .pixe-editor-body .pixe-scroll-counter.pixe-sc-no-color{ color: #fff; }
+/* mcp editor */
+.pixe-mcp-editor-body{ margin: 0; }
+.pixe-mcp-editor-body #pixe-mcp-status{ position: relative; z-index: 10000; margin: 0; padding: 16px; font: 16px sans-serif; color: #222; background: #f4f3ff; }
+.pixe-mcp-editor-body #pixe-editor{ min-height: 200px; pointer-events: none; }
+.pixe-mcp-editor-body .pixe-action, 
+.pixe-mcp-editor-body .pixe-editor-empty{ display: none !important; }

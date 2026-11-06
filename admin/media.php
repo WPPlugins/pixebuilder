@@ -134,7 +134,7 @@
             $title = get_post_field('post_title', $image_id);
             if( !empty($title) ){
                 $ret .= '<h4 class="pixe-title" ';
-                $ret .= empty($settings['overlay-typo']['title']['preset'])? '': 'data-typo-preset="' . esc_attr($settings['overlay-typo']['title']['preset']) . '" ';
+                $ret .= empty($overlay_atts['typo']['title']['preset'])? '': 'data-typo-preset="' . esc_attr($overlay_atts['typo']['title']['preset']) . '" ';
                 $ret .= ' >' . $title . '</h4>';
             }
         }
@@ -143,7 +143,7 @@
             $caption = get_post_field('post_excerpt', $image_id);
             if( !empty($caption) ){
                 $ret .= '<span class="pixe-caption" ';
-                $ret .= empty($settings['overlay-typo']['caption']['preset'])? '': 'data-typo-preset="' . esc_attr($settings['overlay-typo']['caption']['preset']) . '" ';
+                $ret .= empty($overlay_atts['typo']['caption']['preset'])? '': 'data-typo-preset="' . esc_attr($overlay_atts['typo']['caption']['preset']) . '" ';
                 $ret .= '>' . $caption . '</span>';
             }
         }
@@ -152,7 +152,7 @@
             $description = get_post_field('post_content', $image_id);
             if( !empty($description) ){
                 $ret .= '<span class="pixe-description" ';
-                $ret .= empty($settings['overlay-typo']['description']['preset'])? '': 'data-typo-preset="' . esc_attr($settings['overlay-typo']['description']['preset']) . '" ';
+                $ret .= empty($overlay_atts['typo']['description']['preset'])? '': 'data-typo-preset="' . esc_attr($overlay_atts['typo']['description']['preset']) . '" ';
                 $ret .= '>' . $description . '</span>';
             } 
         }

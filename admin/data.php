@@ -227,7 +227,7 @@
 
             // update post meta
             if( !empty($content) ){
-                update_post_meta($id, 'use-pixe-builder', '1');
+                update_post_meta($id, 'use-pixe-builder', time());
                 update_post_meta($id, '_autosave-pixe-builder-main', $content);
             }else{
                 delete_post_meta($id, '_autosave-pixe-builder-main');
@@ -266,7 +266,7 @@
 
             // update post meta for main editor and style
             if( !empty($content) ){
-                update_post_meta($id, 'use-pixe-builder', '1');
+                update_post_meta($id, 'use-pixe-builder', time());
                 update_post_meta($id, 'pixe-builder-main', wp_slash($content));
             }else{
                 delete_post_meta($id, 'pixe-builder-main');
