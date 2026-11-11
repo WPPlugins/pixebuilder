@@ -1360,6 +1360,11 @@
                     container.find('[data-condition]').each(function(){
                         $(this).pixeInputCondition(t.style, device, pointer, settings.group);
                     });
+
+                    // options were shown / hidden, the content height changed
+                    if( t.popupContent ){
+                        t.popupContent.pixeScrollNotice();
+                    }
                 });
 
                 container.on('click', '.pixe-button-callback', function(){

@@ -13,6 +13,11 @@
         public static function is_template(){
             return empty(self::$instance->template)? false: true;
         }
+
+        // the template keeps the active theme's header & footer (classic themes only)
+        public static function is_theme_shell(){
+            return empty(self::$instance->theme_shell)? false: true;
+        }
         public static function the_content(){
             
             // call the_post to init post variables
@@ -48,6 +53,7 @@
         private $footer_tablet;
         private $footer_mobile;
         private $template_parts;
+        private $theme_shell = false;
         
         function __construct(){
             self::$instance = $this;
@@ -78,7 +84,6 @@
             // register handle for inline style & script
             wp_register_style('pixe-inline', false, array(), PIXE_VERSION);
             wp_register_style('pixe-template', false, array(), PIXE_VERSION);
-
 
             // get inner template ( post template, popup )
             $this->template_parts = array();
@@ -204,7 +209,6 @@
         // styles
         function wp_head_style(){
             if( !Pixe_Dependency::use_pixebuilder() ) return;
-
 
             // get template style
             $styles = $this->get_styles();
@@ -391,6 +395,9 @@
                         if( $settings['header']['float-start'] == 'distance' && !empty($settings['header']['float-distance']) ){
                             $atts['float-distance'] = $settings['header']['float-distance'];
                         }
+                        if( !empty($settings['header']['position']) && !empty($settings['header']['float-before']) && $settings['header']['float-before'] == 'stay' ){
+                            $header_class .= ' pixe-float-stay';
+                        }
                     }
                 }
             }
@@ -520,6 +527,14 @@
                 $this->template_content = empty($this->template->content)? array(): json_decode($this->template->content, true);
                 $this->template_settings = empty($this->template->settings)? array(): json_decode($this->template->settings, true);
 
+                // theme header & footer, no pixe template part is used
+                $this->theme_shell = !wp_is_block_theme() &&
+                    !empty($this->template_settings['template']['theme-shell']) &&
+                    $this->template_settings['template']['theme-shell'] == 'yes';
+                if( $this->theme_shell ){
+                    return true;
+                }
+
                 // header
                 if( !empty($overrides['header']) ){
                     if( $overrides['header'] != 'none' ){
@@ -591,8 +606,15 @@
         }
         
         // include template
+        function theme_shell_body_class($classes){
+            $classes[] = 'pixe-theme-shell';
+            return $classes;
+        }
         function body_class($classes){
             $classes[] = 'pixe-template';
+            if( $this->theme_shell ){
+                $classes[] = 'pixe-theme-shell';
+            }
 
             if( !empty($this->template_settings['layout']['class']) ){
                 $classes[] = $this->template_settings['layout']['class'];
@@ -613,6 +635,16 @@
             // for template editor
             if( $is_editor ){
                 if( $editor->type == 'template' || $editor->type == 'template_part' ){
+
+                    // theme header & footer : the template editor previews the real ones
+                    if( $editor->type == 'template' && !wp_is_block_theme() ){
+                        $edit_template = pixe_get_template($editor->id);
+                        $edit_settings = empty($edit_template->settings)? array(): json_decode($edit_template->settings, true);
+                        if( !empty($edit_settings['template']['theme-shell']) && $edit_settings['template']['theme-shell'] == 'yes' ){
+                            $this->theme_shell = true;
+                            add_filter('body_class', array(&$this, 'theme_shell_body_class'));
+                        }
+                    }
                     return PIXE_LOCAL_URL . '/admin/template/template-editor.php'; 
                 }
             }

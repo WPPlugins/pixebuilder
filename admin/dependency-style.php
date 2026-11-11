@@ -20,7 +20,7 @@
 }
 html body{ background: var(--pixe--body--background); margin: 0; }
 
-.pixe-body-wrap{ overflow: hidden; overflow: clip; } /* clip ( not hidden ) keeps position: sticky working inside templates */
+.pixe-body-wrap{ overflow: hidden; overflow: clip; flex: 1 1 100%; } /* clip ( not hidden ) keeps position: sticky working inside templates */
 .pixe-template-container{ margin-left: auto; margin-right: auto; width: 100%; max-width: var(--pixe--boxed--width); }
 .pixe-template-content{ position: relative; }
 .pixe-fixed-footer-container{ position: fixed; left: 0; right: 0; bottom: 0; margin-left: auto; margin-right: auto; max-width: var(--pixe--boxed--width); z-index: -1; }
@@ -477,14 +477,17 @@ body.pixe-front .pixe-navigation{ z-index: 1; }
 ?>
 .pixe-header .pixe-sticky-only{ display: none; }
 .pixe-float-header{ position: fixed; top: 0; left: 0; right: 0; z-index: 100; margin-left: auto; margin-right: auto; }
+.pixe-transparent-header.pixe-float-stay{ position: fixed; top: 0; left: 0; right: 0; z-index: 99; }
+body.admin-bar .pixe-header.pixe-transparent-header.pixe-float-stay{ top: 32px; }
 .pixe-float-header .pixe-transparent-header{ position: relative; }
 .pixe-float-header .pixe-sticky-hidden{ display: none; }
 .pixe-float-header .pixe-sticky-only{ display: flex; }
 .pixe-float-header.pixe-style-sticky{ max-width: var(--pixe--boxed--width); }
 body.admin-bar .pixe-float-header{ top: 32px; }
-body.admin-bar .pixe-float-header .pixe-transparent-header{ top: 0; }
+body.admin-bar .pixe-float-header .pixe-header.pixe-transparent-header{ top: 0; }
 @media screen and (max-width: 782px){
     body.admin-bar .pixe-float-header{ top: 0px; }
+    body.admin-bar .pixe-header.pixe-transparent-header.pixe-float-stay{ top: 0px; }
     body.admin-bar .pixe-popup-lb{ top: 0px; }
 }
 <?php

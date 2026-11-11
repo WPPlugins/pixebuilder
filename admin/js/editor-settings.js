@@ -270,8 +270,64 @@
                 }
             });
         },
+        // theme header & footer : the page is rendered inside the theme shell (pixeData.themeShell), the theme's own
+        // elements are display only. a change of the option needs a saved refresh, a note is shown until then
+        templateThemeShell: function(){
+            var t = this;
+            var template = pixeData.editorSettings.template? pixeData.editorSettings.template: {};
+            var active = !!(pixeData.classicTheme && template['theme-shell'] == 'yes');
+            var rendered = !!pixeData.themeShell;
+
+            // every theme element around the editor : not a pixe element and not an ancestor of the editor
+            if( rendered && !t.themeShellStatic ){
+                t.themeShellStatic = $();
+                window.pixeEditor.closest('.pixe-body-wrap').parentsUntil('html').addBack().each(function(){
+                    t.themeShellStatic = t.themeShellStatic.add($(this).siblings().not('head, script, style, link, [class*="pixe-"], [id^="wp-"], [class*="wp-core-ui"], [class*="a11y-speak"], #wpadminbar'));
+                });
+                t.themeShellStatic.addClass('pixe-theme-shell-static');
+
+                // the template settings bar stays at the very top, above the theme header
+                if( t.templateSettings ){
+                    window.pixeEditor.closest('body').prepend(t.templateSettings);
+                }
+            }
+            if( t.themeShellStatic ){
+                t.themeShellStatic.css('display', active? '': 'none');
+            }
+
+            t.header.siblings('.pixe-theme-shell-placeholder').remove();
+            if( active ){
+                t.header.empty().removeAttr('data-header-id');
+                t.headerTablet.empty();
+                t.headerMobile.empty();
+                t.footer.empty();
+                t.footerTablet.empty();
+                t.footerMobile.empty();
+
+                if( !rendered ){
+                    var style = 'display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 12px; padding: 18px 22px; ' +
+                        'border: 1.5px dashed #8fa3bf; border-radius: 10px; background: #f7f9fc; color: #2c3a52; font: 600 14px/1.5 "Inter", sans-serif;';
+                    var note = '<span style="font-weight: 400; font-size: 12px; color: #4a5a75;" >Update and refresh the page to preview it.</span>';
+                    $('<div class="pixe-theme-shell-placeholder" style=\'' + style + '\' >Theme header' + note + '</div>').insertBefore(t.header);
+                    $('<div class="pixe-theme-shell-placeholder" style=\'' + style + '\' >Theme footer' + note + '</div>').insertAfter(t.footer);
+                }
+                t.header.trigger('pixeload');
+            }else{
+                t.templateEditorPart('header');
+                t.templateEditorPart('tablet-header');
+                t.templateEditorPart('mobile-header');
+                t.templateEditorPart('footer');
+                t.templateEditorPart('tablet-footer');
+                t.templateEditorPart('mobile-footer');
+            }
+            t.templateEditorStyle();
+        },
         templateEditorPart: function(type){
             var t = this;
+            if( type == 'theme-shell' ){
+                t.templateThemeShell();
+                return;
+            }
             var settings = pixeData.editorSettings;
             var partId = '';
             if( settings.template && settings.template[type] ){
@@ -287,6 +343,7 @@
             // render template data
             $.pixeAjax({
                 ajaxData: ajaxData,
+                defaultErrorAction: false,
                 onSuccess: function(data){
                     var content = $.pixeEditor.render(data.content, true, true);
 
@@ -405,13 +462,7 @@
             t.footerMobile.insertAfter(activeEditor);
 
             // init
-            t.templateEditorPart('header');
-            t.templateEditorPart('tablet-header');
-            t.templateEditorPart('mobile-header');
-            t.templateEditorPart('footer');
-            t.templateEditorPart('tablet-footer');
-            t.templateEditorPart('mobile-footer');
-            t.templateEditorStyle();
+            t.templateThemeShell();
 
             // settings & action
             if( !t.templateSettings ) return;
@@ -1429,6 +1480,18 @@
                 'description': 'The floating header appears after the first section of the page ends.',
                 'condition': { 'position': ['', 'top-transparent'], 'mode': 'floating', 'float-start': 'first-section' }
             },
+            'float-before': {
+                'title': 'Before Floating',
+                'width': '1-1',
+                'type': 'combobox',
+                'options': {
+                    '': 'Scroll Away',
+                    'stay': 'Stay On Top'
+                },
+                'description-bottom': 'What the transparent header does before the floating header appears.',
+                'condition': { 'position': 'top-transparent', 'mode': 'floating', 'float-start': ['distance', 'first-section'] },
+                'with-default': false
+            },
             'background-color': {
                 'title': 'Background Color',
                 'type': 'colordisplay',
@@ -1530,41 +1593,56 @@
     $.pixeStyleSelectorOption['template-component'] = {
         'title': 'Components',
         'options': {
+            'theme-shell': {
+                'title': 'Use Theme Header & Footer',
+                'type': 'checkbox',
+                'default': 'no',
+                'width': '1-1',
+                'description-bottom': 'Shows the header and footer of your active theme instead of PixeBuilder ones. Content width can depend on the theme.',
+                'condition': { 'theme-shell': 'pixe-callback' },
+                'callback': function(){ return !!(window.pixeData && pixeData.classicTheme); }
+            },
             'header': {
                 'title': 'Header',
                 'type': 'template',
                 'template-type': 'header',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'theme-shell': '!yes' }
             },
             'tablet-header': {
                 'title': 'Tablet Header',
                 'type': 'template',
                 'template-type': 'header-mobile',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'theme-shell': '!yes' }
             },
             'mobile-header': {
                 'title': 'Mobile Header',
                 'type': 'template',
                 'template-type': 'header-mobile',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'theme-shell': '!yes' }
             },
             'footer': {
                 'title': 'Footer',
                 'type': 'template',
                 'template-type': 'footer',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'theme-shell': '!yes' }
             },
             'tablet-footer': {
                 'title': 'Tablet Footer',
                 'type': 'template',
                 'template-type': 'footer',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'theme-shell': '!yes' }
             },
             'mobile-footer': {
                 'title': 'Mobile Footer',
                 'type': 'template',
                 'template-type': 'footer',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'theme-shell': '!yes' }
             },
             'popup': {
                 'title': 'Select Popup',

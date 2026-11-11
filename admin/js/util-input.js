@@ -255,7 +255,7 @@
                         options = $.pixeComboboxOption.footerTemplate();
                         break;
                     case 'popup':
-                        options = $.pixeComboboxOption.popupTemplate();
+                        options = $.pixeComboboxOption.popupTemplate(option['with-none']);
                         break;
                 }
 
@@ -330,7 +330,10 @@
                     }
                 }
                 input.pixeResetValue();
-                input.pixeCombobox();
+                input.pixeCombobox({
+                    contentFilter: option.contentFilter,
+                    defaultFilter: option.defaultFilter
+                });
                 container.append(input);
                 break;
             case 'post-filter':
@@ -784,6 +787,7 @@
         if( input && option.condition ){
             input.attr('data-condition', '');
             input.data('condition', option.condition);
+            input.data('condition-display', option['condition-display']);
         }
 
         // callback data ( 3rd argument of a 'callback' function )
@@ -1269,7 +1273,6 @@
                     if( conditionVal.indexOf('&') >= 0 ){
                         conditionVal = conditionVal.split('&');
                         display = display && conditionVal.indexOf(currentValue) < 0;
-                        console.log(key, conditionVal, display, currentValue);
                     }else{
                         display = display && conditionVal != currentValue;
                     }
@@ -1281,11 +1284,21 @@
         }
 
         // switch css
-        if( display ){
-            input.show();
+        var conditionDisplay = input.data('condition-display');
+        if( conditionDisplay == 'opacity' ){
+            if( display ){
+                input.css({ opacity: '', 'pointer-events': '' });
+            }else{
+                input.css({ opacity: 0.5, 'pointer-events': 'none' });
+            }
         }else{
-            input.hide();
+            if( display ){
+                input.show();
+            }else{
+                input.hide();
+            }
         }
+        
     }
 
     // device selector
@@ -5055,7 +5068,7 @@
 
             return this.object(templateList, true);
         },
-        popupTemplate: function(){
+        popupTemplate: function(withNone = true){
             var popupList = {};
             if( pixeData.popupTemplate ){
                 for( var i in pixeData.popupTemplate ){
@@ -5063,7 +5076,9 @@
                     popupList[template.id] = template.title;
                 }
             }
-            popupList.none = 'None';
+            if( withNone ){
+                popupList.none = 'None';
+            }
 
             return this.object(popupList, true);
         },

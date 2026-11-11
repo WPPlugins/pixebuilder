@@ -490,9 +490,17 @@ window.Pixe = window.Pixe || {};
             success: function(data){
                 if( data.status == 'failed' ){
                     if( (data.head || data.message) && settings.defaultErrorAction ){
+
+                        // the server already escapes (esc_html__), decode first so ' is not shown as &#039;
+                        var decodeText = function(str){
+                            if( typeof str !== 'string' ) return str;
+                            var textarea = document.createElement('textarea');
+                            textarea.innerHTML = str;
+                            return textarea.value;
+                        };
                         $.pixeConfirmationBox({
-                            title: $.pixeEscHtml(data.head),
-                            message: $.pixeEscHtml(data.message),
+                            title: $.pixeEscHtml(decodeText(data.head)),
+                            message: $.pixeEscHtml(decodeText(data.message)),
                             confirmText: 'Cancel',
                             cancelText: ''
                         });

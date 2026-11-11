@@ -1043,7 +1043,7 @@
         },
 
         initParentData: function(){
-            $.pixeEditor.setParentData(['postTitle', 'typoPreset', 'controlPreset', 'colorPreset', 'variablePreset', 'buttonPreset', 'adminIconPreset', 'editorSettings', 'site']);
+            $.pixeEditor.setParentData(['postTitle', 'typoPreset', 'controlPreset', 'colorPreset', 'variablePreset', 'buttonPreset', 'adminIconPreset', 'editorSettings', 'site', 'isTemplate', 'classicTheme', 'themeShell']);
         }
 
     };

@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,18 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.2.5 =
+* New: Template "Use Theme Header & Footer" option to keep the active theme's header and footer (classic themes) (Pro)
+* New: Header Settings "Before Floating" option keeps the transparent header on top until the floating header starts (Pro)
+* Improvement: Page Layout shows the Header / Footer options only when the page uses a PixeBuilder template (Pro)
+* Improvement: Lighter option headings in the settings popups
+* Fix: Removing the default header / footer no longer shows "Template Not Found" in the editor
+* Fix: "Upgrade to Pro" button hidden when PixeBuilder Pro is active
+* Fix: "Manage Menus" button in the Select Menu option opens Appearance > Menus
+* Fix: "Scroll for more" notice updates when options are shown or hidden
+* Fix: Editor error popup shows an apostrophe instead of &#039;
+* Fix: Prebuilt page, block and template library updates
+
 = 1.2.4 =
 * New: Header Settings "Floating Starts" option to choose when the floating header appears
 * New: Tooltips on the editor toolbar, inline text toolbar and element popup icons
@@ -355,8 +367,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.2.4 =
-New Floating Starts header option and editor tooltips; custom SVG shape divider fix.
+= 1.2.5 =
+New option to keep your theme's header and footer in a PixeBuilder template; template part fixes.
 
 == Third Party / External Services ==
 

@@ -527,6 +527,13 @@
         $id = absint(wp_unslash($_POST['id']));
         $wpdb->delete("{$wpdb->prefix}pixetemplate", array('id' => $id), array('%d')); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cache automatically invalidated on data changes
 
+        // the removed template can no longer be the default header / footer
+        foreach( array('header', 'footer') as $part_type ){
+            if( absint(get_option('pixe_default_' . $part_type)) === $id ){
+                delete_option('pixe_default_' . $part_type);
+            }
+        }
+
         // delete cache after update
         pixe_increase_cache_version('template');
 
@@ -688,7 +695,7 @@
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => esc_html__('Template Not Found', 'pixebuilder'),
-                'message'=> esc_html__('Cannot find the template you\'re selected.' ,'pixebuilder')
+                'message'=> esc_html__('Cannot find the template you selected.', 'pixebuilder')
             )));
         }else{
             die(json_encode(array(
@@ -736,7 +743,12 @@
                 $template_id = get_option('pixe_default_header');
             }else if( $type == 'footer' ){
                 $template_id = get_option('pixe_default_footer');
-            } 
+            }
+
+            // the default points to a template that was removed, same as no default
+            if( !empty($template_id) && $template_id != 'none' && empty(pixe_get_template($template_id)) ){
+                $template_id = '';
+            }
         }
 
         // empty header
@@ -755,7 +767,7 @@
             die(json_encode(array(
                 'status' => 'failed',
                 'head' => esc_html__('Template Not Found', 'pixebuilder'),
-                'message' => esc_html__('Cannot find the template you\'re selected.' ,'pixebuilder'),
+                'message' => esc_html__('Cannot find the template you selected.', 'pixebuilder'),
             )));
         }else{
             die(json_encode(array(

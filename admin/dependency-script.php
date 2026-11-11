@@ -1761,7 +1761,7 @@ Pixe.ready(function(){
         var holder = document.createElement('div'); holder.className = 'pixe-float-header ' + (floating? 'pixe-style-floating': 'pixe-style-sticky');
         document.body.append(holder);
         var space = document.createElement('div'); space.className = 'pixe-header-sub';
-        if( getComputedStyle(header).position === 'absolute' ){ space.style.position = 'absolute'; }
+        if( ['absolute', 'fixed'].indexOf(getComputedStyle(header).position) > -1 ){ space.style.position = 'absolute'; }
         var sticky = Array.from(header.children).find(function(node){ return !node.classList.contains('pixe-sticky-hidden'); });
         var stickyPos = 0;
         if( !floating && !sticky ) return;
@@ -1793,7 +1793,7 @@ Pixe.ready(function(){
                     stickyPos = threshold;
                     space.style.height = header.offsetHeight + 'px'; header.after(space);
                     holder.append(header); holder.classList.add('pixe-active');
-                    if( floating ){ holder.style.display = 'none'; Pixe.slideDown(holder, 150); }
+                    if( floating ){ holder.style.display = 'none'; Pixe.slideDown(holder, header.classList.contains('pixe-float-stay')? 0: 150); }
                 }
             }else if( start !== false? Math.max(start - 100, 0) >= scroll: floating? top(space) + space.offsetHeight > scroll - 100: stickyPos >= scroll ){
                 space.before(header); space.remove(); space.style.height = 'auto';

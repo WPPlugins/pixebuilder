@@ -678,6 +678,7 @@ body[data-device] .pixe-ssettings-contact-form-input > div.pixe-action.pixe-svg-
 .pixe-sselector-options .pixe-remove-link-area{ text-align: right; font-size: 13px; color: #c0c0c0; cursor: pointer; }
 .pixe-sselector-options .pixe-remove-link-area svg{ margin-right: 5px; }
 .pixe-sselector-options-area{ display: flex; flex-wrap: wrap; gap: 10px 10px; width: 100%; }
+.pixe-sselector-options.pixe-scrollbar .pixe-input-heading{ line-height: 1.3; font-weight: 400; font-style: italic; font-size: 12px; }
 .pixe-sselector-options-group{ position: relative; display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
 .pixe-sselector-options-group label{ font-size: 12px; font-weight: 600; display: block; width: 100%; color: #7E8497; }
 .pixe-sselector-options-group .pixe-input-wrap label{ font-weight: normal; }
@@ -1133,12 +1134,12 @@ svg.pixe-svg-glyph.pixe-svg-pending{ width: 1em; height: 1em; }
 .pixe-copy-clipboard.pixe-loading{ opacity: 0.5; }
 /* preview text */
 .pixe-preview-text{ font-size: 14px; font-family: 'Inter', sans-serif; line-height: 1.5; display: flex; gap: 12px; width: 100%; padding: 20px; 
-    color: #4F525A; background: #F9FBFD; border: 1px solid #E2E8F0 !important; border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    color: #4F525A; background: var(--pixe--admin--bg, #F9FBFD); border: 1px solid var(--pixe--admin--border, #E2E8F0) !important; border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
 .pixe-preview-text a,
 .pixe-preview-text a:hover{ color: #0487ff !important; }
 .pixe-preview-text .pixe-svg-preset{ margin-top: 3px; flex-shrink: 0; }
 .pixe-preview-text .pixe-preview-title{ font-size: 15px; font-weight: 600; margin-bottom: 8px; color: #1F2430; }
-.pixe-preview-text .pixe-icon{ flex-shrink: 0; width: 40px; height: 40px; padding: 10px; color: #0487ff; background: #fff; border: 1px solid #e5edf7; border-radius: 16px; }
+.pixe-preview-text .pixe-icon{ flex-shrink: 0; width: 40px; height: 40px; padding: 10px; color: var(--pixe--admin--color, #0487ff); background: #fff; border: 1px solid var(--pixe--admin--border, #e5edf7); border-radius: 16px; }
 .pixe-admin-settings-panel .pixe-preview-text{ flex-direction: column; border: 1px solid #E8EDF4 !important; background: #ffffff; }
 .pixe-admin-settings-panel .pixe-preview-title{ margin-bottom: 12px; }
 /* loading animation */

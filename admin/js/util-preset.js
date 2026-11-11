@@ -72,6 +72,20 @@
         });
     }
 
+    // menu combobox : "Manage Menus" opens Appearance > Menus in a new tab
+    $.pixeMenuComboboxFilter = function(content, combobox, popup){
+        content.on('click', '.pixe-combobox-bottom-settings', function(){
+            var url = (typeof(pixeData) != 'undefined' && pixeData.navMenuUrl)? pixeData.navMenuUrl: '';
+            if( !url && typeof(pixeData) != 'undefined' && pixeData.ajaxUrl ){
+                url = pixeData.ajaxUrl.replace('admin-ajax.php', 'nav-menus.php');
+            }
+            if( url ){
+                window.open(url, '_blank');
+            }
+            popup.close();
+        });
+    }
+
     $.pixeFontFamilyComboboxFilter = function(content, combobox, popup){
         var tabBottom = content.find('.pixe-combobox-tab-bottom');
 

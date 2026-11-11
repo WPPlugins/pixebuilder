@@ -178,6 +178,8 @@
                 'wcSupport' => get_theme_support('pixe-woocommerce'),
                 'ai' => pixe_get_builder_ai_data(),
                 'stockImage' => pixe_get_builder_stock_image_data(),
+                'classicTheme' => !wp_is_block_theme(),
+                'themeShell' => Pixe_Template::is_theme_shell(),
             );
 
             // right click settings
@@ -223,7 +225,17 @@
                         $ret['editorSettings'] = $editor_settings;
                     }
                 }
-            
+
+                // is template vaiable
+                $ret['isTemplate'] = false;
+                $template_settings = pixe_get_template_area();
+                if( is_page($this->id) ){ 
+                    $ret['isTemplate'] = isset($template_settings['page']);
+                }else if( is_single($this->id) ){
+                    $post_type = get_post_type($this->id);
+                    $ret['isTemplate'] = isset($template_settings['single']) || isset($template_settings['single-' . $post_type]);
+                }
+
             // template editor
             }else{
 

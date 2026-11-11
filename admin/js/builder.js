@@ -67,6 +67,16 @@
                                         $.pixeBuilder.topBar.postTitle();
                                     }
                                     break;
+
+                                // refresh page settings
+                                case 'isTemplate':
+                                case 'themeShell':
+                                    var container = $.pixeBuilder.settingsPanel.container;
+                                    if( container.children().hasClass('pixe-type-page-settings') ){
+                                        $.pixeBuilder.displaySettingsByType('page-settings');
+                                        console.log('refresh');
+                                    }
+                                    break;
                             }
                         }
                     }else if( e.data.action == 'get'){
@@ -2308,9 +2318,6 @@
                     break;
                 case 'transition':
                     t.getTransitionSettings(tabContent);
-                    break;
-                case 'page-data':
-                    tabContent.append(123);
                     break;
             }
         },

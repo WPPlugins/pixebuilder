@@ -284,11 +284,13 @@
     </div>
     <div class="pixe-right" >
         <a class="pixe-link" href="https://docs.pixebuilder.com/" target="_blank" >Docs</a>
+        <?php if( !defined('PIXE_PRO_VERSION') ){ ?>
         <a class="pixe-button" href="https://pixebuilder.com/pricing?utm_source=plugin-settings" target="_blank" >
             <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M5.95327 9.6608C5.89379 9.43023 5.77361 9.21981 5.60523 9.05144C5.43686 8.88306 5.22644 8.76288 4.99587 8.7034L0.908425 7.64939C0.838689 7.6296 0.777313 7.5876 0.733609 7.52976C0.689906 7.47193 0.66626 7.40142 0.66626 7.32893C0.66626 7.25644 0.689906 7.18592 0.733609 7.12809C0.777313 7.07025 0.838689 7.02825 0.908425 7.00846L4.99587 5.95379C5.22636 5.89436 5.43672 5.77428 5.60509 5.60603C5.77346 5.43778 5.89368 5.2275 5.95327 4.99705L7.00728 0.909607C7.02687 0.839596 7.06883 0.777917 7.12675 0.73398C7.18467 0.690043 7.25538 0.66626 7.32808 0.66626C7.40078 0.66626 7.47148 0.690043 7.5294 0.73398C7.58733 0.777917 7.62928 0.839596 7.64888 0.909607L8.70222 4.99705C8.7617 5.22762 8.88188 5.43804 9.05025 5.60642C9.21863 5.77479 9.42905 5.89497 9.65962 5.95445L13.7471 7.00779C13.8174 7.02718 13.8793 7.06909 13.9235 7.1271C13.9677 7.18511 13.9916 7.25601 13.9916 7.32893C13.9916 7.40184 13.9677 7.47274 13.9235 7.53075C13.8793 7.58876 13.8174 7.63067 13.7471 7.65006L9.65962 8.7034C9.42905 8.76288 9.21863 8.88306 9.05025 9.05144C8.88188 9.21981 8.7617 9.43023 8.70222 9.6608L7.64821 13.7482C7.62862 13.8183 7.58666 13.8799 7.52874 13.9239C7.47082 13.9678 7.40011 13.9916 7.32741 13.9916C7.25471 13.9916 7.18401 13.9678 7.12608 13.9239C7.06816 13.8799 7.0262 13.8183 7.00661 13.7482L5.95327 9.6608Z" stroke="var(--pixe--svg--color, white)" stroke-width="1.3325" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6565 1.33325V3.99897" stroke="var(--pixe--svg--color, white)" stroke-width="1.3325" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.9902 2.66528H11.3245" stroke="var(--pixe--svg--color, white)" stroke-width="1.3325" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.99634 10.6604V11.9933" stroke="var(--pixe--svg--color, white)" stroke-width="1.3325" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.66318 11.3264H1.33032" stroke="var(--pixe--svg--color, white)" stroke-width="1.3325" stroke-linecap="round" stroke-linejoin="round"/></svg>  
             <span class="pixe-text-full" >Upgrade to Pro</span>
             <span class="pixe-text-short" >Go Pro</span>
         </a>
+        <?php } ?>
     </div>
 </div>
 <?php

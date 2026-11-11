@@ -2146,6 +2146,20 @@
     };
 
     // page settings
+    function usePixeTemplate(input, conditionVal, callbackData){
+        if( conditionVal == 'none' ){
+            return false
+        }
+        if( conditionVal || pixeData && pixeData.isTemplate ){
+            if( pixeData && !pixeData.themeShell ){
+                return true;
+            }
+        }
+        return false;
+    }
+    function notUsePixeTemplate(input, conditionVal, callbackData){
+        return !usePixeTemplate(input, conditionVal, callbackData);
+    }
     $.pixeStyleSelectorOption['page-layout'] = {
         'options': {
             'template': {
@@ -2156,43 +2170,63 @@
             },
             'heading': {
                 'type': 'heading',
-                'heading': 'Template parts can be overridden only when you use Pixe Builder\'s template.'
+                'heading': 'This page uses your theme\’s layout, so the header and footer come from your theme. Choose a PixeBuilder template to use your own header and footer.',
+                'condition': { 'template': 'pixe-callback' },
+                'callback': notUsePixeTemplate
             },
             'header': {
                 'title': 'Header',
                 'type': 'template',
                 'template-type': 'header',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'template': 'pixe-callback' },
+                'condition-display': 'opacity',
+                'callback': usePixeTemplate
             },
             'tablet-header': {
                 'title': 'Tablet Header',
                 'type': 'template',
                 'template-type': 'header-mobile',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'template': 'pixe-callback' },
+                'condition-display': 'opacity',
+                'callback': usePixeTemplate
             },
             'mobile-header': {
                 'title': 'Mobile Header',
                 'type': 'template',
                 'template-type': 'header-mobile',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'template': 'pixe-callback' },
+                'condition-display': 'opacity',
+                'callback': usePixeTemplate
             },
             'footer': {
                 'title': 'Footer',
                 'type': 'template',
                 'template-type': 'footer',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'template': 'pixe-callback' },
+                'condition-display': 'opacity',
+                'callback': usePixeTemplate
             },
             'tablet-footer': {
                 'title': 'Tablet Footer',
                 'type': 'template',
                 'template-type': 'footer',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'template': 'pixe-callback' },
+                'condition-display': 'opacity',
+                'callback': usePixeTemplate
             },
             'mobile-footer': {
                 'title': 'Mobile Footer',
                 'type': 'template',
                 'template-type': 'footer',
-                'width': '1-1'
+                'width': '1-1',
+                'condition': { 'template': 'pixe-callback' },
+                'condition-display': 'opacity',
+                'callback': usePixeTemplate
             },
             'refresh-heading': {
                 'type': 'heading',
@@ -2205,6 +2239,7 @@
                 'type': 'template',
                 'template-type': 'popup',
                 'combobox-type': 'multi-combobox',
+                'with-none': false,
                 'width': '1-1'
             },
             'link': {

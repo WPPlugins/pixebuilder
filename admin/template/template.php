@@ -1,6 +1,14 @@
 <?php
     // prevent direct file access
 	if( !defined( 'ABSPATH' ) ) exit;
+
+    // theme header & footer
+    if( Pixe_Template::is_theme_shell() ){
+        get_header();
+        Pixe_Template::the_content();
+        get_footer();
+        return;
+    }
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
