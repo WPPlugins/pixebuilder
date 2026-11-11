@@ -259,7 +259,7 @@
 .pixe-google-font-list.pixe-top{ bottom: 55px; top: auto; }
 .pixe-google-font-list .pixe-options{ max-height: 170px; overflow: auto; }
 .pixe-google-font-list .pixe-option{ font-size: 13px; font-weight: 500; padding: 4px 7px; margin-right: 5px; cursor: pointer; border-radius: 5px; }
-.pixe-google-font-list .pixe-option:hover{ color: #0487ff; background: #F4FAFF; }
+.pixe-google-font-list .pixe-option:hover{ color: var(--pixe--admin--color, #0487ff); background: var(--pixe--admin--bg, #F4FAFF); }
 .pixe-google-font-settings .pixe-input{ position: static; }
 /* google font display */
 .pixe-google-font-display{ cursor: pointer; }

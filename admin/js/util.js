@@ -615,20 +615,31 @@ window.Pixe = window.Pixe || {};
     $.fn.pixeTipText = function(){
 
         $(this).on('mouseenter', '[data-tip-text]', function(){
-            var tipText = $('<div class="pixe-tip-text" ></div>');
-            tipText.append($(this).attr('data-tip-text'));
-            tipText.appendTo(document.body);
+            var target = $(this);
+            var tipText;
 
-            var pos = {
-                left: $(this).offset().left + ($(this).outerWidth() / 2),
-                top: $(this).offset().top
+            // show only after hovering for 1 second
+            var timer = setTimeout(function(){
+                if( !$.contains(document.documentElement, target[0]) ) return;
+
+                tipText = $('<div class="pixe-tip-text" ></div>');
+                tipText.append(target.attr('data-tip-text'));
+                tipText.appendTo(document.body);
+
+                var pos = {
+                    left: target.offset().left + (target.outerWidth() / 2),
+                    top: target.offset().top
+                }
+                tipText.css(pos).fadeIn(150);
+            }, 1000);
+
+            // hide on leave or press ( the button may move, re-render or be removed )
+            function hideTipText(){
+                clearTimeout(timer);
+                if( tipText ) tipText.remove();
+                target.off('mouseleave', hideTipText).off('mousedown', hideTipText);
             }
-            tipText.css(pos).fadeIn(150);
-
-            $(this).on('mouseleave', function(e){
-                tipText.remove();
-                $(this).off(e);
-            });
+            target.on('mouseleave', hideTipText).on('mousedown', hideTipText);
 
         });
 

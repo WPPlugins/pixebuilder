@@ -49,6 +49,21 @@ function pixe_get_preset_shape($type){
         }
     }
 
+    // custom shape divider, the uploaded svg file shown as an image
+    // the svg keeps its own colors and ratio, the color option does not apply to it
+    function pixe_get_custom_shape($shape){
+        $url = '';
+        if( !empty($shape['id']) ){
+            $url = wp_get_attachment_url($shape['id']);
+        }
+        if( empty($url) && !empty($shape['url']) ){
+            $url = $shape['url'];
+        }
+        if( empty($url) ) return '';
+
+        return '<img src="' . esc_url($url) . '" alt="" />';
+    }
+
     // get each shape divider
     function pixe_shape_divider($position = 'top', $device = 'desktop', $settings = array()){
         
@@ -68,7 +83,9 @@ function pixe_get_preset_shape($type){
         // get shape
         if( !empty($settings['style']) && $settings['style'] != 'none' ){
             if( $settings['style'] == 'custom' ){
-
+                if( !empty($settings['custom-shape']) ){
+                    $ret .= pixe_get_custom_shape($settings['custom-shape']);
+                }
             }else{
                 $ret .= pixe_get_preset_shape($settings['style']);
             }
@@ -115,6 +132,7 @@ function pixe_get_preset_shape($type){
 ?>
 .pixe-shape-divider{ position: absolute; left: 0; right: 0; overflow: hidden; }
 .pixe-shape-divider svg{ display: block; }
+.pixe-shape-divider img{ display: block; width: 100%; max-width: none; height: auto; }
 .pixe-shape-divider.pixe-top{ top: 0;}
 .pixe-shape-divider.pixe-bottom{ bottom: 0; }
 .pixe-shape-divider.pixe-tablet,

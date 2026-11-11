@@ -269,6 +269,8 @@
                 update_post_meta($id, 'use-pixe-builder', time());
                 update_post_meta($id, 'pixe-builder-main', wp_slash($content));
             }else{
+                // no builder content = not a builder post, so themes show the normal title / featured image again
+                delete_post_meta($id, 'use-pixe-builder');
                 delete_post_meta($id, 'pixe-builder-main');
             }
 

@@ -378,14 +378,22 @@
                     $header_class .= ' pixe-side-header';
                 }
             }
-            if( empty($settings['header']['position']) || $settings['header']['position'] == 'top-transparent' ){
-                if( !empty($settings['header']['mode']) ){
-                    $header_class .= ' pixe-style-' . $settings['header']['mode'];
-                }
-            }
 
             // data attribute
             $atts = array( 'header-id' => $header_id, 'device' => $device );
+
+            if( empty($settings['header']['position']) || $settings['header']['position'] == 'top-transparent' ){
+                if( !empty($settings['header']['mode']) ){
+                    $header_class .= ' pixe-style-' . $settings['header']['mode'];
+
+                    if( $settings['header']['mode'] == 'floating' && !empty($settings['header']['float-start']) ){
+                        $atts['float-start'] = $settings['header']['float-start'];
+                        if( $settings['header']['float-start'] == 'distance' && !empty($settings['header']['float-distance']) ){
+                            $atts['float-distance'] = $settings['header']['float-distance'];
+                        }
+                    }
+                }
+            }
             
             // translate content
             pixe_translate_multilingual_strings('header', $header_id, $content);

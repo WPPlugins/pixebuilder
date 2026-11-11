@@ -357,7 +357,7 @@
             shapeDivider.addClass('pixe-' + device);
             if( settings.style && settings.style != 'none' ){
                 if( settings.style == 'custom' ){
-                    
+                    shapeDivider.append($.pixeCustomShapeDivider(settings['custom-shape']));
                 }else{
                     shapeDivider.append($.pixeShapeDivider(settings.style));
                 }
@@ -370,14 +370,15 @@
                 shapeDivider.addClass('pixe-flip-y');
             }
 
-            // custom css
-            css += $.pixeSetCss(id + '.pixe-' + device + '.pixe-' + position + ' svg', {
+            // custom css, the custom shape is an img so the color option does not apply
+            var isCustom = (settings.style == 'custom');
+            css += $.pixeSetCss(id + '.pixe-' + device + '.pixe-' + position + (isCustom? ' img': ' svg'), {
                 width: settings.width,
                 height: settings.height,
                 transform: {
                     x: settings['pos-x']
                 },
-                fill: settings.color
+                fill: isCustom? undefined: settings.color
             });
 
             // custom z index

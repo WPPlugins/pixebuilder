@@ -1402,6 +1402,33 @@
                 'condition': { 'position': ['', 'top-transparent'] },
                 'with-default': false
             },
+            'float-start': {
+                'title': 'Floating Starts',
+                'width': '1-1',
+                'type': 'combobox',
+                'options': {
+                    '': 'Default',
+                    'distance': 'After Distance',
+                    'first-section': 'After First Section'
+                },
+                'condition': { 'position': ['', 'top-transparent'], 'mode': 'floating' },
+                'with-default': false
+            },
+            'float-distance': {
+                'title': 'Distance',
+                'type': 'range-input',
+                'range': { 'vh': { min: 0, max: 500 }, 'px': { min: 0, max: 5000 } },
+                'placeholder': '100',
+                'variable-type': 'none',
+                'width': '1-1',
+                'description-bottom': 'The floating header appears after the page is scrolled this far. Default is 100vh.',
+                'condition': { 'position': ['', 'top-transparent'], 'mode': 'floating', 'float-start': 'distance' }
+            },
+            'float-start-description': {
+                'type': 'description',
+                'description': 'The floating header appears after the first section of the page ends.',
+                'condition': { 'position': ['', 'top-transparent'], 'mode': 'floating', 'float-start': 'first-section' }
+            },
             'background-color': {
                 'title': 'Background Color',
                 'type': 'colordisplay',

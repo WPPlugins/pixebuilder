@@ -1766,18 +1766,36 @@ Pixe.ready(function(){
         var stickyPos = 0;
         if( !floating && !sticky ) return;
         function top(node){ return node.getBoundingClientRect().top + window.scrollY; }
-        window.addEventListener('scroll', function(){
+        var floatStart = floating && header.getAttribute('data-float-start'), section;
+        function startPos(){
+            if( floatStart === 'distance' ){
+                var distance = header.getAttribute('data-float-distance') || '100vh';
+                distance = parseFloat(distance) * (/vh$/.test(distance)? window.innerHeight / 100: 1);
+                return isNaN(distance)? window.innerHeight: distance;
+            }else if( floatStart === 'first-section' ){
+                if( !section || !section.offsetHeight ){
+                    section = Array.from(document.querySelectorAll('main.pixe-editor .pixe-wrapper')).find(function(node){
+                        var parent = node.parentElement.closest('.pixe-wrapper');
+                        return node.offsetHeight && !node.querySelector('.pixe-item-post-content') && (!parent || parent.querySelector('.pixe-item-post-content'));
+                    });
+                }
+                if( section ) return top(section) + section.offsetHeight;
+            }
+            return false;
+        }
+        function check(){
             if( getComputedStyle(header).display === 'none' ) return;
-            var scroll = top(holder);
+            var start = floatStart? startPos(): false;
+            var scroll = start !== false? window.scrollY: top(holder);
             if( !holder.classList.contains('pixe-active') ){
-                var threshold = floating? top(header) + header.offsetHeight + 100: top(sticky) - (parseFloat(getComputedStyle(sticky).marginTop) || 0);
+                var threshold = start !== false? start: floating? top(header) + header.offsetHeight + 100: top(sticky) - (parseFloat(getComputedStyle(sticky).marginTop) || 0);
                 if( threshold < scroll ){
                     stickyPos = threshold;
                     space.style.height = header.offsetHeight + 'px'; header.after(space);
                     holder.append(header); holder.classList.add('pixe-active');
                     if( floating ){ holder.style.display = 'none'; Pixe.slideDown(holder, 150); }
                 }
-            }else if( floating? top(space) + space.offsetHeight > scroll - 100: stickyPos >= scroll ){
+            }else if( start !== false? Math.max(start - 100, 0) >= scroll: floating? top(space) + space.offsetHeight > scroll - 100: stickyPos >= scroll ){
                 space.before(header); space.remove(); space.style.height = 'auto';
                 holder.classList.remove('pixe-active');
                 if( floating ){
@@ -1786,7 +1804,9 @@ Pixe.ready(function(){
                     setTimeout(function(){ clone.remove(); if( !holder.classList.contains('pixe-active') ){ holder.style.display = 'block'; } }, 150);
                 }
             }
-        });
+        }
+        window.addEventListener('scroll', check);
+        if( floatStart ){ Pixe.load(check); window.addEventListener('resize', check); }
     });
 });
 <?php

@@ -314,7 +314,8 @@
                     'title': 'Color',
                     'type': 'colorpicker',
                     'gradient': false,
-                    'width': '1-1'
+                    'width': '1-1',
+                    'condition': {'style': '!custom'}
                 },
                 'width': {
                     'title': 'Width',

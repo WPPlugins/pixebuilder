@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,15 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.2.4 =
+* New: Header Settings "Floating Starts" option to choose when the floating header appears
+* New: Tooltips on the editor toolbar, inline text toolbar and element popup icons
+* Fix: Shape divider shows the uploaded Custom SVG shape
+* Fix: Pages with an empty builder no longer stay marked as PixeBuilder pages
+* Fix: Link / Button typography preset kept on home, shop, archive, author and query links
+* Fix: Admin tab styling
+* Fix: Prebuilt page, block and template library updates
+
 = 1.2.3 =
 * Improvement: Editor works with cache / optimization plugins that delay or defer JavaScript (WP-Optimize, WP Rocket, LiteSpeed Cache, W3 Total Cache, Autoptimize, Jetpack Boost, Hummingbird, SiteGround Optimizer, Perfmatters)
 * Improvement: Notice in the editor when the page scripts can't load, with steps to fix it
@@ -346,8 +355,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.2.3 =
-Editor compatibility with cache and optimization plugins, plus fixes.
+= 1.2.4 =
+New Floating Starts header option and editor tooltips; custom SVG shape divider fix.
 
 == Third Party / External Services ==
 

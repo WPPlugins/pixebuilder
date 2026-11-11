@@ -1641,6 +1641,7 @@
                 }else{
 
                     var inputGroup = $('<div class="pixe-input-group-selector"></div>');
+                    var inputGroupInner = $('<div class="pixe-input-group-inner" ></div>');
                     var groupContent = $('<div class="pixe-group-content" ></div>');
                     container.append(inputGroup);
                     container.append(groupContent);
@@ -1657,10 +1658,11 @@
                         
                         group.attr('data-group', slug);
                         group.html(settings.group[slug]);
-                        group.appendTo(inputGroup);
+                        group.appendTo(inputGroupInner);
                     }
 
                     // input group event
+                    inputGroup.append(inputGroupInner);
                     inputGroup.on('click', '[data-group]', function(){
                         if( $(this).hasClass('pixe-active') ) return;
                         $(this).addClass('pixe-active').siblings().removeClass('pixe-active');

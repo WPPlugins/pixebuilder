@@ -225,12 +225,11 @@ body.pixe-settings-active .pixe-admin-settings-handle > div:hover{ opacity: 1; }
 .pixe-admin-settings-section [data-width="1-4"]{ width: calc(25% - 2.5px); }
 .pixe-admin-settings-section .pixe-divider{ width: 100%; margin: 10px 0 6px; border-bottom: 1px solid #e8e8e8; }
 /* sselector tab */
-.pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab > span{ font-size: 13px; padding: 4px 10px;  
-    color: #99adbf; border-radius: 10px; border: 0 !important; transition: color 150ms, background 150ms; }
-.pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab{ gap: 2px; padding: 0; margin-top: 5px; margin-bottom: 10px; border: 0 !important; }
-.pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab > span:hover,
-.pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab > span.pixe-active{ color: #0487ff; background: #ebf5ff; }
+.pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab{ width: calc(100% + 40px); margin-left: -20px; margin-right: -20px; padding-top: 0px; }
+.pixe-admin-settings-area .pixe-sselector-head.pixe-style-tab > span{ font-size: 13px; }
 .pixe-admin-settings-area .pixe-sselector-mode-content{ display: flex; flex-direction: column; gap: 15px; }
+.pixe-admin-settings-area .pixe-sselector-mode-content .pixe-sselector-state{ margin-left: -20px; margin-right: -20px; width: calc(100% + 40px); padding: 0 20px 15px 20px; border-bottom: 1px solid #ececec; }
+.pixe-admin-settings-area .pixe-sselector-mode-content .pixe-sselector-state .pixe-device-selector.pixe-minimize{ right: 20px; }
 /* page settings */
 .pixe-admin-settings-area.pixe-type-page-settings .pixe-admin-settings-tab-content{ background: #fff; border-top: 1px solid #e8e8e8; }
 .pixe-admin-settings-area.pixe-type-page-settings .pixe-admin-settings-tab-content[data-tab="layout"]{ padding: 10px 20px; }

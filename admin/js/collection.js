@@ -405,31 +405,31 @@
             var settings = item.data('settings');
 
             var html  = '<div class="pixe-wrapper-toolbar" >';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-settings" data-action="settings" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-settings" data-action="settings" data-tip-text="Settings" ></div>';
                 
                 if( typeof(pixePP) === 'undefined' || !pixePP.active ){
 
                 }else{
-                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-spaces" data-action="space" ></div>';
+                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-spaces" data-action="space" data-tip-text="Spacing" ></div>';
                     if( settings._subtype == 'carousel' ){
-                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-slide" data-action="carousel" ></div>';
-                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-controls" data-action="controls" ></div>';
-                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-animation" data-action="carousel-animation" ></div>';
+                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-slide" data-action="carousel" data-tip-text="Carousel Settings" ></div>';
+                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-controls" data-action="controls" data-tip-text="Navigation &amp; Bullets" ></div>';
+                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-animation" data-action="carousel-animation" data-tip-text="Slide Animation" ></div>';
                     }else if( settings._subtype == 'slider' ){
-                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-controls" data-action="controls" ></div>';
-                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-animation" data-action="animation" ></div>';
+                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-controls" data-action="controls" data-tip-text="Navigation &amp; Bullets" ></div>';
+                        html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-animation" data-action="animation" data-tip-text="Slide Animation" ></div>';
                     }
-                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-color" data-action="color" ></div>';
-                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-image" data-action="image" ></div>';
-                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-copy" data-action="copy" ></div>';
+                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-color" data-action="color" data-tip-text="Background Color" ></div>';
+                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-image" data-action="image" data-tip-text="Background Media" ></div>';
+                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-copy" data-action="copy" data-tip-text="Duplicate" ></div>';
                 }
                 html += '<div class="pixe-move-wrap" >';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-up" data-action="up" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-up" data-action="up" data-tip-text="Move Up" ></div>';
                 html += '<div class="pixe-divider" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-down" data-action="down" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-down" data-action="down" data-tip-text="Move Down" ></div>';
                 html += '</div>';
-                html += '<div class="pixe-action pixe-drag pixe-svg-preset pixe-svg-wrapper-drag" data-action="drag" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-trash" data-action="remove" ></div>';
+                html += '<div class="pixe-action pixe-drag pixe-svg-preset pixe-svg-wrapper-drag" data-action="drag" data-tip-text="Drag to Move" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-trash" data-action="remove" data-tip-text="Remove" ></div>';
                 html += '</div>';
 
             return html;
@@ -541,19 +541,19 @@
 
             settingsBar.append('<span class="pixe-add-new pixe-svg-preset pixe-svg-plus-white" ></span>');
             var html  = '<div class="pixe-collection-toolbar" >';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-settings" data-action="settings" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-spaces" data-action="space" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-color" data-action="color" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-image" data-action="image" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-settings" data-action="settings" data-tip-text="Settings" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-spaces" data-action="space" data-tip-text="Spacing" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-color" data-action="color" data-tip-text="Background Color" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-image" data-action="image" data-tip-text="Background Media" ></div>';
                 if( settings._subtype == 'slider' ){
-                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-alarm" data-action="alarm" ></div>';
-                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-overlay" data-action="overlay" ></div>';
+                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-alarm" data-action="alarm" data-tip-text="Autoplay" ></div>';
+                    html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-overlay" data-action="overlay" data-tip-text="Overlay" ></div>';
                 }
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-copy" data-action="copy" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-right" data-action="right" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-copy" data-action="copy" data-tip-text="Duplicate" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-right" data-action="right" data-tip-text="Move Slide Right" ></div>';
                 html += '<div class="pixe-divider" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-left" data-action="left" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-trash" data-action="remove" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-left" data-action="left" data-tip-text="Move Slide Left" ></div>';
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-trash" data-action="remove" data-tip-text="Remove" ></div>';
                 html += '</div>';
             var toolbar = $(html);
             settingsBar.append(toolbar);

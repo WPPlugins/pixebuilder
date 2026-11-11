@@ -532,6 +532,7 @@
                 $ret  = '<a href="' . esc_url($url) . '" ';
                 $ret .= empty($atts['class'])? '': 'class="' . esc_attr($atts['class']) . '" ';
                 $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
+                $ret .= pixe_get_data_atts($atts['data-atts']);
                 $ret .= ' >';
                 break;
 
@@ -552,6 +553,7 @@
                 }
                 $ret .= empty($atts['class'])? '': 'class="' . esc_attr($atts['class']) . '" ';
                 $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
+                $ret .= pixe_get_data_atts($atts['data-atts']);
                 $ret .= ' >';
                 break;
 
@@ -568,6 +570,7 @@
                     $ret .= empty($link['rel'])? '': 'rel="' . esc_attr($link['rel']) . '" ';
                     $ret .= empty($link['target'])? '': 'target="' . esc_attr($link['target']) . '" ';
                     $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
+                    $ret .= pixe_get_data_atts($atts['data-atts']);
                     $ret .= ' >';
                 }
                 break;
@@ -597,6 +600,7 @@
                 $ret  = '<a href="' . esc_attr($url) . '" ';
                 $ret .= empty($atts['class'])? '': 'class="' . esc_attr($atts['class']) . '" ';
                 $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
+                $ret .= pixe_get_data_atts($atts['data-atts']);
                 $ret .= ' >';
                 break;
 
@@ -616,6 +620,7 @@
                 $ret  = '<a href="' . esc_attr($url) . '" ';
                 $ret .= empty($atts['class'])? '': 'class="' . esc_attr($atts['class']) . '" ';
                 $ret .= empty($link['aria-label'])? '': 'aria-label="' . esc_attr($link['aria-label']) . '" ';
+                $ret .= pixe_get_data_atts($atts['data-atts']);
                 $ret .= ' >';
                 break;
             

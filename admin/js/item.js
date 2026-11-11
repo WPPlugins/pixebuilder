@@ -364,16 +364,16 @@
             }
 
             var html  = '<div class="pixe-item-toolbar" >';
-                html += '<div class="pixe-action pixe-drag" ><div class="pixe-svg-preset pixe-svg-' + iconPrefix + '-drag"></div></div>';
+                html += '<div class="pixe-action pixe-drag" data-tip-text="Drag to Move" ><div class="pixe-svg-preset pixe-svg-' + iconPrefix + '-drag"></div></div>';
                 if( pixeData.elements[settings._element] && pixeData.elements[settings._element].isPro && 
                     (typeof(pixePP) === 'undefined' || !pixePP.active) ){
                     // do nothing
                 }else{
-                    html += '<div class="pixe-action pixe-maximize pixe-svg-preset pixe-svg-' + iconPrefix + '-spaces" ></div>';
-                    html += '<div class="pixe-action pixe-copy pixe-svg-preset pixe-svg-' + iconPrefix + '-copy" ></div>';
+                    html += '<div class="pixe-action pixe-maximize pixe-svg-preset pixe-svg-' + iconPrefix + '-spaces" data-tip-text="Spacing" ></div>';
+                    html += '<div class="pixe-action pixe-copy pixe-svg-preset pixe-svg-' + iconPrefix + '-copy" data-tip-text="Duplicate" ></div>';
                 }
-                html += '<div class="pixe-action pixe-settings pixe-svg-preset pixe-svg-' + iconPrefix + '-settings" ></div>';
-                html += '<div class="pixe-action pixe-close pixe-svg-preset pixe-svg-' + iconPrefix + '-trash" ></div>';
+                html += '<div class="pixe-action pixe-settings pixe-svg-preset pixe-svg-' + iconPrefix + '-settings" data-tip-text="Settings" ></div>';
+                html += '<div class="pixe-action pixe-close pixe-svg-preset pixe-svg-' + iconPrefix + '-trash" data-tip-text="Remove" ></div>';
                 html += '</div>';
     
             return html;

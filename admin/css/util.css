@@ -476,11 +476,11 @@ body.pixe-builder a.pixe-pro-upgrade-now{ color: #fff; }
 .pixe-pointer-state span:hover,
 .pixe-pointer-state span.pixe-active{ background: #ffffff; color: var(--pixe--admin--color, #0487ff); }
 /* input group */
-.pixe-input-group-selector{ display: flex; gap: 2px; }
-.pixe-input-group-selector span{ padding: 1px 8px; line-height: 1.7; font-weight: 500; border: 1px solid transparent; color: #b0b5c8; 
-    cursor: pointer; transition: color 150ms, border-color 150ms, background 150ms; border-radius: 15px;  }
+.pixe-input-group-inner{ display: inline-flex; gap: 4px; height: 36px; padding: 4px; background: #f4f7fc; border-radius: 10px; }
+.pixe-input-group-selector span{ padding: 1px 8px; line-height: 27px; font-weight: 500; color: #99ADBF; cursor: pointer;
+    transition: color 150ms, border-color 150ms, background 150ms; border-radius: 10px;  }
 .pixe-input-group-selector span:hover,
-.pixe-input-group-selector span.pixe-active{ border-color: #42a5ff; background: #f5f5f5; color: #383c49; }
+.pixe-input-group-selector span.pixe-active{ background: #ffffff; color: var(--pixe--admin--color, #0487ff); }
 /* popup box */
 .pixe-popup{ position: absolute; font-size: 13px; letter-spacing: 0px; font-weight: 500; font-family: "Inter", sans-serif; color: #383838; background: #fff; z-index: 11500; border-radius: 12px; }
 .pixe-popup.pixe-persist{ z-index: 10500; }

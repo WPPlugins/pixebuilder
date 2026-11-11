@@ -4057,6 +4057,7 @@
             html += (settings.default? 'data-default="' + $.pixeEscAttr(settings.default) + '" ': '');
             html += (settings.popupClass? 'data-popup-class="' + $.pixeEscAttr(settings.popupClass) +  '" ': '');
             html += (settings.placeholder? 'data-placeholder="' + $.pixeEscAttr(settings.placeholder) + '" ': '');
+            html += (settings.tipText? ' data-tip-text="' + $.pixeEscAttr(settings.tipText) + '" ': '');
             html += ' >';
             html += '<div class="pixe-text" ></div>';
             html += '<div class="pixe-content ' + $.pixeEscAttr(settings.contentClass) + '" >';

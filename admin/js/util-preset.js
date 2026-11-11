@@ -2148,6 +2148,14 @@
         return '';
     };
 
+    // custom shape divider, sync with pixe_get_custom_shape php function
+    // the uploaded svg file is shown as an image, it keeps its own colors and ratio
+    $.pixeCustomShapeDivider = function(shape){
+        if( !shape || !shape.url ) return '';
+
+        return $('<img alt="" />').attr('src', shape.url);
+    };
+
     // svg background
     $.pixeSvgBackground = function(type, html = false){
         var css = '';

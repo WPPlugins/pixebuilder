@@ -389,7 +389,7 @@
     function pixeGetTableCellSettings(item, type, button){
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="background"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="background" data-tip-text="Color"' });
         content.append(html);
 
         $.pixeStyleSettingsAction(item, content);
@@ -483,19 +483,19 @@
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
         if( type == 'col' ){
-            html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="left"' });
+            html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="left" data-tip-text="Previous"' });
             html += '<div class="pixe-sub-divider" ></div>';
-            html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="right"' });
+            html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="right" data-tip-text="Next"' });
         }else{
             html += '<div class="pixe-move-wrap" >';
-            html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="up"' });
+            html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="up" data-tip-text="Previous"' });
             html += '<div class="pixe-sub-divider" ></div>';
-            html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="down"' });
+            html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="down" data-tip-text="Next"' });
             html += '</div>';
         }
         
-        html += $.pixeGetAdminIcon('copy', {class: 'pixe-action', data: 'data-action="copy"'});
-        html += $.pixeGetAdminIcon('remove', {class: 'pixe-action', data: 'data-action="remove"'});
+        html += $.pixeGetAdminIcon('copy', {class: 'pixe-action', data: 'data-action="copy" data-tip-text="Duplicate"'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-action', data: 'data-action="remove" data-tip-text="Remove"'});
         content.append(html);
 
         // bind
@@ -628,11 +628,11 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += $.pixeGetAdminIcon('option-table2', { class: 'pixe-action', data: 'data-action="table"' });
-        html += $.pixeGetAdminIcon('option-border', { class: 'pixe-action', data: 'data-action="border"' });
+        html += $.pixeGetAdminIcon('option-table2', { class: 'pixe-action', data: 'data-action="table" data-tip-text="Table"' });
+        html += $.pixeGetAdminIcon('option-border', { class: 'pixe-action', data: 'data-action="border" data-tip-text="Border"' });
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
-        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action', data: 'data-tip-text="Settings"'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action', data: 'data-tip-text="Remove"'});
         content.append(html);
 
         // bind
@@ -683,12 +683,12 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += $.pixeGetAdminIcon('option-align-left', { class: 'pixe-action', data: 'data-action="align"' });
-        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces"' });
-        html += $.pixeGetAdminIcon('option-border-inner', { class: 'pixe-action', data: 'data-action="border"' });
-        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="background"' });
+        html += $.pixeGetAdminIcon('option-align-left', { class: 'pixe-action', data: 'data-action="align" data-tip-text="Alignment"' });
+        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces" data-tip-text="Spacing"' });
+        html += $.pixeGetAdminIcon('option-border-inner', { class: 'pixe-action', data: 'data-action="border" data-tip-text="Inner Border"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="background" data-tip-text="Color"' });
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo" data-tip-text="Typography"' });
         html += '<div class="pixe-action" data-action="color" ><span class="pixe-color-display" ></span></div>';
         content.append(html);
 
@@ -1005,9 +1005,9 @@
     $.pixeRegisterElementFilter('accordion', function(item){
         var toolbar = item.children('.pixe-item-toolbar');
         var maximizeButton = toolbar.find('.pixe-maximize');
-        var html  = '<div class="pixe-action pixe-content-spaces pixe-svg-preset pixe-svg-wrapper-spaces" ></div>';
-            html += '<div class="pixe-action pixe-content-bg-media pixe-svg-preset pixe-svg-wrapper-image" ></div>';
-            html += '<div class="pixe-action pixe-content-bg-style pixe-svg-preset pixe-svg-wrapper-color" ></div>';
+        var html  = '<div class="pixe-action pixe-content-spaces pixe-svg-preset pixe-svg-wrapper-spaces" data-tip-text="Spacing" ></div>';
+            html += '<div class="pixe-action pixe-content-bg-media pixe-svg-preset pixe-svg-wrapper-image" data-tip-text="Background Media" ></div>';
+            html += '<div class="pixe-action pixe-content-bg-style pixe-svg-preset pixe-svg-wrapper-color" data-tip-text="Background Color" ></div>';
 
         var customButton = $(html);
         customButton.insertAfter(maximizeButton);
@@ -1060,16 +1060,16 @@
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
         html += '<div class="pixe-move-wrap" >';
-        html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="left"' });
+        html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="left" data-tip-text="Previous"' });
         html += '<div class="pixe-sub-divider" ></div>';
-        html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="right"' });
+        html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="right" data-tip-text="Next"' });
         html += '</div>';
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('option-tune', { class: 'pixe-action', data: 'data-action="toggle"' });
-        html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="bg"' });
+        html += $.pixeGetAdminIcon('option-tune', { class: 'pixe-action', data: 'data-action="toggle" data-tip-text="Adjustments"' });
+        html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="bg" data-tip-text="Image"' });
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('copy', { class: 'pixe-action', data: 'data-action="copy"' });
-        html += $.pixeGetAdminIcon('remove', { class: 'pixe-remove pixe-item-action', data: 'data-action="remove"' });
+        html += $.pixeGetAdminIcon('copy', { class: 'pixe-action', data: 'data-action="copy" data-tip-text="Duplicate"' });
+        html += $.pixeGetAdminIcon('remove', { class: 'pixe-remove pixe-item-action', data: 'data-action="remove" data-tip-text="Remove"' });
         content.append(html);
 
         // button
@@ -1216,16 +1216,16 @@
                 'toggle-hover': 'Toggle on Hover'
             })
         });
-        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces"' });
-        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="bg-style"' });
+        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces" data-tip-text="Spacing"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="bg-style" data-tip-text="Color"' });
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('option-icon', { class: 'pixe-action', data: 'data-action="icon"' });
-        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
-        html += $.pixeGetAdminIcon('option-tag', { class: 'pixe-action', data: 'data-action="tag"' });
+        html += $.pixeGetAdminIcon('option-icon', { class: 'pixe-action', data: 'data-action="icon" data-tip-text="Icon"' });
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo" data-tip-text="Typography"' });
+        html += $.pixeGetAdminIcon('option-tag', { class: 'pixe-action', data: 'data-action="tag" data-tip-text="HTML Tag"' });
         html += '<div class="pixe-action" data-action="color" ><span class="pixe-color-display" ></span></div>';
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
-        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action', data: 'data-tip-text="Settings"'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action', data: 'data-tip-text="Remove"'});
         content.append(html);
 
         $.pixeSetColorDisplay(content, {'color': '#ff9a84'});
@@ -1731,9 +1731,9 @@
     $.pixeRegisterElementFilter('tab', function(item){
         var toolbar = item.children('.pixe-item-toolbar');
         var maximizeButton = toolbar.find('.pixe-maximize');
-        var html  = '<div class="pixe-action pixe-content-spaces pixe-svg-preset pixe-svg-wrapper-spaces" ></div>';
-            html += '<div class="pixe-action pixe-content-bg-media pixe-svg-preset pixe-svg-wrapper-image" ></div>';
-            html += '<div class="pixe-action pixe-content-bg-style pixe-svg-preset pixe-svg-wrapper-color" ></div>';
+        var html  = '<div class="pixe-action pixe-content-spaces pixe-svg-preset pixe-svg-wrapper-spaces" data-tip-text="Spacing" ></div>';
+            html += '<div class="pixe-action pixe-content-bg-media pixe-svg-preset pixe-svg-wrapper-image" data-tip-text="Background Media" ></div>';
+            html += '<div class="pixe-action pixe-content-bg-style pixe-svg-preset pixe-svg-wrapper-color" data-tip-text="Background Color" ></div>';
 
         var customButton = $(html);
         customButton.insertAfter(maximizeButton);
@@ -1785,15 +1785,15 @@
         // create element
         var content = $('<div class="pixe-ssettings" ></div>');
         var html = '';
-        html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="left"' });
+        html += $.pixeGetAdminIcon('option-left', { class: 'pixe-move pixe-svg-hover', data: 'data-action="left" data-tip-text="Previous"' });
         html += '<div class="pixe-sub-divider" ></div>';
-        html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="right"' });
+        html += $.pixeGetAdminIcon('option-right', { class: 'pixe-move pixe-svg-hover', data: 'data-action="right" data-tip-text="Next"' });
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('option-icon', { class: 'pixe-action', data: 'data-action="icon"' });
-        html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="bg"' });
+        html += $.pixeGetAdminIcon('option-icon', { class: 'pixe-action', data: 'data-action="icon" data-tip-text="Icon"' });
+        html += $.pixeGetAdminIcon('option-image', { class: 'pixe-action', data: 'data-action="bg" data-tip-text="Image"' });
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('copy', { class: 'pixe-action', data: 'data-action="copy"' });
-        html += $.pixeGetAdminIcon('remove', { class: 'pixe-remove pixe-item-action', data: 'data-action="remove"' });
+        html += $.pixeGetAdminIcon('copy', { class: 'pixe-action', data: 'data-action="copy" data-tip-text="Duplicate"' });
+        html += $.pixeGetAdminIcon('remove', { class: 'pixe-remove pixe-item-action', data: 'data-action="remove" data-tip-text="Remove"' });
         content.append(html);
 
         // button
@@ -1965,18 +1965,18 @@
                 'hover': 'Hover'
             })
         });
-        html += $.pixeGetAdminIcon('option-vertical', {class: 'pixe-action', data: 'data-action="horizontal"'});
-        html += $.pixeGetAdminIcon('option-horizontal', {class: 'pixe-action', data: 'data-action="vertical"'});
-        html += $.pixeGetAdminIcon('option-align-left', { class: 'pixe-action', data: 'data-action="alignment"' });
-        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces"' });
-        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="bg-style"' });
+        html += $.pixeGetAdminIcon('option-vertical', {class: 'pixe-action', data: 'data-action="horizontal" data-tip-text="Vertical"'});
+        html += $.pixeGetAdminIcon('option-horizontal', {class: 'pixe-action', data: 'data-action="vertical" data-tip-text="Horizontal"'});
+        html += $.pixeGetAdminIcon('option-align-left', { class: 'pixe-action', data: 'data-action="alignment" data-tip-text="Alignment"' });
+        html += $.pixeGetAdminIcon('option-spaces', { class: 'pixe-action', data: 'data-action="spaces" data-tip-text="Spacing"' });
+        html += $.pixeGetAdminIcon('option-color', { class: 'pixe-action', data: 'data-action="bg-style" data-tip-text="Color"' });
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo"' });
-        html += $.pixeGetAdminIcon('option-tag', { class: 'pixe-action', data: 'data-action="tag"' });
+        html += $.pixeGetAdminIcon('option-typo', { class: 'pixe-action', data: 'data-action="typo" data-tip-text="Typography"' });
+        html += $.pixeGetAdminIcon('option-tag', { class: 'pixe-action', data: 'data-action="tag" data-tip-text="HTML Tag"' });
         html += '<div class="pixe-action" data-action="color" ><span class="pixe-color-display" ></span></div>';
         html += '<div class="pixe-divider" ></div>';
-        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action'});
-        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action'});
+        html += $.pixeGetAdminIcon('settings', {class: 'pixe-settings pixe-item-action', data: 'data-tip-text="Settings"'});
+        html += $.pixeGetAdminIcon('remove', {class: 'pixe-remove pixe-item-action', data: 'data-tip-text="Remove"'});
         content.append(html);
 
         // init value

@@ -541,29 +541,29 @@
                 // do nothing
             }else if( column.hasClass('pixe-query-grid') ){
                 html  = '<div class="pixe-column-toolbar pixe-type-2" >';
-                html += '<div class="pixe-action pixe-maximize pixe-svg-preset pixe-svg-column-space" ></div>';
-                html += '<div class="pixe-action pixe-media pixe-svg-preset pixe-svg-column-image" ></div>';
-                html += '<div class="pixe-action pixe-palette pixe-svg-preset pixe-svg-column-color" ></div>';
-                html += '<div class="pixe-action pixe-settings pixe-svg-preset pixe-svg-column-settings" ></div>';
+                html += '<div class="pixe-action pixe-maximize pixe-svg-preset pixe-svg-column-space" data-tip-text="Spacing" ></div>';
+                html += '<div class="pixe-action pixe-media pixe-svg-preset pixe-svg-column-image" data-tip-text="Background Media" ></div>';
+                html += '<div class="pixe-action pixe-palette pixe-svg-preset pixe-svg-column-color" data-tip-text="Background Color" ></div>';
+                html += '<div class="pixe-action pixe-settings pixe-svg-preset pixe-svg-column-settings" data-tip-text="Settings" ></div>';
                 html += '</div>';
             }else{
                 html  = '<div class="pixe-column-toolbar" >';
                 html += '<div class="pixe-column-head pixe-svg-preset pixe-svg-column-head" ></div>';
-                html += '<div class="pixe-action pixe-drag pixe-svg-preset pixe-svg-column-drag" ></div>';
+                html += '<div class="pixe-action pixe-drag pixe-svg-preset pixe-svg-column-drag" data-tip-text="Drag to Move" ></div>';
                 html += '<div class="pixe-size-wrap">';
                 html += '<input class="pixe-size-text" type="text" value="1/1" />';
                 html += '<div class="pixe-resize" >';
-                html += '<div class="pixe-action pixe-up pixe-svg-preset pixe-svg-column-up" ></div>';
-                html += '<div class="pixe-action pixe-down pixe-svg-preset pixe-svg-column-down" ></div>';
+                html += '<div class="pixe-action pixe-up pixe-svg-preset pixe-svg-column-up" data-tip-text="Increase Width" ></div>';
+                html += '<div class="pixe-action pixe-down pixe-svg-preset pixe-svg-column-down" data-tip-text="Decrease Width" ></div>';
                 html += '</div>';
                 html += '</div>'; // pixe-size-action-wrap
-                html += '<div class="pixe-action pixe-size-type" ><span class="pixe-text" >col</span><div class="pixe-svg-preset pixe-svg-column-down" ></div></div>';
-                html += '<div class="pixe-action pixe-maximize pixe-svg-preset pixe-svg-column-space" ></div>';
-                html += '<div class="pixe-action pixe-media pixe-svg-preset pixe-svg-column-image" ></div>';
-                html += '<div class="pixe-action pixe-palette pixe-svg-preset pixe-svg-column-color" ></div>';
-                html += '<div class="pixe-action pixe-copy pixe-svg-preset pixe-svg-column-copy" ></div>';
-                html += '<div class="pixe-action pixe-settings pixe-svg-preset pixe-svg-column-settings" ></div>';
-                html += '<div class="pixe-action pixe-close pixe-svg-preset pixe-svg-column-trash" ></div>';
+                html += '<div class="pixe-action pixe-size-type" data-tip-text="Width Unit" ><span class="pixe-text" >col</span><div class="pixe-svg-preset pixe-svg-column-down" ></div></div>';
+                html += '<div class="pixe-action pixe-maximize pixe-svg-preset pixe-svg-column-space" data-tip-text="Spacing" ></div>';
+                html += '<div class="pixe-action pixe-media pixe-svg-preset pixe-svg-column-image" data-tip-text="Background Media" ></div>';
+                html += '<div class="pixe-action pixe-palette pixe-svg-preset pixe-svg-column-color" data-tip-text="Background Color" ></div>';
+                html += '<div class="pixe-action pixe-copy pixe-svg-preset pixe-svg-column-copy" data-tip-text="Duplicate" ></div>';
+                html += '<div class="pixe-action pixe-settings pixe-svg-preset pixe-svg-column-settings" data-tip-text="Settings" ></div>';
+                html += '<div class="pixe-action pixe-close pixe-svg-preset pixe-svg-column-trash" data-tip-text="Remove" ></div>';
                 html += '</div>';
             }
 
