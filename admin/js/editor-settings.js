@@ -1648,7 +1648,9 @@
                 'title': 'Select Popup',
                 'type': 'template',
                 'template-type': 'popup',
-                'width': '1-1'
+                'width': '1-1',
+                'description-bottom': 'Popup to load on every page that uses this template, such as a mobile menu or a search bar.' + 
+                    ' <a href="https://docs.pixebuilder.com/popup-builder/" target="_blank" rel="noopener noreferrer" >Learn more</a>'
             },
         }
     };

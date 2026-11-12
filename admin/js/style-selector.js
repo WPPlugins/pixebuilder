@@ -2232,6 +2232,22 @@
         }
     }
 
+    // link to an anchor on the current page ( #id or current page url + #id )
+    $.pixeAnchorScrollCallback = function(input, conditionVal){
+        var url = conditionVal? String(conditionVal).trim(): '';
+        if( url.charAt(0) == '#' ) return url.length > 1;
+        if( url.indexOf('#') < 0 ) return false;
+
+        try{
+            var link = new URL(url, window.location.href);
+            var page = new URL((window.pixeData && pixeData.previewUrl)? pixeData.previewUrl: window.location.href, window.location.href);
+            return link.hash.length > 1 && link.origin == page.origin &&
+                link.pathname.replace(/\/$/, '') == page.pathname.replace(/\/$/, '');
+        }catch(e){
+            return false;
+        }
+    }
+
     $.pixeStyleSelectorOption = {
 
         // typo
@@ -5653,6 +5669,18 @@
                     'condition': { 'link-to': 'pixe-callback' },
                     'callback': function(input, type){ return ( type == 'custom' || pixeData.postTypes[type] ); }
                 },
+                'anchor-scroll': {
+                    'title': 'Anchor Scroll',
+                    'type': 'combobox',
+                    'width': '1-1',
+                    'with-default': false,
+                    'options': {
+                        '': 'Smooth',
+                        'jump': 'Jump'
+                    },
+                    'condition': { 'link-to': ['custom'], 'custom-url': 'pixe-callback' },
+                    'callback': $.pixeAnchorScrollCallback
+                },
                 'parameter': $.pixeInputOptions['url-parameters'],
                 'aria-label': $.pixeInputOptions['aria-label']
             }
@@ -5730,6 +5758,18 @@
                     'width': '1-2',
                     'condition': { 'link-to': 'pixe-callback' },
                     'callback': function(input, type){ return ( !type || pixeData.postTypes[type] ); }
+                },
+                'anchor-scroll': {
+                    'title': 'Anchor Scroll',
+                    'type': 'combobox',
+                    'width': '1-1',
+                    'with-default': false,
+                    'options': {
+                        '': 'Smooth',
+                        'jump': 'Jump'
+                    },
+                    'condition': { 'link-to': [''], 'custom-url': 'pixe-callback' },
+                    'callback': $.pixeAnchorScrollCallback
                 },
                 'parameter': $.pixeInputOptions['url-parameters'],
                 'aria-label': $.pixeInputOptions['aria-label'],
@@ -5812,6 +5852,18 @@
                     'type': 'text',
                     'width': '1-2',
                     'condition': { 'link-to': 'custom' }
+                },
+                'anchor-scroll': {
+                    'title': 'Anchor Scroll',
+                    'type': 'combobox',
+                    'width': '1-1',
+                    'with-default': false,
+                    'options': {
+                        '': 'Smooth',
+                        'jump': 'Jump'
+                    },
+                    'condition': { 'link-to': ['custom'], 'custom-url': 'pixe-callback' },
+                    'callback': $.pixeAnchorScrollCallback
                 },
             }
         },

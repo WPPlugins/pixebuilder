@@ -217,7 +217,7 @@ body.pixe-settings-active .pixe-admin-settings-handle > div:hover{ opacity: 1; }
 .pixe-admin-settings-section .pixe-type-content{ display: flex; flex-wrap: wrap; gap: 15px 10px; }
 .pixe-admin-settings-section .pixe-group-content{ display: flex; flex-wrap: wrap; gap: 15px 10px; }
 .pixe-admin-settings-section .pixe-input-group-selector{ width: calc(100% + 40px); padding: 10px 20px; margin-left: -20px; margin-right: -20px; 
-    border-width: 1px 0px; border-style: solid; border-color: #dddddd; }
+    border-width: 1px 0px; border-style: solid; border-color: #e8e8e8; }
 .pixe-admin-settings-section .pixe-state-wrap{ position: relative; display: flex; align-items: center; flex-grow: 1; }
 .pixe-admin-settings-section .pixe-sselector-gallery-container{ max-height: none; }
 .pixe-admin-settings-section [data-width="1-2"]{ width: calc(50% - 5px); }

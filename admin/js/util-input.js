@@ -262,6 +262,7 @@
                 input = $.pixeInputWrap({
                     title: option.title? option.title + resetButton: '',
                     width: option.width,
+                    descriptionBottom: option['description-bottom'],
                     content: $.pixeCombobox({
                         slug: slug,
                         type: (option['combobox-type'] == 'multi-combobox')? 'multiple': '',
@@ -4976,7 +4977,7 @@
                     templateList[template.id] = template.title;
                 }
             }
-            templateList.none = 'None';
+            templateList.none = 'None (Using Theme\'s Layout)';
 
             return this.object(templateList, true);
         },

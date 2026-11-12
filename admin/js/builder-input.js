@@ -2174,6 +2174,12 @@
                 'condition': { 'template': 'pixe-callback' },
                 'callback': notUsePixeTemplate
             },
+            'refresh-heading': {
+                'type': 'heading',
+                'class': 'pixe-refresh-area',
+                'heading': 'Options updated.' + ' <span class="pixe-refresh-part" >Refresh</span> ' + 
+                    'the page to apply changes.'
+            },
             'header': {
                 'title': 'Header',
                 'type': 'template',
@@ -2228,19 +2234,15 @@
                 'condition-display': 'opacity',
                 'callback': usePixeTemplate
             },
-            'refresh-heading': {
-                'type': 'heading',
-                'class': 'pixe-refresh-area',
-                'heading': 'Options updated.' + ' <span class="pixe-refresh-part" >Refresh</span> ' + 
-                    'the page to apply changes.'
-            },
             'popup': {
                 'title': 'Select Popup',
                 'type': 'template',
                 'template-type': 'popup',
                 'combobox-type': 'multi-combobox',
                 'with-none': false,
-                'width': '1-1'
+                'width': '1-1',
+                'description-bottom': 'Popups to load on this page, such as a mobile menu or a search bar.' +
+                    ' <a href="https://docs.pixebuilder.com/popup-builder/" target="_blank" rel="noopener noreferrer" >Learn more</a>'
             },
             'link': {
                 'type': 'description',

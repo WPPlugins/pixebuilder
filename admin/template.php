@@ -527,6 +527,24 @@
                 $this->template_content = empty($this->template->content)? array(): json_decode($this->template->content, true);
                 $this->template_settings = empty($this->template->settings)? array(): json_decode($this->template->settings, true);
 
+                // popup of this template ( Components > Select Popup )
+                if( !empty($this->template_settings['template']['popup']) ){
+                    $template_popups = (array) $this->template_settings['template']['popup'];
+                    $template_popups = array_values(array_filter($template_popups, function($popup_id){
+                        return !empty($popup_id) && $popup_id != 'none';
+                    }));
+
+                    if( !empty($template_popups) ){
+                        $this->dependency->set(array(
+                            'template' => $template_popups,
+                            'popup' => 1
+                        ));
+                        foreach( $template_popups as $popup_id ){
+                            pixe_add_popup($popup_id);
+                        }
+                    }
+                }
+
                 // theme header & footer, no pixe template part is used
                 $this->theme_shell = !wp_is_block_theme() &&
                     !empty($this->template_settings['template']['theme-shell']) &&

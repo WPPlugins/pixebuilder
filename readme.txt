@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,13 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.2.6 =
+* New: Link "Anchor Scroll" option to choose Smooth or Jump for links to a section on the same page
+* Improvement: Template option reads "None (Using Theme's Layout)" (Pro)
+* Improvement: Select Popup shows a short description with a link to the Popup Builder guide (Pro)
+* Improvement: Page Layout "Refresh" notice appears right below the Template option (Pro)
+* Fix: Template "Select Popup" now loads the selected popup on pages that use the template (Pro)
+
 = 1.2.5 =
 * New: Template "Use Theme Header & Footer" option to keep the active theme's header and footer (classic themes) (Pro)
 * New: Header Settings "Before Floating" option keeps the transparent header on top until the floating header starts (Pro)
@@ -367,8 +374,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.2.5 =
-New option to keep your theme's header and footer in a PixeBuilder template; template part fixes.
+= 1.2.6 =
+New Anchor Scroll option for links; template Select Popup fix and clearer Layout options.
 
 == Third Party / External Services ==
 

@@ -9,19 +9,20 @@
 
         $general = get_option('pixe_general', array());
 
-        if( !empty($general['smooth-anchor-scroll']) && $general['smooth-anchor-scroll'] == 'no' ){
-            return;
-        }
+        // smooth scroll off : still load the script for links set to jump
+        $smooth = !(!empty($general['smooth-anchor-scroll']) && $general['smooth-anchor-scroll'] == 'no');
 
         ob_start();
-        pixe_print_scroll_anchor_script();
+        pixe_print_scroll_anchor_script($smooth);
         wp_add_inline_script('pixe-inline', ob_get_clean());
     }
 
-    function pixe_print_scroll_anchor_script(){
+    function pixe_print_scroll_anchor_script( $smooth = true ){
 ?>
 (function(){
     'use strict';
+
+    var smooth = <?php echo $smooth? 'true': 'false'; ?>;
 
     function getTarget(hash){
         if( !hash || hash == '#' ) return null;
@@ -49,14 +50,25 @@
         return offset;
     }
 
-    function scrollToTarget(target, updateHash){
+    function scrollToTarget(target, updateHash, jump){
         if( !target ) return false;
 
-        var top = target.getBoundingClientRect().top + window.pageYOffset - getOffset();
-        window.scrollTo({
-            top: Math.max(0, top),
-            behavior: 'smooth'
-        });
+        var top = Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - getOffset());
+
+        // jump : instant scroll even when css scroll-behavior is smooth
+        if( jump ){
+            var html = document.documentElement;
+            var scrollBehavior = html.style.getPropertyValue('scroll-behavior');
+            var priority = html.style.getPropertyPriority('scroll-behavior');
+            html.style.setProperty('scroll-behavior', 'auto', 'important');
+            window.scrollTo(0, top);
+            html.style.setProperty('scroll-behavior', scrollBehavior, priority);
+        }else{
+            window.scrollTo({
+                top: top,
+                behavior: 'smooth'
+            });
+        }
 
         if( updateHash && history.pushState ){
             history.pushState(null, '', '#' + target.id);
@@ -76,15 +88,18 @@
         var link = e.target.closest? e.target.closest('a[href*="#"]'): null;
         if( !link || !link.hash || !isSamePage(link) ) return;
 
+        var jump = link.getAttribute('data-pixe-anchor-scroll') == 'jump';
+        if( !smooth && !jump ) return;
+
         var target = getTarget(link.hash);
         if( !target ) return;
 
         e.preventDefault();
-        scrollToTarget(target, true);
+        scrollToTarget(target, true, jump);
     });
 
     // on load with hash
-    window.addEventListener('load', function(){
+    if( smooth ) window.addEventListener('load', function(){
         var target = getTarget(window.location.hash);
         if( !target ) return;
 

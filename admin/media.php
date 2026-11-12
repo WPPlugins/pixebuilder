@@ -742,6 +742,12 @@
                         $url = add_query_arg($parameters, $url);
                     }
 
+                    // anchor scroll
+                    if( !empty($link['anchor-scroll']) && $link['anchor-scroll'] == 'jump' && strpos($url, '#') !== false ){
+                        $atts['data-atts'] = empty($atts['data-atts'])? array(): $atts['data-atts'];
+                        $atts['data-atts']['pixe-anchor-scroll'] = 'jump';
+                    }
+
                     $ret  = '<a href="' . esc_url($url) . '" ';
                     $ret .= empty($atts['class'])? '': 'class="' . esc_attr($atts['class']) . '" ';
                     $ret .= empty($link['rel'])? '': 'rel="' . esc_attr($link['rel']) . '" ';
