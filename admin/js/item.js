@@ -231,6 +231,11 @@
                     case 'scroll-motion':
                     case 'tablet-scroll-motion':
                     case 'mobile-scroll-motion':
+                        // on / off moves the element in or out of the flow : its position css follows ( kept in place when turned on )
+                        if( type == 'scroll-motion' ){
+                            $.pixeScrollMotionKeepPlace(item);
+                            t.setDefaultCss(item);
+                        }
                         $.pixeSetScrollMotionStyle(item);
                         break;
                     case 'hover-animation':
@@ -287,6 +292,9 @@
 
             function getCss(deviceSlug = ''){
                 var css = '';
+                // a device without its own position inherits it (mobile > tablet > desktop)
+                var position = settings[deviceSlug + 'position'] ||
+                    (deviceSlug == 'mobile-' && settings['tablet-position']) || settings['position'];
 
                 // wrap area
                 var atts = {
@@ -320,13 +328,10 @@
                         atts['left'] = settings[deviceSlug + 'left'];
                     }
                     $.pixeSetScrollMotionStyle(item);
-                }else if( settings[deviceSlug + 'position'] == 'absolute' || settings[deviceSlug + 'position'] == 'fixed' ){
-                    atts['width'] = !atts['item-width']? 'auto': atts['item-width'];
-                    atts['top'] = settings[deviceSlug + 'top'];
-                    atts['right'] = settings[deviceSlug + 'right'];
-                    atts['bottom'] = settings[deviceSlug + 'bottom'];
-                    atts['left'] = settings[deviceSlug + 'left'];
-                }else if( settings[deviceSlug + 'position'] == 'relative' ){
+                }else if( position == 'absolute' || position == 'fixed' || position == 'relative' ){
+                    if( settings[deviceSlug + 'position'] == 'absolute' || settings[deviceSlug + 'position'] == 'fixed' ){
+                        atts['width'] = !atts['item-width']? 'auto': atts['item-width'];
+                    }
                     atts['top'] = settings[deviceSlug + 'top'];
                     atts['right'] = settings[deviceSlug + 'right'];
                     atts['bottom'] = settings[deviceSlug + 'bottom'];

@@ -142,6 +142,35 @@
         }
     }
 
+    // Scroll Motion just turned on : the element leaves the flow ( absolute, at the top left corner of its container
+    // unless Top / Left are set ), so its current in-flow offset becomes its Top / Left and it stays where it was
+    // ( only when no position is set yet, never for an item nested in another Scroll Motion element : that one stays in flow )
+    $.pixeScrollMotionKeepPlace = function(item){
+        var settings = item.data('settings') || {};
+        var motion = settings['scroll-motion'];
+        if( !motion || !motion.enable || item[0].pixeScrollMotion ) return false;
+
+        // no 3D depth unless asked for : the runtime's default ( 0.5 = translateZ 50px ) scales the element up about 4% the moment it is turned on
+        // ( written only on a first turn on, pages saved without the key keep the runtime default )
+        if( motion.depth === undefined || motion.depth === '' ){ motion.depth = '0'; }
+
+        if( item.hasClass('pixe-wrapper') ) return false;
+        if( settings['top'] || settings['left'] || settings['right'] || settings['bottom'] ) return false;
+
+        var nested = false;
+        item.parentsUntil('.pixe-wrapper').each(function(){
+            var parentMotion = ($(this).data('settings') || {})['scroll-motion'];
+            if( parentMotion && parentMotion.enable ){ nested = true; }
+        });
+        var style = getComputedStyle(item[0]);
+        if( nested || style.position == 'absolute' || style.position == 'fixed' ) return false;
+
+        // offsetTop / offsetLeft are measured from the same positioned ancestor the absolute element will use
+        settings['top'] = Math.round(item[0].offsetTop - (parseFloat(style.marginTop) || 0)) + 'px';
+        settings['left'] = Math.round(item[0].offsetLeft - (parseFloat(style.marginLeft) || 0)) + 'px';
+        return true;
+    }
+
     $.pixeSetScrollMotionStyle = function(item){
         var settings = item.data('settings');
 
@@ -158,10 +187,25 @@
             
             $.pixeAddDependency(item, 'scroll-motion');
         }else{
-            // disable animation
+            // disable animation : also drop the inline styles the runtime wrote ( transform / top / opacity … stay otherwise )
+            if( item[0].pixeScrollMotion ){
+                $.each(['transition', 'opacity', 'width', 'filter', 'visibility', 'transform', 'top', 'right', 'bottom', 'left', 'position',
+                    'background', 'background-clip', '-webkit-background-clip', 'color', 'mask-image', '-webkit-mask-image'], function(i, prop){
+                    item[0].style.removeProperty(prop);
+                });
+                if( !item.attr('style') ){ item.removeAttr('style'); }
+                item.removeClass('pixe-scroll-motion-wipe');
+            }
             delete item[0].pixeScrollMotion;
 
             $.pixeAddDependency(item, 'scroll-motion', false);
+        }
+
+        // the container's Edit / Live switch + layer stack follow its layers
+        if( $.pixeScrollVideoEditorLayers ){
+            $.pixeOnExists(item, function(){
+                $.pixeScrollVideoEditorLayers(item.hasClass('pixe-wrapper')? item: item.parent().closest('.pixe-wrapper'));
+            });
         }
     }
 
@@ -450,6 +494,16 @@
             background.empty();
         }
         if( !media ){
+
+            // no background any more ( e.g. undo ) : drop the css and dependencies the last one left behind,
+            // or a Scroll background's scene height ( min-height ) stays on the wrapper and gets saved
+            $.pixeAddCss(item, 'bg-media', '');
+            $.pixeAddCss(item, 'bg-media', '', 'tablet');
+            $.pixeAddCss(item, 'bg-media', '', 'mobile');
+            $.pixeAddDependency(item, 'video-js', false);
+            $.pixeAddDependency(item, 'scroll-video', false);
+            $.pixeAddDependency(item, 'bg-parallax', false);
+            background.removeClass('pixe-has-scroll');
             if( $.pixeScrollVideoEditorLayers ){ $.pixeScrollVideoEditorLayers(item, false); }
             return;
         }
@@ -791,7 +845,8 @@
             position: 'bottom-center',
             focusClass: 'pixe-focus',
             onChange: undefined,
-            onClose: undefined
+            onClose: undefined,
+            mode: ''
         }, settings);
 
         // for mobile & tablet
@@ -802,6 +857,9 @@
         }
 
         item.addClass(settings.focusClass);
+
+        // open on the Static / Scroll tab ( read once by the style selector )
+        $.pixeBgMediaNextMode = settings.mode;
 
         // create object for history
         var mediaHistory = new $.pixeEditHistory(item);

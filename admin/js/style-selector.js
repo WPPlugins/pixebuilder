@@ -392,18 +392,42 @@
             var content = $('<div class="' + (inline? 'pixe-sselector-mode-content': 'pixe-sselector-content') + '" ></div>');
 
             var activeMode = (t.style['desktop'] && t.style['desktop'].type == 'scroll')? 'scroll': 'static';
+
+            // opened from a Scroll Video shortcut : starts on ( and switches to ) the Scroll tab
+            var forceScroll = ($.pixeBgMediaNextMode == 'scroll' && activeMode != 'scroll');
+            $.pixeBgMediaNextMode = '';
+            if( forceScroll ){ activeMode = 'scroll'; }
             var head = $('<div class="pixe-sselector-head pixe-style-tab" ></div>');
             head.append('<span data-tab="static" >Static</span>');
-            head.append('<span data-tab="scroll" >Scroll</span>');
+            // "New" badge on the Scroll tab while Scroll Video is new ( it has no toolbar icon of its own )
+            var scrollNew = (new Date() < new Date('2027-03-01'))? '<em class="pixe-tab-new-badge" >New</em>': '';
+            head.append('<span data-tab="scroll" >Scroll' + scrollNew + '</span>');
             head.find('[data-tab="' + activeMode + '"]').addClass('pixe-active');
             head.appendTo(container);
             content.appendTo(container);
 
-            function getModeContent(isChange = true){
+            function getModeContent(isChange = true, pending = false){
                 content.empty().off();
 
                 var background = t.style['desktop'];
                 if( !background ){ background = {}; }
+
+                // opened from a Scroll Video shortcut : the Scroll tab is shown, nothing is saved until a Scroll option
+                // is set ( then the other devices' backgrounds go, in the same undo step as that option )
+                if( activeMode == 'scroll' && pending ){
+                    var draft = $.extend(true, {}, background, { type: 'scroll' });
+                    var pendingInner = $('<div class="pixe-sselector-inner" ></div>');
+                    pendingInner.appendTo(content);
+                    pendingInner[0].addEventListener('change', function(){
+                        if( !pending ) return;
+                        pending = false;
+                        for( var key in t.style ){
+                            if( key != 'desktop' ){ t.updateVal(key, '', false, false); }
+                        }
+                    }, true);
+                    t.tabMediaContent('scroll', pendingInner, 'desktop', draft);
+                    return;
+                }
 
                 if( activeMode == 'scroll' ){
 
@@ -431,7 +455,7 @@
                 }
             }
 
-            getModeContent(false);
+            getModeContent(false, forceScroll);
             head.on('click', '[data-tab]', function(){
                 if( $(this).hasClass('pixe-active') ) return;
                 $(this).addClass('pixe-active').siblings().removeClass('pixe-active');
@@ -1045,7 +1069,22 @@
                     break;
                 case 'scroll':
                     settings = $.pixeStyleSelectorOption['container-bg-scroll'];
-                    $.pixeScrollVideoContext = { playback: background, source: background };
+                    $.pixeScrollVideoContext = { playback: background, source: background,
+
+                        // set several values as one change ( one undo step ), then redraw the tab
+                        apply: function(values){
+                            for( var slug in values ){
+                                if( values[slug] === null || values[slug] === '' ){
+                                    delete background[slug];
+                                }else{
+                                    background[slug] = values[slug];
+                                }
+                            }
+                            t.updateVal(key, background, true, true);
+                            container.empty().off();
+                            t.tabMediaContent(tab, container, key, background);
+                        }
+                    };
                     break;
             }
             settings.group = key;
@@ -2723,6 +2762,7 @@
                     'type': 'text',
                     'width': '1-1',
                     'placeholder': 'Latitude,Longtitude',
+                    'placeholder-fill': false,
                     'condition': { 'map-mode': ['view', 'streetview'] }
                 },
                 'origin': {
@@ -2730,6 +2770,7 @@
                     'type': 'text',
                     'width': '1-1',
                     'placeholder': 'Location name or use Plus Code',
+                    'placeholder-fill': false,
                     'condition': { 'map-mode': 'directions' }
                 },
                 'destination': {
@@ -2737,6 +2778,7 @@
                     'type': 'text',
                     'width': '1-1',
                     'placeholder': 'Location name or use Plus Code',
+                    'placeholder-fill': false,
                     'condition': { 'map-mode': ['', 'directions', 'search'] }
                 },
                 'map-type': {
@@ -2758,6 +2800,7 @@
                     'input-width': '100%',
                     'width': '1-2',
                     'placeholder': '-180 to 360',
+                    'placeholder-fill': false,
                     'condition': { 'map-mode': 'streetview' }
                 },
                 'pitch': {
@@ -2768,6 +2811,7 @@
                     'width': '1-2',
                     'input-width': '100%',
                     'placeholder': '-90 to 90',
+                    'placeholder-fill': false,
                     'condition': { 'map-mode': 'streetview' }
                 },
                 'fov': {
@@ -2778,6 +2822,7 @@
                     'width': '1-2',
                     'input-width': '100%',
                     'placeholder': '10 to 100',
+                    'placeholder-fill': false,
                     'condition': { 'map-mode': 'streetview' }
                 },
                 'zoom': {
@@ -2786,6 +2831,7 @@
                     'min': 0,
                     'max': 21,
                     'placeholder': '0-21',
+                    'placeholder-fill': false,
                     'width': '1-1',
                     'condition': { 'map-mode': ['', 'view','directions', 'search'] }
                 }

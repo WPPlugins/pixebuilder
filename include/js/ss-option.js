@@ -832,6 +832,7 @@
                 'min': 2,
                 'max': 52,
                 'placeholder': '2-52',
+                'placeholder-fill': false,
                 'width': '1-2',
                 'condition': { 'payment-type': 'subscription', 'renewal': 'fixed' },
             },
@@ -955,6 +956,7 @@
                 'type': 'text',
                 'width': '1-1',
                 'placeholder': 'Latitude,Longtitude',
+                'placeholder-fill': false,
                 'condition': { 'map-mode': ['view', 'streetview'] }
             },
             'origin': {
@@ -962,6 +964,7 @@
                 'type': 'text',
                 'width': '1-1',
                 'placeholder': 'Location name or use Plus Code',
+                'placeholder-fill': false,
                 'condition': { 'map-mode': 'directions' }
             },
             'destination': {
@@ -969,6 +972,7 @@
                 'type': 'text',
                 'width': '1-1',
                 'placeholder': 'Location name or use Plus Code',
+                'placeholder-fill': false,
                 'condition': { 'map-mode': ['', 'directions', 'search'] }
             },
             'map-type': {
@@ -989,6 +993,7 @@
                 'max': '360',
                 'width': '1-2',
                 'placeholder': '-180 to 360',
+                'placeholder-fill': false,
                 'condition': { 'map-mode': 'streetview' }
             },
             'pitch': {
@@ -998,6 +1003,7 @@
                 'max': '90',
                 'width': '1-2',
                 'placeholder': '-90 to 90',
+                'placeholder-fill': false,
                 'condition': { 'map-mode': 'streetview' }
             },
             'fov': {
@@ -1007,6 +1013,7 @@
                 'max': '100',
                 'width': '1-2',
                 'placeholder': '10 to 100',
+                'placeholder-fill': false,
                 'condition': { 'map-mode': 'streetview' }
             },
             'zoom': {
@@ -1015,6 +1022,7 @@
                 'min': 0,
                 'max': 21,
                 'placeholder': '0-21',
+                'placeholder-fill': false,
                 'width': '1-1',
                 'condition': { 'map-mode': ['', 'view','directions', 'search'] }
             }
@@ -1739,6 +1747,7 @@
                 'title': 'Storage Key',
                 'type': 'text',
                 'placeholder': 'auto - container id + content hash',
+                'placeholder-fill': false,
                 'description-bottom': 'Leave empty for auto. Change it (or edit the text) to show the bar again to everyone who already dismissed it.',
                 'width': '1-1',
                 'condition': { 'enable-dismiss': 'yes', 'remember-choice': '!' }
@@ -2155,8 +2164,9 @@
             if( lengths.pin ){ text += ' · scene height ' + lengths.pin.toLocaleString() + 'vh'; }
             if( edges.length ){ text += ' · rows change at ' + edges.join(' · ') + ' of the scene'; }
             var noLength = !settings.duration && $.pixeScrollVideoUrl && $.pixeScrollVideoUrl(settings.playback, '');
-            if( !settings.duration ){ text += noLength? ' · ⚠ can\'t read the video length ( a URL on another host needs CORS, or upload the file ), so the scene height can\'t be set': ' · upload the desktop video to see the lengths'; }
+            if( !settings.duration ){ text += noLength? ' · can\'t read the video length ( a URL on another host needs CORS, or upload the file ), so the scene height can\'t be set': ' · upload the desktop video to see the lengths'; }
             info.text(text).toggleClass('pixe-sv-warn-text', !!noLength);
+            if( noLength ){ info.prepend($.pixeGetAdminIcon('warning', { 'class': 'pixe-sv-warn-icon' })); }
             popupInfo.text(text).toggleClass('pixe-sv-warn-text', !!noLength);
 
             // row labels : Play 1 / Hold 1 ... + scroll length, a play row's empty From / To show the time it really uses
@@ -2284,6 +2294,25 @@
                 'type': 'description',
                 'description': 'Scroll down plays the video, scroll up rewinds it. Add Hold rows in the Timeline to pause while your content appears. <a class="pixe-link" target="_blank" rel="noopener" href="https://docs.pixebuilder.com/scroll-video/" >Learn more</a>'
             },
+            'sv-library-card': { 'type': 'html', 'class': 'pixe-sv-library-card-wrap', 'html': function(){ return $.pixeScrollVideoLibraryCard? $.pixeScrollVideoLibraryCard(): ''; } },
+            'sv-library': {
+                'type': 'button',
+                'icon': 'image-browse',
+                'button-text': 'Browse Scroll Video Library',
+                'button-class': 'pixe-ss-button pixe-full pixe-grey',
+                'button-callback': 'scroll-video-library',
+                'width': '1-1'
+            },
+            'sv-own': { 'type': 'description', 'class': 'pixe-sv-or', 'description': 'or use your own video' },
+            'sv-own-guide': { 'type': 'html', 'class': 'pixe-sv-guide-wrap', 'html': function(){
+                // pixe-link : the editor blocks every other <a> click ( editor.js )
+                return '<a class="pixe-sv-guide pixe-link" target="_blank" rel="noopener" href="https://docs.pixebuilder.com/make-your-own-scroll-video/" >' +
+                    '<span class="pixe-sv-guide-icon" >' + $.pixeGetAdminIcon('magic') + '</span>' +
+                    '<span class="pixe-sv-guide-text" ><span class="pixe-sv-guide-title" >Make your own with AI</span>' +
+                    '<span class="pixe-sv-guide-desc" >Step-by-step guide for Gemini and other AI video tools.</span>' +
+                    '<span class="pixe-sv-guide-more" >Read the guide &rarr;</span></span>' +
+                '</a>';
+            } },
             'sv-files-head': { 'type': 'html', 'html': $.pixeScrollVideoDeviceHead('Video & Poster'), 'event': $.pixeScrollVideoDeviceSwitch },
             'video': { 'title': 'Video (MP4) - required', 'type': 'upload', 'media-type': 'video', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('desktop') },
             'video-url': { 'title': 'Or Video URL', 'type': 'text', 'placeholder': 'https://', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('desktop') },
@@ -2310,6 +2339,12 @@
                 'width': '1-1'
             },
             'speed-custom': { 'title': 'Screens of Scrolling per Second of Video', 'type': 'range-input', 'min': 10, 'max': 300, 'decimal': 2, 'placeholder': '0.5', 'width': '1-1', 'condition': { 'speed': 'custom' } },
+            'sv-length-head': { 'type': 'html', 'html': $.pixeScrollVideoDeviceHead('Scene Length'), 'event': $.pixeScrollVideoDeviceSwitch },
+            'length-note': { 'type': 'description', 'description': 'Desktop: set by the Timeline and the Playback Speed. Switch to tablet / mobile to make the scene shorter or longer there.', 'event': $.pixeScrollVideoDeviceField('desktop') },
+            'tablet-length-note': { 'type': 'description', 'description': 'Leave empty to use the desktop length on tablets.', 'event': $.pixeScrollVideoDeviceField('tablet') },
+            'tablet-length': { 'title': 'Tablet Scene Length (% of desktop)', 'type': 'range-input', 'range': { '%': { min: 20, max: 200 } }, 'placeholder': '100', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('tablet') },
+            'mobile-length-note': { 'type': 'description', 'description': 'Leave empty to use the tablet length on phones.', 'event': $.pixeScrollVideoDeviceField('mobile') },
+            'mobile-length': { 'title': 'Mobile Scene Length (% of desktop)', 'type': 'range-input', 'range': { '%': { min: 20, max: 200 } }, 'placeholder': '100', 'width': '1-1', 'event': $.pixeScrollVideoDeviceField('mobile') },
             'smooth': { 'title': 'Smoothing', 'type': 'range-input', 'min': 0, 'max': 1000, 'decimal': 3, 'placeholder': '0.085', 'width': '1-2' },
             'breathe': { 'title': 'Hold Zoom', 'type': 'range-input', 'min': 0, 'max': 100, 'decimal': 1, 'suffix-text': '%', 'placeholder': '6', 'width': '1-2' },
             'smooth-note': { 'type': 'description', 'description': 'Smoothing: smaller = softer glide after the scroll (0.05 soft, 0.2 quick) · 0 = no smoothing. Hold Zoom: a slow push-in while a Hold row keeps the frame still · 0 = off.' },

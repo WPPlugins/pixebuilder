@@ -850,6 +850,7 @@
                                 popupPosition: 'top-center',
                                 type: 'inline-link',
                                 target: button,
+                                targetArea: button,
                                 obj: {'': {
                                     'custom-url': linkTag.attr('href'),
                                     target: linkTag.attr('target'),
@@ -2074,7 +2075,8 @@
                 var target = $(e.target);
 
                 // do nothing if click on edit area / inline toolbar / popup
-                if( mouseDownTarget && mouseDownTarget.closest(editarea).length ) return;
+                // ( forcecloseinline : closed from outside this frame, e.g. the Scroll Motion timeline, whatever was clicked last )
+                if( e.type != 'forcecloseinline' && mouseDownTarget && mouseDownTarget.closest(editarea).length ) return;
                 if( target.closest(editarea).length ) return;
                 if( target.closest('.pixe-inline-toolbar, .pixe-popup').length ) return;
                 if( target.closest('.pixe-lb, .supports-drag-drop, .pixe-confirmation').length ) return;
@@ -2093,10 +2095,10 @@
 
                 // unbind event
                 $(document.body).off('mousedown', setInlineTarget);
-                $(window).off('mousedown closeinline', closeInline);
+                $(window).off('mousedown closeinline forcecloseinline', closeInline);
                 $(window).off('resize', closeInlineEvent);
             }
-			$(window).on('mousedown closeinline',  closeInline);
+			$(window).on('mousedown closeinline forcecloseinline',  closeInline);
             $(window).on('resize', closeInlineEvent);
 
         });

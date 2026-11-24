@@ -2108,4 +2108,41 @@
         'advance': $.pixeItemAdvanceSettings
     });
     
+
+    // contact form (free). PixeBuilder Pro registers the same settings after this file.
+    $.pixeRegisterElementSettings('contact-form', {
+        'general': {
+            'title': 'General',
+            'section': {
+                'input-style': {
+                    'title': 'Input Style',
+                    'slug': 'input-style',
+                    'options': 'contact-form-input-style'
+                },
+                'pill-style': {
+                    'title': 'Pill Style',
+                    'slug': 'input-style',
+                    'options': 'contact-form-pill-style'
+                },
+                'spaces': {
+                    'title': 'Input Spacing',
+                    'slug': 'spaces',
+                    'options': 'contact-form-spaces'
+                },
+                'button-style': {
+                    'title': 'Button Style',
+                    'slug': 'button-style',
+                    'options': 'contact-form-button-style'
+                },
+                'typo': {
+                    'slug': 'typo',
+                    'title': 'Typography',
+                    'options': 'contact-form-typo'
+                },
+                'spacing': 'spacing',
+            }
+        },
+        'advance': $.pixeItemAdvanceSettings
+    });
+
 })(jQuery);	

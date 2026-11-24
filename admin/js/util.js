@@ -241,7 +241,7 @@ window.Pixe = window.Pixe || {};
     }
     $.pixeProPopupNotice = function(type = ''){
         var button  = '<div class="pixe-button-wrap">';
-            button += $.pixeProUpgradeButton('', '?source' + type);
+            button += $.pixeProUpgradeButton('', type? '?source=' + type: '');
             button += '<input class="pixe-cancel" type="button" value="' + $.pixeEscHtml(pixei18n.button.cancel) + '">';
             button += '</div>';
             
@@ -677,7 +677,10 @@ window.Pixe = window.Pixe || {};
     }
 
     // add dependency
-    $.pixeAddDependency = function(item, type, value = true){
+    $.pixeAddDependency = function(item, type, value){
+        // only an omitted value means "add"; an explicit undefined (unset option) means "remove"
+        if( arguments.length < 3 ){ value = true; }
+
         var dependency = item.data('dependency');
 
         if( value ){
@@ -1384,13 +1387,31 @@ window.Pixe = window.Pixe || {};
             }
         }
 
+        // side popup wider than the room beside the target ( narrow screens )
+        // keep it inside the screen and drop the pointer as it no longer sits next to the target
+        var noPointer = false;
+        if( typePos == 'left' || typePos == 'right' ){
+            var edgeOffset = 16;
+            var scrollLeft = window.scrollX;
+            var minLeft = scrollLeft + edgeOffset;
+            var maxLeft = scrollLeft + windowWidth - edgeOffset - width;
+            if( leftPos < minLeft || leftPos > maxLeft ){
+
+                // move to the screen side away from the target ( over the canvas, not the sidebar )
+                var targetCenter = settings.target.offset().left + (settings.target.outerWidth() / 2);
+                leftPos = (targetCenter < scrollLeft + (windowWidth / 2))? maxLeft: minLeft;
+                leftPos = Math.max(minLeft, Math.min(leftPos, maxLeft));
+                noPointer = true;
+            }
+        }
+
         // set position
         popupBox.addClass('pixe-pos-' + typePos);
         popupBox.css({top: topPos, left: leftPos});
         settings.position = typePos;
 
         // popup pointer
-        if( settings.targetPointer ){
+        if( settings.targetPointer && !noPointer ){
             var pointer = $('<div class="pixe-popup-pointer" ></div>');
             pointer.appendTo(popupBox);
 
@@ -1626,6 +1647,9 @@ window.Pixe = window.Pixe || {};
                 break;
             case 'image':
                 icon = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11.3327 0.666992H1.99935C1.26297 0.666992 0.666016 1.26395 0.666016 2.00033V11.3337C0.666016 12.07 1.26297 12.667 1.99935 12.667H11.3327C12.0691 12.667 12.666 12.07 12.666 11.3337V2.00033C12.666 1.26395 12.0691 0.666992 11.3327 0.666992Z" stroke="var(--pixe--svg--color, #0487ff)" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.66536 5.99967C5.40174 5.99967 5.9987 5.40272 5.9987 4.66634C5.9987 3.92996 5.40174 3.33301 4.66536 3.33301C3.92898 3.33301 3.33203 3.92996 3.33203 4.66634C3.33203 5.40272 3.92898 5.99967 4.66536 5.99967Z" stroke="var(--pixe--svg--color, #0487ff)" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.666 8.66744L10.6087 6.61011C10.3586 6.36015 10.0196 6.21973 9.66602 6.21973C9.31246 6.21973 8.97339 6.36015 8.72335 6.61011L2.66602 12.6674" stroke="var(--pixe--svg--color, #0487ff)" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                break;
+            case 'warning':
+                icon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 1.5 21h21L12 2.5Zm1 14.5h-2v-2h2v2Zm0-4h-2V9h2v4Z"/></svg>';
                 break;
             case 'info':
                 icon = '<svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 13.75C10.9518 13.75 13.75 10.9518 13.75 7.5C13.75 4.04822 10.9518 1.25 7.5 1.25C4.04822 1.25 1.25 4.04822 1.25 7.5C1.25 10.9518 4.04822 13.75 7.5 13.75Z" stroke="var(--pixe--svg--color, #111827)" stroke-width="1.28333" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 10V7.5" stroke="var(--pixe--svg--color, #111827)" stroke-width="1.28333" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 5H7.50583" stroke="var(--pixe--svg--color, #111827)" stroke-width="1.28333" stroke-linecap="round" stroke-linejoin="round"/></svg>';

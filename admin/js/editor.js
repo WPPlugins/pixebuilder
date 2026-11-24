@@ -1003,6 +1003,7 @@
             window.pixeEditHistory = undefined;
             $('.pixe-edit-target').removeClass('pixe-edit-target');
             if( window.pixeEditTarget ){ item.addClass('pixe-edit-target'); }
+            $(document).trigger('pixeedittarget', [window.pixeEditTarget]);
         },
         clearEditTarget: function(resetPanel = true){
             $.pixeEditor.markEditTarget();

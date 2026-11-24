@@ -320,21 +320,36 @@
                 $attachment_id = pixe_upload_image($content['url']);
                 if( !empty($attachment_id) ){
                     $attachment = wp_get_attachment_image_src($attachment_id, 'full');
+
+                    // video / other files have no image src -> the file url, so the page doesn't keep
+                    // pointing at the demo site ( its hotlink protection refuses other sites )
+                    if( empty($attachment) ){
+                        $file_url = wp_get_attachment_url($attachment_id);
+                        if( !empty($file_url) ) $attachment = array($file_url);
+                    }
                 }
             }
-            
+
             // replace attachment
             if( !empty($attachment) ){
                 $content['id'] = $attachment_id;
                 $content['url'] = $attachment[0];
-                $content['width'] = $attachment[1];
-                $content['height'] = $attachment[2];
+                if( isset($attachment[1]) ) $content['width'] = $attachment[1];
+                if( isset($attachment[2]) ) $content['height'] = $attachment[2];
             }else{
                 unset($content['id']);
             }
         
         // recursive through all data
         }else{
+
+            // Scroll background with a Scroll Video Library clip : a Pro clip ships as its watermarked preview,
+            // a licensed site gets the full clip instead ( admin/scroll-video-library.php )
+            if( !empty($content['type']) && $content['type'] == 'scroll' && !empty($content['library']) &&
+                function_exists('pixe_scroll_video_library_prebuilt') ){
+                $content = pixe_scroll_video_library_prebuilt($content);
+            }
+
             foreach($content as $key => $value){
                 $content[$key] = pixe_update_prebuilt_attachment($value);
             }

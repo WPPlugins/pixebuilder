@@ -102,6 +102,7 @@ body.admin-bar .pixe-popup-lb{ top: 32px; }
 .pixe-icon svg{ display: block; width: 100%; height: auto; }
 .pixe-icon img{ display: block; } 
 .pixe-icon i{ display: block; }
+.pixe-icon.pixe-type-font > i{ line-height: 1; }
 /* font icons as inline svg (pixe_get_svg_icon), the lucide svg is one line height tall with the glyph centered like its font,
    pixe-svg-pending holds the place of an icon while the editor loads its set */
 svg.pixe-svg-glyph[viewBox]{ display: block; width: auto; height: 1em; max-width: none; flex-shrink: 0; }
@@ -187,6 +188,7 @@ h4.pixe-inline, h5.pixe-inline, h6.pixe-inline{ margin-bottom: 0; }
 .pixe-inline-icon svg{ display: block; width: 100%; height: auto; }
 .pixe-inline-icon img{ display: block; } 
 .pixe-inline-icon i{ display: block; }
+.pixe-inline-icon.pixe-type-font > i{ line-height: 1; }
 .pixe-detail{ display: flex; align-items: center; gap: 10px; }
 .pixe-item-post-categories .pixe-detail{ flex-wrap: wrap; }
 .material-symbols-outlined{ font-size: inherit; }

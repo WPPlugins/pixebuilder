@@ -219,6 +219,9 @@
 
             function getCss(deviceSlug = ''){
                 var css = '';
+                // a device without its own position inherits it (mobile > tablet > desktop)
+                var position = settings[deviceSlug + 'position'] ||
+                    (deviceSlug == 'mobile-' && settings['tablet-position']) || settings['position'];
 
                 // wrap area
                 var wrapCss = {
@@ -227,9 +230,7 @@
                     'position': settings[deviceSlug + 'position'],
                     'z-index': settings[deviceSlug + 'z-index']
                 };
-                if( settings[deviceSlug + 'position'] == 'absolute' || 
-                    settings[deviceSlug + 'position'] == 'fixed' ||
-                    settings[deviceSlug + 'position'] == 'relative' ){
+                if( position == 'absolute' || position == 'fixed' || position == 'relative' ){
                     wrapCss['top'] = settings[deviceSlug + 'top'];
                     wrapCss['right'] = settings[deviceSlug + 'right'];
                     wrapCss['bottom'] = settings[deviceSlug + 'bottom'];
@@ -483,7 +484,9 @@
                 }
                 html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-spaces" data-action="space" data-tip-text="Spacing" ></div>';
                 html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-color" data-action="color" data-tip-text="Background Color" ></div>';
-                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-image" data-action="image" data-tip-text="Background Media" ></div>';
+                // Background Media also holds Scroll Video ( its Scroll tab ), so it has no toolbar icon of its own
+                var scrollBg = ($.pixeStyleSelectorOption && $.pixeStyleSelectorOption['container-bg-scroll']);
+                html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-image" data-action="image" data-tip-text="' + (scrollBg? 'Background Media · Image, Video, Scroll Video': 'Background Media') + '" ></div>';
                 html += '<div class="pixe-action pixe-svg-preset pixe-copy pixe-svg-wrapper-copy" data-action="copy" data-tip-text="Duplicate" ></div>';
                 html += '<div class="pixe-move-wrap" >';
                 html += '<div class="pixe-action pixe-svg-preset pixe-svg-wrapper-up" data-action="up" data-tip-text="Move Up" ></div>';

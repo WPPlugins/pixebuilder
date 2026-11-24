@@ -903,19 +903,57 @@ body[data-device="mobile"] .pixe-tab-settings-wrap{ display: none; }
 .media-frame select.attachment-filters{ padding: 0 24px 0 8px; height: auto; }
 .media-modal-content .media-frame select.attachment-filters{ min-width: 145px;}
 /* scroll video background ( wrapper Background > Scroll ) : badge, Scroll Motion layer labels, Preview */
-.pixe-editor-body .pixe-sv-badge{ position: absolute; top: 12px; left: 12px; z-index: 2; padding: 6px 12px; font-size: 12px; line-height: 1.4; color: #fff; background: rgba(0, 0, 0, 0.6); border-radius: 20px; pointer-events: none; }
-.pixe-editor-body .pixe-sv-badge .pixe-sv-warn{ color: #ffcf66; }
+.pixe-editor-body .pixe-sv-badge{ position: absolute; top: 12px; left: 12px; z-index: 2; padding: 5px 10px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; line-height: 1.5; color: #c9ccd3; background: #1f2127; border: 1px solid #2c2f36; border-radius: 8px; pointer-events: none; }
+.pixe-editor-body .pixe-sv-badge .pixe-sv-warn{ color: #ffb27a; }
 /* editor : Scroll Motion layers of a scroll video wrapper are shown in flow so each one can be clicked */
-.pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack > .pixe-wrapper-content > .pixe-column.pixe-sv-layer{ position: relative !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important;
+.pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack > .pixe-wrapper-content > .pixe-sv-layer{ position: relative !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important;
     z-index: 1 !important; transform: none !important; opacity: 1 !important; visibility: visible !important; outline: 1px dashed rgba(255, 255, 255, 0.35); outline-offset: -1px; }
-.pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack > .pixe-wrapper-content > .pixe-column.pixe-sv-layer{ margin-top: 28px !important; }
-.pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack > .pixe-wrapper-content > .pixe-column.pixe-sv-layer:before{ content: attr(data-sv-label); position: absolute; top: -24px; left: 0; z-index: 5;
-    padding: 3px 10px; font-size: 11px; line-height: 1.5; color: #fff; background: rgba(79, 91, 255, 0.85); border-radius: 10px; pointer-events: none; }
+.pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack > .pixe-wrapper-content > .pixe-sv-layer{ margin-top: 28px !important; }
+.pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack > .pixe-wrapper-content > .pixe-sv-layer:before{ content: attr(data-sv-label); position: absolute; top: -24px; left: 0; z-index: 5;
+    padding: 3px 9px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; line-height: 1.5; color: #fff; background: #0487ff; border-radius: 6px; pointer-events: none; }
 /* editor : nested Scroll Motion items inside those layers ( staggered cards ) show at full strength in their real place */
 .pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack .pixe-sv-layer .pixe-sv-sublayer{ position: relative !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important;
     transform: none !important; opacity: 1 !important; visibility: visible !important; filter: none !important; outline: 1px dashed rgba(255, 255, 255, 0.3); outline-offset: -1px; }
 .pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack .pixe-sv-layer .pixe-sv-sublayer:before{ content: attr(data-sv-label); position: absolute; top: -9px; right: 8px; z-index: 5;
-    padding: 2px 8px; font-size: 10px; line-height: 1.5; color: #fff; background: rgba(79, 91, 255, 0.7); border-radius: 8px; pointer-events: none; }
+    padding: 1px 7px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; line-height: 1.5; color: #fff; background: #1f2127; border: 1px solid #0487ff; border-radius: 6px; pointer-events: none; }
+/* editor : a layer wider than the screen ( horizontal reel ) scrolls sideways in edit mode */
+.pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack .pixe-sv-layer-wide > .pixe-column-content{ overflow-x: auto !important; overflow-y: hidden !important; padding-bottom: 12px; }
+/* editor : Edit / Live switch of a container with Scroll Motion layers */
+/* the switch sits 5px left of the wrapper toolbar ( 36px box at top 5px / right 5px ), centred on it */
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode{ position: absolute; top: 6px; right: 46px; z-index: 7; display: flex; gap: 2px; padding: 3px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; line-height: 1; background: #1f2127; border: 1px solid #2c2f36; border-radius: 10px; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span{ display: flex; align-items: center; gap: 5px; padding: 6px 10px; color: #c9ccd3; border-radius: 7px; cursor: pointer; --pixe--svg--color: #c9ccd3; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span svg{ display: block; width: 14px; height: 14px; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span > em{ font-style: normal; }
+/* Live / Timeline : a layer's empty area lets clicks through to the layers under it ( its elements and nested columns stay clickable ),
+   a layer that is invisible at the current scroll lets everything through */
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-pass,
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-pass > .pixe-column-content{ pointer-events: none; }
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-pass .pixe-item,
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-pass .pixe-column,
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-pass > [class*="toolbar"]{ pointer-events: auto; }
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-live .pixe-sm-hidden,
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-live .pixe-sm-hidden *,
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline .pixe-sm-hidden:not(.pixe-sm-rest) *{ pointer-events: none !important; }
+/* a Pro mode without PixeBuilder Pro : dimmed, with a lock */
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span.pixe-sm-locked{ color: #7d828e; --pixe--svg--color: #7d828e; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span.pixe-sm-locked:hover{ color: #c9ccd3; --pixe--svg--color: #c9ccd3; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span .pixe-sm-lock{ display: flex; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span .pixe-sm-lock svg{ width: 11px; height: 11px; }
+/* admin icons with a fixed fill ( play ) follow the text colour too */
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span svg path[fill]{ fill: currentColor; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span:hover{ background: #2a2d34; color: #fff; --pixe--svg--color: #fff; }
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span.pixe-active{ color: #fff; background: #0487ff; --pixe--svg--color: #fff; }
+.pixe-editor-body.pixe-preview .pixe-sm-mode{ display: none !important; }
+/* the mode buttons show while the pointer is over their container */
+.pixe-editor-body .pixe-wrapper > .pixe-sm-mode{ opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; }
+.pixe-editor-body .pixe-wrapper:hover > .pixe-sm-mode{ opacity: 1; visibility: visible; }
+/* narrow editor views : the switch and the Scroll background badge share the top strip, the badge moves under the switch */
+@media (max-width: 767px){
+    .pixe-editor-body .pixe-wrapper > .pixe-sm-mode{ font-size: 11px; }
+    .pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span{ padding: 5px 7px; }
+    .pixe-editor-body .pixe-wrapper > .pixe-sm-mode > span > em{ display: none; }
+    .pixe-editor-body .pixe-wrapper:has(> .pixe-sm-mode) > .pixe-sv-bg-badge{ top: 42px; left: 8px; right: 8px; }
+}
 /* editor : the Scroll background badge has its own strip at the top of the wrapper, layer labels start below it */
 .pixe-editor-body .pixe-wrapper > .pixe-sv-bg-badge{ z-index: 6; }
 .pixe-editor-body:not(.pixe-preview) .pixe-sv-editor-stack > .pixe-wrapper-content{ border-top: 52px solid transparent; }
@@ -939,11 +977,12 @@ body[data-device="mobile"] .pixe-tab-settings-wrap{ display: none; }
 .pixe-editor-body.pixe-preview .pixe-sv-badge{ display: none !important; }
 .pixe-editor-body [data-scroll-motion]{ visibility: visible; }
 /* PixeBuilder Pro Scroll Counter */
-.pixe-editor-body .pixe-sc-badge{ display: inline-block; max-width: 100%; margin-top: 6px; padding: 2px 10px; font-size: 11px; line-height: 1.6; color: #fff; background: rgba(0, 0, 0, 0.55); border-radius: 10px; white-space: normal; font-variant-numeric: normal; }
+.pixe-editor-body .pixe-sc-badge{ display: inline-block; max-width: 100%; margin-top: 6px; padding: 2px 8px; font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500; line-height: 1.6; color: #c9ccd3; background: #1f2127; border: 1px solid #2c2f36; border-radius: 6px; white-space: normal; font-variant-numeric: normal; }
 .pixe-editor-body .pixe-scroll-counter{ text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
-.pixe-editor-body .pixe-sc-badge{ transition: opacity 150ms; }
-.pixe-editor-body .pixe-item-scroll-counter:hover .pixe-sc-badge,
-.pixe-editor-body .pixe-item-scroll-counter.pixe-focus .pixe-sc-badge{ opacity: 0; }
+/* shown only while the counter ( or the column holding it ) is the layer being edited ( keeps its space, so nothing jumps ) */
+.pixe-editor-body .pixe-sc-badge{ opacity: 0; pointer-events: none; transition: opacity 150ms; }
+.pixe-editor-body .pixe-item-scroll-counter.pixe-edit-target .pixe-sc-badge,
+.pixe-editor-body .pixe-column.pixe-edit-target > .pixe-column-content > .pixe-item-scroll-counter .pixe-sc-badge{ opacity: 1; }
 .pixe-editor-body.pixe-preview .pixe-sc-badge{ display: none; }
 .pixe-editor-body.pixe-preview .pixe-scroll-counter{ text-shadow: none; }
 .pixe-editor-body.pixe-preview .pixe-scroll-counter.pixe-sc-no-color{ color: inherit; }
@@ -954,3 +993,43 @@ body[data-device="mobile"] .pixe-tab-settings-wrap{ display: none; }
 .pixe-mcp-editor-body #pixe-editor{ min-height: 200px; pointer-events: none; }
 .pixe-mcp-editor-body .pixe-action, 
 .pixe-mcp-editor-body .pixe-editor-empty{ display: none !important; }
+
+/* PixeBuilder Pro : editor Timeline mode for Scroll Motion ( PixeBuilder editor look, dark panel : Inter, #0487ff ) */
+
+/* Editor iframe : scene layout, layer editing states, ghosts and mode button. */
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline.pixe-wrapper{ min-height: 100vh !important; height: auto !important; overflow: clip; }
+
+/* Timeline mode : a layer that is invisible at the playhead lets clicks through, an element opened for editing sits at rest */
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline .pixe-sm-hidden:not(.pixe-sm-rest){ pointer-events: none !important; }
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline:not(.pixe-sm-live) .pixe-sm-rest{ transform: none !important; opacity: 1 !important; filter: none !important; visibility: visible !important; outline: 2px dashed #0487ff; outline-offset: 2px; }
+/* solo : the other layers fade ( over their own opacity ) and let the clicks through */
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline .pixe-sm-dim{ filter: opacity(0.12) !important; pointer-events: none !important; }
+/* a layer hidden with its eye ( editing only ) */
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline .pixe-sm-off{ filter: opacity(0) !important; pointer-events: none !important; }
+/* a locked layer ( its lock in the panel ) : clicks go through to what is behind it, the layers in it too */
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline .pixe-sm-locked,
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-timeline .pixe-sm-locked *{ pointer-events: none !important; }
+
+/* Ghosts : Start / Pause / End of the element being edited on the scene, the path between them, Now at the playhead */
+.pixe-editor-body:not(.pixe-preview) .pixe-sm-ghosts{ position: absolute; left: 0; right: 0; top: 0; height: 100vh; z-index: 29; pointer-events: none; font-family: 'Inter', sans-serif; font-size: 11px; line-height: 1.4; }
+.pixe-editor-body.pixe-preview .pixe-sm-ghosts{ display: none; }
+.pixe-editor-body .pixe-sm-ghost{ --pixe-sm-ghost: #0487ff; position: absolute; box-sizing: border-box; border: 1px dashed var(--pixe-sm-ghost); background: color-mix(in srgb, var(--pixe-sm-ghost) 10%, transparent); pointer-events: none; touch-action: none; }
+.pixe-editor-body .pixe-sm-ghosts.pixe-sm-alt .pixe-sm-ghost:not(.pixe-sm-ghost-now){ pointer-events: auto; cursor: move; }
+.pixe-editor-body .pixe-sm-ghost.pixe-sm-ghost-hot, .pixe-editor-body .pixe-sm-ghosts.pixe-sm-alt .pixe-sm-ghost:hover{ background: color-mix(in srgb, var(--pixe-sm-ghost) 22%, transparent); }
+.pixe-editor-body .pixe-sm-ghost-pt{ --pixe-sm-ghost: #2bb5ae; }
+.pixe-editor-body .pixe-sm-ghost-et{ --pixe-sm-ghost: #ffb27a; }
+.pixe-editor-body .pixe-sm-ghost.pixe-sm-ghost-now{ --pixe-sm-ghost: #c9ccd3; border-style: dotted; pointer-events: none; }
+.pixe-editor-body .pixe-sm-ghost-label{ position: absolute; z-index: 20; padding: 2px 7px; white-space: nowrap; color: #1f2127; background: #0487ff; border-radius: 6px; pointer-events: auto; cursor: move; touch-action: none; }
+.pixe-editor-body .pixe-sm-ghost-label:before{ content: attr(data-off); }
+.pixe-editor-body .pixe-sm-ghost-label.pixe-sm-ghost-st{ color: #fff; }
+.pixe-editor-body .pixe-sm-ghost-label.pixe-sm-ghost-pt{ background: #2bb5ae; }
+.pixe-editor-body .pixe-sm-ghost-label.pixe-sm-ghost-et{ background: #ffb27a; }
+/* the Now ghost keeps its dotted outline only : no label ( the playhead % is in the panel head ) */
+.pixe-editor-body .pixe-sm-ghost-label.pixe-sm-ghost-now{ display: none; }
+.pixe-editor-body .pixe-sm-ghost-scale{ position: absolute; z-index: 21; width: 10px; height: 10px; box-sizing: border-box; background: #1f2127; border: 2px solid #fff; border-radius: 2px; pointer-events: auto; cursor: nwse-resize; touch-action: none; }
+.pixe-editor-body .pixe-sm-ghost-path{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pixe-editor-body .pixe-sm-ghost-path polyline{ fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.7; }
+.pixe-editor-body .pixe-sm-ghosts.pixe-dragging .pixe-sm-ghost:not(.pixe-sm-ghost-hot){ opacity: 0.5; }
+
+/* a container in Timeline whose panel is not the one shown : its Timeline button is outlined ( click it to show the panel ) */
+.pixe-editor-body .pixe-wrapper.pixe-sm-timeline:not(.pixe-sm-tl-docked) > .pixe-sm-mode > span[data-mode="timeline"].pixe-active{ background: transparent; box-shadow: inset 0 0 0 1px #0487ff; color: #fff; }

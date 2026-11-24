@@ -348,6 +348,11 @@
         $atts = array();
         if( !empty($settings['scroll-motion']) ){
             $atts['d'] = $settings['scroll-motion'];
+
+            // the layer name is for the editor Timeline only
+            if( is_array($atts['d']) ){
+                unset($atts['d']['name']);
+            }
         }
         if( !empty($settings['tablet-scroll-motion']) ){
             $atts['t'] = $settings['tablet-scroll-motion'];

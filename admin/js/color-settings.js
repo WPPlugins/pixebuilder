@@ -58,14 +58,8 @@
             function getTitle(slug, title = '', active = false){
                 var html  = '<div class="' + (active? 'pixe-active': '') + '" data-preset-id="' + slug + '" >';
                     html += '<span class="pixe-text" >' + title + '</span>';
-                    html += $.pixeGetAdminIcon('check', { class: 'pixe-set-live' });
-                    html += '</div>';
-                return html;
-            }
-            function getCustomTitle(slug, title = '', active = false){
-                var html  = '<div class="' + (active? 'pixe-active': '') + '" data-preset-id="' + slug + '" >';
-                    html += '<span class="pixe-text" >' + title + '</span>';
-                    html += $.pixeGetAdminIcon('check', { class: 'pixe-set-live' });
+                    html += '<span class="pixe-live-badge" >Active</span>';
+                    html += '<span class="pixe-set-live" >Set as active</span>';
                     html += '</div>';
                 return html;
             }
@@ -99,7 +93,7 @@
                 var slug = pixeData.colorPreset.presetOrder[i];
                 if( pixeData.colorPreset.preset[slug] && !pixeData.colorPreset.preset[slug].core ){
                     var isActive = (t.activePreset == slug);
-                    preset.append(getCustomTitle(slug, pixeData.colorPreset.preset[slug].label, isActive));
+                    preset.append(getTitle(slug, pixeData.colorPreset.preset[slug].label, isActive));
                 }
             }
 
@@ -116,7 +110,7 @@
                 t.activePreset = $(this).attr('data-preset-id');
                 t.getPresetContent(presetContent, t.activePreset);
             });
-            t.bindPresetHeaderEvents(presetContent, preset, getCustomTitle);
+            t.bindPresetHeaderEvents(presetContent, preset, getTitle);
 
             // add new preset
             var addNew = $('<div class="pixe-preset-new" ></div>');
@@ -141,12 +135,13 @@
                 var slug = $.pixeToSlug(name);
                 if( !pixeData.colorPreset.preset[slug] ){
 
-                    // add data
-                    pixeData.colorPreset.preset[slug] = { label: name, value: {} };
+                    // add data, starting from the system colors of the active preset
+                    // so activating the new preset never leaves the site without them
+                    pixeData.colorPreset.preset[slug] = { label: name, value: t.getLiveSystemColors() };
                     pixeData.colorPreset.presetOrder.push(slug);
                     
                     // add item
-                    var item = $(getCustomTitle(slug, name));
+                    var item = $(getTitle(slug, name));
                     preset.append(item);
                     item.trigger('click');
 
@@ -175,14 +170,79 @@
             // set live preset
             preset.find('[data-preset-id="' + pixeData.colorPreset['active-preset'] + '"]').addClass('pixe-live');
             preset.on('click', '.pixe-set-live', function(){
-                var item = $(this).closest('[data-preset-id]');
-                item.addClass('pixe-live').siblings().removeClass('pixe-live');
-
-                pixeData.colorPreset['active-preset'] = item.attr('data-preset-id');
-                t.getPresetContent(presetContent, t.activePreset);
-                t.updateData();
+                t.setLivePreset($(this).closest('[data-preset-id]').attr('data-preset-id'), preset, presetContent);
+            });
+            presetContent.on('click', '.pixe-preset-set-active', function(){
+                t.setLivePreset(t.activePreset, preset, presetContent);
             });
 
+        },
+
+        // system colors of the active (live) preset, to seed a new preset
+        getLiveSystemColors: function(){
+            var live = pixeData.colorPreset.preset[pixeData.colorPreset['active-preset']];
+            var value = {};
+            if( live && live.value ){
+                for( var slug in $.pixeColorStyle.systemColor ){
+                    if( live.value[slug] ){ value[slug] = $.pixeClone(live.value[slug]); }
+                }
+            }
+            return value;
+        },
+
+        // system colors a preset has no value for
+        getEmptySystemColors: function(slug){
+            var presetData = pixeData.colorPreset.preset[slug] || {};
+            var value = presetData.value || {};
+            var empty = [];
+            for( var colorSlug in $.pixeColorStyle.systemColor ){
+                if( !value[colorSlug] ){ empty.push(colorSlug); }
+            }
+            return empty;
+        },
+
+        // make a preset the active one, offering to fill its empty system colors first
+        setLivePreset: function(slug, preset, presetContent){
+            var t = this;
+            var currentLive = pixeData.colorPreset['active-preset'];
+            if( !slug || slug == currentLive || !pixeData.colorPreset.preset[slug] ) return;
+
+            function activate(){
+                preset.find('[data-preset-id="' + slug + '"]').addClass('pixe-live').siblings().removeClass('pixe-live');
+                pixeData.colorPreset['active-preset'] = slug;
+                t.getPresetContent(presetContent, t.activePreset);
+                t.updateData();
+            }
+
+            var empty = t.getEmptySystemColors(slug);
+            var source = pixeData.colorPreset.preset[currentLive];
+            if( !empty.length || !source || !source.value ){
+                activate();
+                return;
+            }
+
+            var total = Object.keys($.pixeColorStyle.systemColor).length;
+            var message  = empty.length + ' of ' + total + ' system colors in "' + $.pixeEscHtml(t.getPresetTitle(slug)) + '" are empty. ';
+                message += 'Headings, text, links and buttons that use them will lose their color.<br><br>';
+                message += 'Fill the empty ones with the colors from "' + $.pixeEscHtml(t.getPresetTitle(currentLive)) + '" and activate it?';
+
+            $.pixeConfirmationBox({
+                title: 'Empty System Colors',
+                message: message,
+                extraClass: 'pixe-auto-width-buttons',
+                confirmText: 'Fill & Activate',
+                cancelText: 'Cancel',
+                onSuccess: function(){
+                    var presetData = pixeData.colorPreset.preset[slug];
+                    if( !presetData.value ){ presetData.value = {}; }
+                    for( var i in empty ){
+                        if( source.value[empty[i]] ){
+                            presetData.value[empty[i]] = $.pixeClone(source.value[empty[i]]);
+                        }
+                    }
+                    activate();
+                }
+            });
         },
 
         getPresetTitle: function(slug){
@@ -209,9 +269,10 @@
         getPresetHeader: function(activePreset){
             var presetData = pixeData.colorPreset.preset[activePreset] || {};
             var presetTitle = this.getPresetTitle(activePreset);
-            var canEdit = !presetData.core && activePreset != pixeData.colorPreset['active-preset'];
+            var isLive = (activePreset == pixeData.colorPreset['active-preset']);
+            var canEdit = !presetData.core && !isLive;
             var html  = '<div class="pixe-preset-item-header" >';
-                html += '<label>Preset</label>';
+                html += '<label>Preset' + (isLive? ' <span class="pixe-live-badge" >Active</span>': '') + '</label>';
                 html += '<div class="pixe-actions" >';
                 html += $.pixeGetAdminIcon('copy', {class: 'pixe-copy'});
                 if( canEdit ){
@@ -229,10 +290,20 @@
                 html += '</div>';
                 html += '</div>';
 
+            // a preset that is open but not active: its colors don't reach the editor yet
+            if( !isLive ){
+                html += '<div class="pixe-input-description pixe-sc-note pixe-preset-inactive-notice" >';
+                html += $.pixeGetAdminIcon('info-16');
+                html += '<span class="pixe-text" ><strong>This preset is not active.</strong> ';
+                html += 'Its colors won\'t appear in the editor until you activate it.</span>';
+                html += '<div class="pixe-ss-button pixe-preset-set-active" >Set as Active</div>';
+                html += '</div>';
+            }
+
             return html;
         },
 
-        bindPresetHeaderEvents: function(presetContent, preset, getCustomTitle){
+        bindPresetHeaderEvents: function(presetContent, preset, getTitle){
             var t = this;
 
             // copy active preset
@@ -248,7 +319,7 @@
                 pixeData.colorPreset.preset[newSlug] = newData;
                 pixeData.colorPreset.presetOrder.push(newSlug);
 
-                var item = $(getCustomTitle(newSlug, newTitle));
+                var item = $(getTitle(newSlug, newTitle));
                 preset.append(item);
                 item.trigger('click');
 

@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.6
+Stable tag: 1.3.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,28 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.3.0 =
+* New: Scroll Video Library to pick a ready-made clip for a container's Scroll background (free clips included; more clips with Pro)
+* New: Scroll Video scene length per device
+* New: Free Contact Form (simple), with more options in Pro
+* New: Free Icon List, Social Icons and Testimonial Grid components
+* New: Before After (image compare) element in the element panel (Pro)
+* New: Scroll Motion editor Edit / Live switch on containers with Scroll Motion layers; Timeline mode (Pro)
+* New: Position offsets (Top / Right / Bottom / Left) accept vh
+* New: "Make your own with AI" guide link in the Scroll tab
+* Improvement: Scroll Motion and Scroll Video are easier to find (Motion tab order, Scroll tab marked "New")
+* Improvement: Color presets make the active preset clear and safe to switch
+* Improvement: Full Website Import shows a demo media notice under the button
+* Improvement: Prebuilt import brings Pro Scroll Video clips in full on licensed sites, and videos use the local file
+* Fix: Scroll Video shows the right frame on load, no stray play, and unlocks reliably on iOS
+* Fix: Scroll Video undo no longer leaves the scene height behind
+* Fix: Entrance animation re-checks after page jumps and after the fade ends
+* Fix: Lightbox script loads only for items with a lightbox link
+* Fix: Font icons stay one line high
+* Fix: Tablet / mobile position offsets are kept when the device inherits position
+* Fix: Range input handles a typed unit in every field; an empty value saves nothing
+* Fix: Manual link target now saves
+
 = 1.2.6 =
 * New: Link "Anchor Scroll" option to choose Smooth or Jump for links to a section on the same page
 * Improvement: Template option reads "None (Using Theme's Layout)" (Pro)
@@ -374,8 +396,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.2.6 =
-New Anchor Scroll option for links; template Select Popup fix and clearer Layout options.
+= 1.3.0 =
+Scroll Video Library, free Contact Form, Icon List, Social Icons and Testimonial Grid, plus Scroll Video fixes.
 
 == Third Party / External Services ==
 
@@ -420,6 +442,13 @@ Privacy: https://www.paypal.com/webapps/mpp/ua/privacy-full
 Used to import prebuilt templates and AI tools.
 Data sent: Request parameters (template_id, text prompts, image generation prompts).
 When: When a user imports prebuilt content or uses AI features.
+Terms: https://pixebuilder.com/terms-and-conditions/
+Privacy: https://pixebuilder.com/privacy-policy/
+
+**PixeBuilder Scroll Video Library**
+Used to list the ready-made clips in the Scroll Video Library and download a chosen clip into the Media Library.
+Data sent: A plain download of a public clip list and the chosen free clip files from cdn.pixebuilder.com. For Pro clips, the request goes through the PixeBuilder Pro license check (see below) to get a short-lived download link.
+When: Only when a user opens the Scroll Video Library in the editor and picks a clip, or imports a prebuilt that uses one.
 Terms: https://pixebuilder.com/terms-and-conditions/
 Privacy: https://pixebuilder.com/privacy-policy/
 

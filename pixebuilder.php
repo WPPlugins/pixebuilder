@@ -3,7 +3,7 @@
 	Plugin Name: PixeBuilder
 	Plugin URI: https://pixebuilder.com
 	Description: Advanced page builder
-	Version: 1.2.6
+	Version: 1.3.0
 	Author: PixeBuilder
 	Author URI: https://pixebuilder.com/about-us/
 	License: GPLv3
@@ -14,7 +14,7 @@
 	if( !defined( 'ABSPATH' ) ) exit;
 
 	// define necessary variable for the site.
-	define('PIXE_VERSION', '1.2.6');
+	define('PIXE_VERSION', '1.3.0');
 	define('PIXE_URL', plugins_url('', __FILE__));
 	define('PIXE_LOCAL_URL', dirname(__FILE__));
 	define('PIXE_PRICING_URL', 'https://pixebuilder.com/pricing');
@@ -29,6 +29,7 @@
 
 	include_once(PIXE_LOCAL_URL . '/admin/utility.php');
 	include_once(PIXE_LOCAL_URL . '/admin/media.php');
+	include_once(PIXE_LOCAL_URL . '/admin/scroll-video-library.php');
 	include_once(PIXE_LOCAL_URL . '/admin/widget.php');
 	include_once(PIXE_LOCAL_URL . '/admin/request.php');
 	include_once(PIXE_LOCAL_URL . '/admin/dependency.php');
@@ -147,6 +148,9 @@
 			'acceptance' => esc_html__('Please accept the terms and conditions.', 'pixebuilder'),
 			'error' => esc_html__('Unable to send your message due to a server issue. Please try again later.', 'pixebuilder'),
 		));
+
+		// contact form option sets ( Pro options locked ), PixeBuilder Pro dequeues it with a Pro license
+		wp_enqueue_script('pixe-ss-option-contact-js', PIXE_URL . '/include/js/ss-option-contact.js', array('jquery', 'pixe-ss-option-js'), PIXE_VERSION, true);
 	}
 
 	// builder settings
@@ -162,6 +166,7 @@
 		wp_enqueue_script('pixe-element-tab-js', PIXE_URL . '/include/js/tab.js', array('jquery'), PIXE_VERSION, true);
 		wp_enqueue_script('pixe-element-media-js', PIXE_URL . '/include/js/media.js', array('jquery'), PIXE_VERSION, true);
 		wp_enqueue_script('pixe-element-query-js', PIXE_URL . '/include/js/query.js', array('jquery'), PIXE_VERSION, true);
+		wp_enqueue_script('pixe-element-contact-js', PIXE_URL . '/include/js/contact.js', array('jquery'), PIXE_VERSION, true);
 
 		// for script translation
 		wp_set_script_translations('pixe-element-js', 'pixebuilder', PIXE_LOCAL_URL . '/languages');

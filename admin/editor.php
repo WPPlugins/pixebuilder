@@ -169,6 +169,7 @@
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'svgIconUrls' => pixe_svg_icon_urls(),
                 'adminUrl' => admin_url('admin.php'),
+                'proVersion' => defined('PIXE_PRO_VERSION')? PIXE_PRO_VERSION: '',
                 'aiConnectorUrl' => admin_url('options-connectors.php'),
                 'nonce' => wp_create_nonce('pixe-editor'),
                 'previewUrl' => add_query_arg(array('pixe_preview' => 'true'), get_permalink($this->id)),

@@ -1147,7 +1147,8 @@ Pixe.ready(function(){
         var startHidden = getComputedStyle(item).opacity == 0;
         var observer;
         item.addEventListener('animationstart', function(){ item.classList.add('pixe-animating'); });
-        function end(){ item.classList.remove('pixe-animating'); }
+        // re-check once the fade ends: a scroll back across the trigger during the fade is skipped by the guard below
+        function end(){ item.classList.remove('pixe-animating'); animate(); }
         item.addEventListener('animationend', end);
         item.addEventListener('animationcancel', end);
         function stop(){ window.removeEventListener('scroll', animate); observer.disconnect(); }
@@ -1170,10 +1171,13 @@ Pixe.ready(function(){
                 item.classList.remove('pixe-animated');
             }
         }
+        // one-shot items listen only while in view; also check on entering, so an item that lands in view after a jump (anchor, End key, reload) shows without another scroll
+        // repeat items keep listening on every scroll: a jump can move a trigger past the whole viewport between two checks, and its state must still follow
         observer = new IntersectionObserver(function(entries){
             entries.forEach(function(entry){
-                if( entry.isIntersecting ){ window.addEventListener('scroll', animate); }
-                else{ window.removeEventListener('scroll', animate); }
+                if( entry.isIntersecting ){ window.addEventListener('scroll', animate); animate(); }
+                else if( !repeat ){ window.removeEventListener('scroll', animate); }
+                else{ animate(); }
             });
         });
         observer.observe(item);

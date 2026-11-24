@@ -1566,43 +1566,199 @@
         return source[prefix + 'video-url']? source[prefix + 'video-url']: '';
     }
 
-    // editor only : Scroll Motion layer columns all sit at top 0 of the pinned scene, the top one swallows every click
-    // -> show them one after another ( with their trigger range ) so each can be selected and edited
-    $.pixeScrollVideoEditorLayers = function(wrapper, enable = true){
-        if( !enable ){
-            wrapper.removeClass('pixe-sv-editor-stack');
-            wrapper.children('.pixe-sv-bg-badge').remove();
-            wrapper.children('.pixe-wrapper-content').find('.pixe-sv-layer, .pixe-sv-sublayer').removeClass('pixe-sv-layer pixe-sv-sublayer').removeAttr('data-sv-label');
-            return;
+    // editor only : how a container with Scroll Motion layers ( or a Scroll background ) is shown, switch at its top right
+    // - Layers ( default ) : the layers are stacked in flow with their trigger range, so each one can be clicked ( they all sit at top 0 )
+    // - Live scroll : the real pinned motion plays while the editor scrolls
+    // PixeBuilder Pro adds more modes ( Timeline ) : { title, order, video: a Scroll background scrubs in it, apply( wrapper, on ) }
+    // and can set $.pixeScrollMotionEditorDefault
+    // hasScroll = the container has a Scroll background ( null = keep the last known value )
+    // Timeline is a Pro mode : shown locked here, PixeBuilder Pro replaces it with the real one
+    // ( Pro scripts are enqueued after this file, on pixe_enqueue_admin_scripts )
+    $.pixeScrollMotionEditorModes = {
+        timeline: { title: 'Timeline', icon: 'option-clock', order: 10, locked: true },
+        edit: { title: 'Layers', icon: 'option-layout', order: 20 },
+        live: { title: 'Live', icon: 'play', order: 30, video: true }
+    };
+    $.pixeScrollMotionSettings = function(node){
+        var motion = ($(node).data('settings') || {})['scroll-motion'];
+        return (motion && motion.enable)? motion: null;
+    };
+    // every Scroll Motion node of a container, at any depth ( the container itself first ), in document order
+    $.pixeScrollMotionNodes = function(wrapper){
+        var nodes = [];
+        if( $.pixeScrollMotionSettings(wrapper[0]) ){ nodes.push(wrapper); }
+        wrapper.children('.pixe-wrapper-content').find('.pixe-column, .pixe-item').each(function(){
+            if( $.pixeScrollMotionSettings(this) ){ nodes.push($(this)); }
+        });
+        return nodes;
+    };
+    // editor memory per container ( this browser only ) : mode, playhead, panel state … survive a reload, never the page data
+    $.pixeScrollMotionEditorStore = function(wrapper, key, value){
+        var id = (wrapper.data('settings') || {})._id;
+        if( !id ) return undefined;
+        var page = location.pathname + location.search.replace(/[?&](_|ver|nonce)=[^&]*/g, '');
+        var all = {};
+        try{ all = JSON.parse(window.localStorage.getItem('pixe-sm-editor') || '{}') || {}; }catch(e){ all = {}; }
+        var slot = page + '|' + id;
+        if( value === undefined ){ return all[slot]? all[slot][key]: undefined; }
+        all[slot] = all[slot] || {};
+        all[slot][key] = value;
+        try{ window.localStorage.setItem('pixe-sm-editor', JSON.stringify(all)); }catch(e){}
+        return value;
+    };
+    $.pixeScrollVideoEditorLayers = function(wrapper, hasScroll = null){
+        if( !wrapper || !wrapper.length || !wrapper.hasClass('pixe-wrapper') ) return;
+        if( hasScroll !== null ){
+            wrapper.data('sv-has-scroll', !!hasScroll);
+            if( !hasScroll ){ wrapper.children('.pixe-sv-bg-badge').remove(); }
         }
+        hasScroll = !!wrapper.data('sv-has-scroll');
+
+        // elements removed / moved / added ( delete, drag, undo ) : the switch and the layers follow without a settings change
+        if( !wrapper.data('sm-observer') && window.MutationObserver ){
+            var content = wrapper.children('.pixe-wrapper-content');
+            if( content.length ){
+                var timer;
+                var isNode = function(node){ return node.nodeType == 1 && $(node).is('.pixe-column, .pixe-item'); };
+                var observer = new MutationObserver(function(records){
+                    // only elements coming / going count ( a counter rewriting its digits, inline text editing … do not )
+                    var changed = records.some(function(record){
+                        return Array.prototype.some.call(record.addedNodes, isNode) || Array.prototype.some.call(record.removedNodes, isNode);
+                    });
+                    if( !changed ) return;
+                    clearTimeout(timer);
+                    timer = setTimeout(function(){
+                        if( wrapper[0].isConnected ){
+                            $.pixeScrollVideoEditorLayers(wrapper);
+                        }else{
+                            observer.disconnect();
+                        }
+                    }, 150);
+                });
+                observer.observe(content[0], { childList: true, subtree: true });
+                wrapper.data('sm-observer', observer);
+            }
+        }
+
+        var active = hasScroll || $.pixeScrollMotionNodes(wrapper).length > 0;
+        var modes = $.pixeScrollMotionEditorModes;
+        var mode = wrapper.data('sm-mode');
+        if( mode === undefined ){
+            mode = $.pixeScrollMotionEditorStore(wrapper, 'mode');
+            if( mode ){ wrapper.data('sm-mode', mode); }
+        }
+        if( !modes[mode] || modes[mode].locked ){
+            var preferred = $.pixeScrollMotionEditorDefault;
+            mode = (modes[preferred] && !modes[preferred].locked)? preferred: 'edit';
+        }
+        if( !active ){ mode = ''; }
+
+        // mode switch
+        var toggle = wrapper.children('.pixe-sm-mode');
+        if( !active ){
+            toggle.remove();
+        }else if( !toggle.length ){
+            toggle = $('<div class="pixe-sm-mode" ></div>').appendTo(wrapper);
+            var order = Object.keys(modes).sort(function(a, b){ return (modes[a].order || 0) - (modes[b].order || 0); });
+            $.each(order, function(i, slug){
+                var item = $('<span></span>').attr('data-mode', slug).attr('title', modes[slug].title + (modes[slug].locked? (pixeData.proVersion? ' ( update PixeBuilder Pro )': ' ( PixeBuilder Pro )'): ''));
+                if( modes[slug].icon && $.pixeGetAdminIcon ){ item.append($.pixeGetAdminIcon(modes[slug].icon)); }
+                item.append($('<em></em>').text(modes[slug].title));
+                if( modes[slug].locked ){
+                    item.addClass('pixe-sm-locked');
+                    if( $.pixeGetAdminIcon ){ item.append($('<i class="pixe-sm-lock" ></i>').html($.pixeGetAdminIcon('lock'))); }
+                }
+                toggle.append(item);
+            });
+            toggle.on('click mousedown', '[data-mode]', function(e){
+                e.preventDefault();
+                e.stopPropagation();
+                if( e.type != 'click' ) return;
+                if( $(this).hasClass('pixe-sm-locked') ){
+                    // PixeBuilder Pro is there but older than the mode : update it, not buy it
+                    if( pixeData.proVersion && $.pixeConfirmationBox ){
+                        $.pixeConfirmationBox({
+                            title: 'Update PixeBuilder Pro',
+                            message: 'Timeline needs a newer PixeBuilder Pro than ' + $.pixeEscHtml(pixeData.proVersion) + '. Update it on the Plugins page, then reload the editor.',
+                            confirmText: 'Go to Plugins',
+                            cancelText: 'Cancel',
+                            onSuccess: function(){ window.open(String(pixeData.adminUrl).replace(/admin\.php$/, 'plugins.php'), '_blank'); }
+                        });
+                    }else if( $.pixeProPopupNotice ){
+                        $.pixeProPopupNotice('scroll-motion-timeline');
+                    }
+                    return;
+                }
+                wrapper.data('sm-mode', $(this).attr('data-mode'));
+                $.pixeScrollMotionEditorStore(wrapper, 'mode', $(this).attr('data-mode'));
+                $.pixeScrollVideoEditorLayers(wrapper);
+            });
+        }
+        toggle.children().removeClass('pixe-active').filter('[data-mode="' + mode + '"]').addClass('pixe-active');
+        wrapper.toggleClass('pixe-sm-live', mode == 'live');
+
+        // Live / Timeline : the layers sit on top of each other at full size, so their empty area lets clicks through
+        // to the layers under them ( their elements stay clickable ), and an invisible layer lets everything through
+        var playing = (mode == 'live' || mode == 'timeline');
+        wrapper.children('.pixe-wrapper-content').children('.pixe-column').each(function(){
+            $(this).toggleClass('pixe-sm-pass', playing && !!$.pixeScrollMotionSettings(this));
+        });
+        if( mode != 'live' && mode != 'timeline' ){ wrapper.find('.pixe-sm-hidden').removeClass('pixe-sm-hidden'); }
+        if( mode == 'live' ){ pixeScrollMotionLiveHidden(); }
+
+        // Scroll background in Live ( or a Pro mode with video ) : the scrubbing video + the synced triggers of this container ( as Preview does )
+        var live = hasScroll && !!mode && !!modes[mode].video;
+        // ( a re-drawn background, e.g. after a Scroll option changed, lost its live copy : built again )
+        var liveLost = live && !wrapper.children('.pixe-bg-style').find('.pixe-sv-live').length;
+        if( hasScroll && (!!wrapper.data('sm-live-on') != live || liveLost) && !$(document.body).hasClass('pixe-preview') ){
+            $.pixeScrollVideoLiveWrapper(wrapper, live);
+        }
+        wrapper.data('sm-live-on', live);
+
+        // the stack goes first, so a Pro mode measures the container at its real height
+        if( mode != 'edit' ){
+            wrapper.removeClass('pixe-sv-editor-stack');
+            wrapper.children('.pixe-wrapper-content').find('.pixe-sv-layer-wide > .pixe-column-content').removeClass('pixe-scrollbar');
+            wrapper.children('.pixe-wrapper-content').find('.pixe-sv-layer, .pixe-sv-sublayer').removeClass('pixe-sv-layer pixe-sv-sublayer pixe-sv-layer-wide').removeAttr('data-sv-label');
+        }
+        $.each(modes, function(slug, item){
+            if( item.apply ){ item.apply(wrapper, slug == mode); }
+        });
+        if( mode != 'edit' ) return;
         wrapper.addClass('pixe-sv-editor-stack');
 
         var label = function(motion){
-            var wrapperSettings = wrapper.data('settings') || {};
-            var bg = wrapperSettings['bg-media'] && wrapperSettings['bg-media'].desktop;
-            var synced = (bg && bg.type == 'scroll')? $.pixeScrollVideoSyncTriggers(motion, bg): null;
-            var range = synced? (synced.st + '→' + synced.et + '% · synced'): ((motion.st? motion.st: '0') + '→' + (motion.et? motion.et: '100') + '%');
-            return 'Scroll Motion · ' + range;
+            var range = $.pixeScrollMotionRange(wrapper, motion);
+            return 'Scroll Motion · ' + range.st + '→' + range.et + '%' + (range.synced? ' · synced': '');
         };
         var refresh = function(){
-            wrapper.children('.pixe-wrapper-content').children('.pixe-column').each(function(){
+            if( !wrapper.hasClass('pixe-sv-editor-stack') ) return;
+            wrapper.children('.pixe-wrapper-content').children('.pixe-column, .pixe-item').each(function(){
                 var column = $(this);
-                var motion = (column.data('settings') || {})['scroll-motion'];
-                if( motion && motion.enable ){
+                var motion = $.pixeScrollMotionSettings(this);
+                if( motion ){
                     column.addClass('pixe-sv-layer').attr('data-sv-label', label(motion));
 
                     // nested scroll motion items ( e.g. staggered cards ) : full strength, in place, clickable
                     column.find('.pixe-column, .pixe-item').each(function(){
                         var item = $(this);
-                        var itemMotion = (item.data('settings') || {})['scroll-motion'];
-                        if( itemMotion && itemMotion.enable ){
+                        var itemMotion = $.pixeScrollMotionSettings(this);
+                        if( itemMotion ){
                             item.addClass('pixe-sv-sublayer').attr('data-sv-label', label(itemMotion));
                         }else if( item.hasClass('pixe-sv-sublayer') ){
                             item.removeClass('pixe-sv-sublayer').removeAttr('data-sv-label');
                         }
                     });
+
+                    // a layer wider than the screen ( e.g. a horizontal reel ) scrolls sideways so every child can be reached
+                    var inner = column.children('.pixe-column-content');
+                    // ( the editor's own scrollbar style, .pixe-scrollbar in util.css )
+                    var wide = inner.length > 0 && inner[0].scrollWidth > inner[0].clientWidth + 1;
+                    column.toggleClass('pixe-sv-layer-wide', wide);
+                    inner.toggleClass('pixe-scrollbar', wide);
                 }else{
-                    column.removeClass('pixe-sv-layer').removeAttr('data-sv-label');
+                    column.children('.pixe-column-content.pixe-scrollbar').removeClass('pixe-scrollbar');
+                    column.removeClass('pixe-sv-layer pixe-sv-layer-wide').removeAttr('data-sv-label');
                     column.find('.pixe-sv-sublayer').removeClass('pixe-sv-sublayer').removeAttr('data-sv-label');
                 }
             });
@@ -1616,6 +1772,58 @@
         }
     }
 
+    // Live : layers that can't be seen at the current scroll let the clicks through ( checked on scroll, one frame at a time )
+    var pixeSmLiveTick = false;
+    function pixeScrollMotionLiveHidden(){
+        if( pixeSmLiveTick ) return;
+        pixeSmLiveTick = true;
+        requestAnimationFrame(function(){
+            pixeSmLiveTick = false;
+            $('.pixe-wrapper.pixe-sm-live').each(function(){
+                var wrapper = $(this);
+                $.each($.pixeScrollMotionNodes(wrapper), function(i, node){
+                    if( node.is(wrapper) ) return;
+                    node.toggleClass('pixe-sm-hidden', parseFloat(getComputedStyle(node[0]).opacity) < 0.05);
+                });
+            });
+        });
+    }
+    $(window).on('scroll', function(){
+        if( document.querySelector('.pixe-sm-live') ){
+            pixeScrollMotionLiveHidden();
+            setTimeout(pixeScrollMotionLiveHidden, 400);
+        }
+    });
+
+    // a container taller than the screen ( a Live scroll scene ) : its mode switch follows the screen down the container,
+    // so it can be reached anywhere in it
+    var pixeSmSwitchTick = false;
+    function pixeScrollMotionSwitchPlace(){
+        if( pixeSmSwitchTick ) return;
+        pixeSmSwitchTick = true;
+        requestAnimationFrame(function(){
+            pixeSmSwitchTick = false;
+            $('.pixe-wrapper > .pixe-sm-mode').each(function(){
+                var rect = this.parentNode.getBoundingClientRect();
+                // ( 6px = its place at the top, kept 46px above the container's bottom )
+                var shift = (rect.top < 0)? Math.min(-rect.top, Math.max(rect.height - 46 - 6 - this.offsetHeight, 0)): 0;
+                this.style.top = shift? (6 + Math.round(shift)) + 'px': '';
+            });
+        });
+    }
+    $(window).on('scroll resize', pixeScrollMotionSwitchPlace);
+
+    // trigger range of a layer ( synced to the Scroll background timeline when it is )
+    $.pixeScrollMotionRange = function(wrapper, motion){
+        var settings = wrapper.data('settings') || {};
+        var bg = settings['bg-media'] && settings['bg-media'].desktop;
+        var synced = (bg && bg.type == 'scroll' && $.pixeScrollVideoSyncTriggers)? $.pixeScrollVideoSyncTriggers(motion, bg): null;
+        var num = function(v, fallback){ v = parseFloat(v); return isNaN(v)? fallback: v; };
+        var range = synced? $.extend({}, synced): { st: num(motion.st, 0), et: num(motion.et, 100) };
+        if( !synced && motion.pe ){ range.pt = num(motion.pt, (range.st + range.et) / 2); }
+        range.synced = !!synced;
+        return range;
+    };
 
     // wrapper background > Scroll ( bg-media.desktop.type == 'scroll' ) -------------------------
 
@@ -1651,7 +1859,9 @@
             if( results.desktop && results.desktop.duration && media.duration != results.desktop.duration ){ media.duration = results.desktop.duration; changed = true; }
             if( results.desktop && results.desktop.fps && media.fps != results.desktop.fps ){ media.fps = results.desktop.fps; changed = true; }
             // the current file's length can't be read : drop the length of the previous file ( the badge / panel warn )
-            if( (!results.desktop || !results.desktop.duration) && (media.duration || media.fps) ){
+            // a library clip keeps the length from the manifest ( the CDN file can't be read across hosts without CORS )
+            var libraryClip = media.library && media.library.src && media.library.src == $.pixeScrollVideoUrl(media, '');
+            if( (!results.desktop || !results.desktop.duration) && (media.duration || media.fps) && !libraryClip ){
                 delete media.duration;
                 delete media.fps;
                 changed = true;
@@ -1681,60 +1891,68 @@
     // - a live copy of the stage ( same markup / config as the front end ) scrubs with the scroll, the edit copy is hidden
     // - synced Scroll Motion items get their resolved triggers as data-scroll-motion ( the runtime reads it before the settings )
     // nothing is written to the settings, Preview off removes it all
+    // a container in a mode that plays the video ( Live, or a Pro mode such as Timeline ) keeps it when Preview goes off
     function pixeScrollVideoLivePreview(on){
+        var modes = $.pixeScrollMotionEditorModes || {};
         $('.pixe-wrapper').each(function(){
             var wrapper = $(this);
-            var settings = wrapper.data('settings') || {};
-            var bg = settings['bg-media'] && settings['bg-media'].desktop;
-            if( !bg || bg.type != 'scroll' ) return;
+            var mode = wrapper.data('sm-mode');
+            var live = on || mode == 'live' || !!(mode && modes[mode] && modes[mode].video && !modes[mode].locked);
+            $.pixeScrollVideoLiveWrapper(wrapper, live);
+            wrapper.data('sm-live-on', live);
+        });
+    }
+    $.pixeScrollVideoLiveWrapper = function(wrapper, on){
+        var settings = wrapper.data('settings') || {};
+        var bg = settings['bg-media'] && settings['bg-media'].desktop;
+        if( !bg || bg.type != 'scroll' ) return;
 
-            var holder = wrapper.children('.pixe-bg-style');
-            holder.find('.pixe-sv-live').remove();
-            var original = holder.find('.pixe-bg-scroll');
-            original.show();
+        var holder = wrapper.children('.pixe-bg-style');
+        holder.find('.pixe-sv-live').remove();
+        var original = holder.find('.pixe-bg-scroll');
+        original.show();
 
-            if( on && original.length ){
-                var config = $.extend($.pixeScrollVideoConfig(bg), { preload: 'eager' });
-                if( config.src.desktop ){
-                    var live = $('<div class="pixe-bg pixe-bg-scroll pixe-sv-live" ></div>').attr('class', original.first().attr('class')).addClass('pixe-sv-live');
-                    var sv = $('<div class="pixe-scroll-video" data-placement="media" ></div>').attr('data-scroll-video', JSON.stringify(config)).appendTo(live);
-                    var stage = $('<div class="pixe-sv-stage" ></div>').attr('data-sv', settings._id).appendTo($('<div class="pixe-sv-track" ></div>').appendTo(sv));
-                    var poster = pixeScrollVideoLivePoster(bg);
-                    if( poster ){ stage.append(poster); }else{ original.find('.pixe-sv-poster').first().clone().appendTo(stage); }
-                    stage.append('<video class="pixe-sv-video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" ></video>');
-                    stage.append('<div class="pixe-sv-overlay" ></div>');
-                    original.first().before(live);
-                    original.hide();
-                    Pixe.initScrollVideo(sv[0]);
-                }
+        if( on && original.length ){
+            var config = $.extend($.pixeScrollVideoConfig(bg), { preload: 'eager' });
+            if( config.src.desktop ){
+                var live = $('<div class="pixe-bg pixe-bg-scroll pixe-sv-live" ></div>').attr('class', original.first().attr('class')).addClass('pixe-sv-live');
+                var sv = $('<div class="pixe-scroll-video" data-placement="media" ></div>').attr('data-scroll-video', JSON.stringify(config)).appendTo(live);
+                var stage = $('<div class="pixe-sv-stage" ></div>').attr('data-sv', settings._id).appendTo($('<div class="pixe-sv-track" ></div>').appendTo(sv));
+                var poster = pixeScrollVideoLivePoster(bg);
+                if( poster ){ stage.append(poster); }else{ original.find('.pixe-sv-poster').first().clone().appendTo(stage); }
+                stage.append('<video class="pixe-sv-video" muted playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true" ></video>');
+                stage.append('<div class="pixe-sv-overlay" ></div>');
+                original.first().before(live);
+                original.hide();
+                Pixe.initScrollVideo(sv[0]);
             }
+        }
 
-            // synced Scroll Motion items of this container
-            wrapper.find('.pixe-column, .pixe-item').each(function(){
-                var node = $(this);
-                var data = node.data('settings') || {};
-                var motion = data['scroll-motion'];
-                if( !motion || !motion.enable || !motion.sync ) return;
-                if( !node.parent().closest('.pixe-wrapper').is(wrapper) ) return;
+        // synced Scroll Motion items of this container
+        wrapper.find('.pixe-column, .pixe-item').each(function(){
+            var node = $(this);
+            var data = node.data('settings') || {};
+            var motion = data['scroll-motion'];
+            if( !motion || !motion.enable || !motion.sync ) return;
+            if( !node.parent().closest('.pixe-wrapper').is(wrapper) ) return;
 
-                if( on ){
-                    var triggers = $.pixeScrollVideoSyncTriggers(motion, bg);
-                    if( !triggers ) return;
-                    var attr = { d: $.extend({}, motion), t: data['tablet-scroll-motion'], m: data['mobile-scroll-motion'] };
-                    $.each(['d', 't', 'm'], function(i, device){
-                        if( !attr[device] ) return;
-                        attr[device] = $.extend({}, attr[device]);
-                        $.each(triggers, function(key, value){ attr[device][key] = String(value); });
-                    });
-                    if( ['text-box', 'title'].indexOf(data._element) >= 0 ){ attr.type = 'text'; }
-                    node.attr('data-scroll-motion', JSON.stringify(attr));
-                }else{
-                    node.removeAttr('data-scroll-motion');
-                }
-                if( this.pixeScrollMotion && Pixe.ScrollMotion ){
-                    new Pixe.ScrollMotion(this, this.pixeScrollMotion.editor);
-                }
-            });
+            if( on ){
+                var triggers = $.pixeScrollVideoSyncTriggers(motion, bg);
+                if( !triggers ) return;
+                var attr = { d: $.extend({}, motion), t: data['tablet-scroll-motion'], m: data['mobile-scroll-motion'] };
+                $.each(['d', 't', 'm'], function(i, device){
+                    if( !attr[device] ) return;
+                    attr[device] = $.extend({}, attr[device]);
+                    $.each(triggers, function(key, value){ attr[device][key] = String(value); });
+                });
+                if( ['text-box', 'title'].indexOf(data._element) >= 0 ){ attr.type = 'text'; }
+                node.attr('data-scroll-motion', JSON.stringify(attr));
+            }else{
+                node.removeAttr('data-scroll-motion');
+            }
+            if( this.pixeScrollMotion && Pixe.ScrollMotion ){
+                new Pixe.ScrollMotion(this, this.pixeScrollMotion.editor);
+            }
         });
     }
     if( $.pixeEditor && $.pixeEditor.addPreviewCallback ){ $.pixeEditor.addPreviewCallback(pixeScrollVideoLivePreview); }
@@ -1744,12 +1962,18 @@
         var ret = '';
         var overlay = id + ' > .pixe-bg-style .pixe-sv-overlay';
 
-        // tablet / mobile : overlay only
+        var lengths = $.pixeScrollVideoLengths(bg, bg.duration);
+
+        // tablet / mobile : overlay + scene length ( % of the desktop scroll length, the timeline keeps its proportions )
         if( device ){
-            return $.pixeSetCss(overlay, { 'background': bg[device + 'overlay-color'] });
+            ret += $.pixeSetCss(overlay, { 'background': bg[device + 'overlay-color'] });
+            var scale = parseFloat(bg[device + 'length']);
+            if( lengths.pin && scale > 0 ){
+                ret += 'html ' + id + '.pixe-wrapper{ min-height: ' + Math.round(100 + lengths.total * scale) + 'vh; }';
+            }
+            return ret;
         }
         ret += $.pixeSetCss(overlay, { 'background': bg['overlay-color'] });
-        var lengths = $.pixeScrollVideoLengths(bg, bg.duration);
         if( lengths.pin ){
             ret += 'html ' + id + '.pixe-wrapper{ min-height: ' + lengths.pin + 'vh; height: auto; }';
         }
@@ -1787,7 +2011,7 @@
         if( lengths.pin ){ html += ' · height ' + lengths.pin.toLocaleString() + 'vh'; }
         if( perScreen ){
             html += ' · ' + (perScreenMax > perScreen? perScreen + '–' + perScreenMax: perScreen) + ' frames/screen';
-            if( perScreen < 40 ){ html += ' <span class="pixe-sv-warn" >⚠ may look choppy</span>'; }
+            if( perScreen < 40 ){ html += ' <span class="pixe-sv-warn" >' + $.pixeGetAdminIcon('warning', { 'class': 'pixe-sv-warn-icon' }) + ' may look choppy</span>'; }
         }
         var warnings = [];
         var names = { desktop: 'Desktop', tablet: 'Tablet', mobile: 'Mobile' };
@@ -1800,7 +2024,7 @@
             }
         });
         if( !bg.duration ){ warnings.push('Can\'t read the video length ( a URL on another host needs CORS, or upload the file ) - the scene height can\'t be set'); }
-        if( warnings.length ){ html += '<br><span class="pixe-sv-warn" >⚠ ' + warnings.join('<br>⚠ ') + '</span>'; }
+        if( warnings.length ){ html += '<br><span class="pixe-sv-warn" >' + $.pixeGetAdminIcon('warning', { 'class': 'pixe-sv-warn-icon' }) + ' ' + warnings.join('<br>' + $.pixeGetAdminIcon('warning', { 'class': 'pixe-sv-warn-icon' }) + ' ') + '</span>'; }
         // the badge sits at the top of the wrapper ( a strip is kept free for it in edit mode ), not in the sticky stage
         // where every layer label would scroll under it
         var host = stage.closest('.pixe-wrapper');

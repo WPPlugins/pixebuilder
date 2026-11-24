@@ -1395,6 +1395,12 @@
                 }
             }
 
+            // the motion sections ( Scroll Motion, Entrance Animation, Content Hover ) get a tab of their own
+            t.settings = $.pixeSettingsMotionTab(t.settings);
+            if( activeTab && activeTab[1] && $.pixeMotionSections.indexOf(activeTab[1]) >= 0 && t.settings && t.settings.motion ){
+                activeTab = ['motion', activeTab[1]];
+            }
+
             // item title
             var itemTitle = $('<div class="pixe-admin-settings-title" ></div>');
             itemTitle.append(title);
@@ -1418,6 +1424,14 @@
                     tabHead.append('<div data-tab="' + slug + '" >' + t.settings[slug].title + '</div>');
                 }
                 tabHead.appendTo(t.content);
+
+                // long tab names ( e.g. General | Content | Motion | Advanced ) : tighter tabs, so they stay on one row
+                requestAnimationFrame(function(){
+                    var tabs = tabHead.children('[data-tab]');
+                    if( tabs.length > 1 && tabs.last()[0].offsetTop > tabs.first()[0].offsetTop ){
+                        tabHead.addClass('pixe-compact');
+                    }
+                });
 
                 // tab content
                 var tabContent = $('<div class="pixe-admin-settings-tab-content pixe-scrollbar" ></div>');
@@ -1471,6 +1485,9 @@
 
             if( !t.settings || !t.settings[t.activeTab] ) return;
             var settings = t.settings[t.activeTab].section;
+
+            // a section kept from another tab / element that this tab doesn't have : its first section opens instead
+            if( activeSection && !settings[activeSection] ){ activeSection = undefined; }
 
             // create section
             for( var slug in settings ){
@@ -1532,9 +1549,19 @@
                 section.find('.pixe-head').append(tip);
             }
 
+            if( settings.badge ){
+                section.find('.pixe-head').append($('<span class="pixe-section-badge" ></span>').text(settings.badge));
+            }
+
             // section content
             var content = $('<div class="pixe-content" ></div>');
             content.appendTo(section);
+
+            // section drawn by its own function
+            if( typeof(settings.render) == 'function' ){
+                settings.render.call(t, content, t.activeData);
+                return;
+            }
                 
             if( settings['is-pro'] && (typeof(pixePP) === 'undefined' || !pixePP.active) ){
                 section.find('.pixe-head').append($.pixeProBadge());
@@ -1866,6 +1893,11 @@
                 t.refreshSection($(this).closest('.pixe-admin-settings-section'));
             });
 
+            // a section saved as one object ( e.g. Scroll Motion : its fields are st, et … ) : changed from the editor or by undo
+            sections.not('[data-refresh-slug]').filter('[data-section-slug="' + searchSlug + '"]').each(function(){
+                t.refreshSection($(this));
+            });
+
         },
 
         clear: function(){
@@ -1875,6 +1907,122 @@
             t.activeTab = undefined;
             t.activeData = undefined;
         },
+    };
+
+    // Motion tab : the motion sections move out of the tab that defines them ( Advanced ) into a "Motion" tab placed just before it
+    $.pixeMotionSections = ['animation', 'scroll-motion', 'content-hover-animation'];
+    // the settings object is changed in place ( once : it then has a "motion" tab ). The tab that held the motion sections is
+    // replaced by a copy, never edited : it can be shared by many elements ( e.g. $.pixeItemAdvanceSettings )
+    $.pixeSettingsMotionTab = function(settings){
+        if( !settings || typeof(settings) != 'object' || settings.motion ) return settings;
+
+        var tabs = Object.keys(settings), at = -1, motion = {}, rest = {};
+        for( var i = 0; i < tabs.length && at < 0; i++ ){
+            var sections = settings[tabs[i]] && settings[tabs[i]].section;
+            if( !sections || typeof(sections) != 'object' ) continue;
+
+            var hasMotion = false;
+            rest = {};
+            for( var slug in sections ){
+                if( $.pixeMotionSections.indexOf(slug) >= 0 ){
+                    motion[slug] = sections[slug];
+                    hasMotion = true;
+                }else{
+                    rest[slug] = sections[slug];
+                }
+            }
+            if( hasMotion ){ at = i; }
+        }
+        if( at < 0 ) return settings;
+
+        var ordered = {};
+        $.each($.pixeMotionSections, function(i, slug){
+            if( motion[slug] ){ ordered[slug] = motion[slug]; }
+        });
+
+        // re-add the tabs from the motion one on, so "motion" sits just before the tab it came from
+        var moved = tabs.slice(at), values = {};
+        $.each(moved, function(i, tab){
+            values[tab] = settings[tab];
+            delete settings[tab];
+        });
+        settings.motion = { 'title': 'Motion', 'section': ordered };
+        if( Object.keys(rest).length ){
+            settings[moved[0]] = $.extend({}, values[moved[0]], { 'section': rest });
+        }
+        $.each(moved.slice(1), function(i, tab){
+            settings[tab] = values[tab];
+        });
+
+        return settings;
+    };
+
+    // General tab of a container : Scroll Video ( its Scroll background ) set up, or its state + Timeline / Settings
+    $.pixeScrollVideoSection = function(panel, content, data){
+        var bg = data && data['bg-media'] && data['bg-media'].desktop;
+        var isScroll = !!(bg && bg.type == 'scroll');
+        var win = $.pixeBuilder.iframe && $.pixeBuilder.iframe[0].contentWindow;
+        var $win = win && win.jQuery;
+
+        content.addClass('pixe-scroll-video-section');
+
+        // the Background Media section of the Style tab ( on its Scroll tab )
+        function openSettings(){
+            $.pixeBgMediaNextMode = 'scroll';
+            var tab = panel.content.find('.pixe-admin-settings-tab-head > [data-tab="style"]');
+            if( tab.hasClass('pixe-active') ){
+                tab.removeClass('pixe-active');
+            }
+            tab.trigger('click');
+        }
+
+        if( !isScroll ){
+            content.append('<div class="pixe-scroll-video-description" >Play a video frame by frame as visitors scroll through this container.</div>');
+            $('<div class="pixe-scroll-video-button pixe-primary" ></div>').text('Set up Scroll Video').on('click', openSettings).appendTo(content);
+            return;
+        }
+
+        var status = ['On'];
+        if( bg.duration ){
+            status.push((Math.round(parseFloat(bg.duration) * 10) / 10) + ' s video');
+        }
+        var segment = $.pixeScrollVideoSegments || ($win && $win.pixeScrollVideoSegments);
+        if( segment ){
+            var rows = segment(bg, bg.duration) || [];
+            if( rows.length > 1 ){ status.push(rows.length + ' rows ( Play / Hold )'); }
+        }
+        $('<div class="pixe-scroll-video-status" ></div>').text(status.join(' · ')).appendTo(content);
+
+        var buttons = $('<div class="pixe-scroll-video-buttons" ></div>').appendTo(content);
+
+        // the container's mode switch ( Timeline / Edit ) : the button opens the Timeline, or closes it when it is already open
+        function modeSwitch(){
+            var wrapper = $win? $win('.pixe-wrapper.pixe-edit-target'): $();
+            return { wrapper: wrapper, modes: wrapper.children('.pixe-sm-mode') };
+        }
+        var timelineButton = $('<div class="pixe-scroll-video-button pixe-primary" ></div>').appendTo(buttons);
+        function timelineLabel(){
+            var open = modeSwitch().modes.children('[data-mode="timeline"]').hasClass('pixe-active');
+            timelineButton.text(open? 'Close Timeline': 'Edit Timeline').toggleClass('pixe-primary', !open);
+        }
+        timelineLabel();
+        content.on('mouseenter', timelineLabel);
+        timelineButton.on('click', function(){
+            var sw = modeSwitch();
+            var timeline = sw.modes.children('[data-mode="timeline"]');
+            if( !timeline.length ){
+                openSettings();
+                return;
+            }
+            if( timeline.hasClass('pixe-active') ){
+                sw.modes.children('[data-mode="edit"]').each(function(){ this.click(); });
+            }else{
+                sw.wrapper[0].scrollIntoView({ block: 'start' });
+                timeline[0].click();
+            }
+            setTimeout(timelineLabel, 50);
+        });
+        $('<div class="pixe-scroll-video-button" ></div>').text('Settings').on('click', openSettings).appendTo(buttons);
     };
 
     // settings block

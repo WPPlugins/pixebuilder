@@ -369,11 +369,13 @@
                         filter: option.filter,
                         value: value,
                         placeholder: option['placeholder'],
+                        fillPlaceholder: option['placeholder-fill'],
                         variableType: option['variable-type']
                     })
                 });
                 input.pixeResetValue();
                 input.pixeRangeInput();
+                input.pixeFillPlaceholder();
                 input.pixeCombobox();
                 container.append(input);
                 break;
@@ -456,10 +458,12 @@
                         width: option['input-width'],
                         info: option['input-info'],
                         group: option['input-group'],
-                        placeholder: option['placeholder']
+                        placeholder: option['placeholder'],
+                        fillPlaceholder: option['placeholder-fill']
                     })
                 });
                 input.pixeResetValue();
+                input.pixeFillPlaceholder();
                 container.append(input);
                 break;
             case 'textarea':
@@ -1088,6 +1092,11 @@
                 
                 return type;
             }
+
+            // an empty (or non-number) field clears the value instead of saving the unit alone ("px")
+            if( isNaN(parseFloat(value)) ){
+                return '';
+            }
             
             return value + type;
         },
@@ -1096,6 +1105,11 @@
                 input.val('-');
                 
                 return type;
+            }
+
+            // an empty (or non-number) field clears the value instead of saving the unit alone ("px")
+            if( isNaN(parseFloat(value)) ){
+                return '';
             }
             
             return value + type;
@@ -2004,6 +2018,7 @@
             '%': {min: -100, max: 100},
             'em': {min: -10, max: 10},
             'rem': {min: -10, max: 10},
+            'vh': {min: -100, max: 100},
             'auto': 'none'
         },
         'transform': {
@@ -2459,8 +2474,26 @@
                     var variable = $.pixeGetVariable(value);
                     var typeData = typeInput.data('value') || '';
 
+                    // a unit typed with the number ("405vh" while px is selected) replaces the selected unit
+                    // instead of being saved as "405vhpx" -- only units this field's unit list offers
+                    if( value && typeInput.length ){
+                        var typed = value.match(/^(-?\d*\.?\d+)\s*(px|%|rem|em|vw|vh|dvh)$/i);
+                        var rangeData = input.data('range');
+                        rangeData = (typeof(rangeData) == 'string')? $.pixeRangeData[rangeData]: rangeData;
+
+                        if( typed && rangeData && $.isPlainObject(rangeData[typed[2].toLowerCase()]) ){
+                            value = typed[1];
+                            typeData = typed[2].toLowerCase();
+
+                            if( e.type != 'input' ){
+                                input.val(value);
+                                typeInput.data('value', typeData).trigger('initvalue');
+                            }
+                        }
+                    }
+
                     if( filterInput ){ 
-                        hiddenInput.val(filterInput(input.val(), typeData, e, input));
+                        hiddenInput.val(filterInput(value, typeData, e, input));
                     }else if( variable ){
                         hiddenInput.val('var(' + variable + ')');
 
@@ -2559,6 +2592,7 @@
             html += 'data-max="' + $.pixeEscAttr(settings.max) + '" ';
             html += 'data-decimal="' + $.pixeEscAttr(settings.decimal) + '" ';
             html += 'data-range=\'' + (typeof(settings.range) == 'string'? $.pixeEscAttr(settings.range): JSON.stringify(settings.range)) + '\' ';
+            html += (settings.fillPlaceholder === false? 'data-fill-placeholder="no" ': '');
             html += '/>';
             html += '<input type="hidden" ';
             html += (settings.value? 'value="' + $.pixeEscAttr(settings.value) + '" ': '');
@@ -2588,6 +2622,7 @@
                 html += 'placeholder="' + $.pixeEscAttr(settings.default + settings.suffix) + '" ';
             }
             html += (settings.width? 'style="width: ' + $.pixeSizeFormat(settings.width) + '"': '');
+            html += (settings.fillPlaceholder === false? ' data-fill-placeholder="no" ': '');
             html += '/>';
             html += '<input type="hidden" ';
             html += (settings.value? 'value="' + $.pixeEscAttr(settings.value) + '" ': '');
@@ -2646,6 +2681,25 @@
         return input;
     }
 
+    // an empty field showing a faded example ( placeholder ) : Right arrow takes that value, like a typed one
+    // ( not for a placeholder that is only a hint, e.g. 'Latitude,Longtitude' : option 'placeholder-fill': false => data-fill-placeholder="no" )
+    $.fn.pixeFillPlaceholder = function(){
+        $(this).find('input[type="text"]').addBack('input[type="text"]').each(function(){
+            if( $(this).attr('data-fill-placeholder') == 'no' || $(this).data('pixe-fill-placeholder') ) return;
+            $(this).data('pixe-fill-placeholder', true);
+
+            $(this).on('keydown', function(e){
+                if( e.key != 'ArrowRight' || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey || this.value !== '' || !this.placeholder ) return;
+                e.preventDefault();
+                this.value = this.placeholder;
+                this.setSelectionRange(this.value.length, this.value.length);
+                $(this).trigger('input').trigger('change');
+            });
+        });
+
+        return this;
+    }
+
     // normal input box
     $.pixeInput = function(settings){
         settings = $.extend({
@@ -2667,6 +2721,7 @@
             html += (settings.innerSlug? 'data-inner-slug= "' + $.pixeEscAttr(settings.innerSlug) + '" ': '');
             html += (settings.group? 'data-input-group= "' + $.pixeEscAttr(settings.group) + '" ': '');
             html += (settings.placeholder? 'placeholder="' + $.pixeEscAttr(settings.placeholder) + '"': '')
+            html += (settings.fillPlaceholder === false? ' data-fill-placeholder="no"': '');
             html += ' />';
             if( settings['info'] ){
                 html += settings['info'];
@@ -4331,26 +4386,31 @@
                 return html;
             }
 
-            // system
-            var preset  = '<div class="pixe-option" data-value="" >Custom Color</div>';
-                preset += '<div class="pixe-option-title" >System Colors</div>';
-            for( var slug in $.pixeColorStyle.systemColor ){
-                preset += '<div class="pixe-option pixe-option-color" data-value="' + slug + '" >' + getItem(slug, $.pixeColorStyle.systemColor[slug]) + '</div>'; 
+            // which preset these colors come from (after "Custom Color": the list scrolls to the selected option)
+            var preset = '<div class="pixe-option" data-value="" >Custom Color</div>';
+            if( activePreset && activePreset.label ){
+                preset += '<div class="pixe-option-title pixe-active-preset-name" >Active preset: ' + $.pixeEscHtml(activePreset.label) + '</div>';
             }
 
-            // custom
+            // custom, listed first so the site's own colors don't sit below the fold
             if( activePreset && activePreset.customColor && activePreset.customColorOrder && activePreset.customColorOrder.length ){
-                preset += '<div class="pixe-option-title" >Custom\'s Colors</div>';
+                preset += '<div class="pixe-option-title" >Custom Colors</div>';
 
                 for( var i in activePreset.customColorOrder ){
                     var slug = activePreset.customColorOrder[i];
                     var label = activePreset.customColor[slug];
 
                     if( slug && label ){
-                        preset += '<div class="pixe-option pixe-option-color" data-value="' + slug + '" >' + getItem(slug, label) + '</div>'; 
+                        preset += '<div class="pixe-option pixe-option-color" data-value="' + slug + '" >' + getItem(slug, label) + '</div>';
                     }
                 }
-            } 
+            }
+
+            // system
+            preset += '<div class="pixe-option-title" >System Colors</div>';
+            for( var slug in $.pixeColorStyle.systemColor ){
+                preset += '<div class="pixe-option pixe-option-color" data-value="' + slug + '" >' + getItem(slug, $.pixeColorStyle.systemColor[slug]) + '</div>';
+            }
 
             // variable color
             var variable = '';

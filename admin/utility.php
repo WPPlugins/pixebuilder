@@ -266,6 +266,7 @@
                 'title' => array(),
                 'class' => array(),
                 'style' => array(),
+                'target' => array()
             ),
             'img'    => array(
                 'src'    => array(),
@@ -757,7 +758,7 @@
         if( !empty($colors['preset'][$active_preset]) ){
             $preset_color = $colors['preset'][$active_preset];
         }else if( !empty($colors['preset']['default']) ){
-            $preset_color = $colors['preset'][$active_preset];
+            $preset_color = $colors['preset']['default'];
         }
         
         if( !empty($preset_color['style']) ){
@@ -1003,6 +1004,7 @@
                     wp_enqueue_script('pixe-preset-util', PIXE_URL . '/admin/js/util-preset.js', array('jquery'), PIXE_VERSION, true);
                     wp_enqueue_script('pixe-style-selector', PIXE_URL . '/admin/js/style-selector.js', array('jquery'), PIXE_VERSION, true);
                     wp_enqueue_script('pixe-callback-util', PIXE_URL . '/admin/js/util-callback.js', array('jquery'), PIXE_VERSION, true);
+                    wp_enqueue_script('pixe-scroll-video-library', PIXE_URL . '/admin/js/scroll-video-library.js', array('jquery'), PIXE_VERSION, true);
                     wp_enqueue_script('dom-purify', PIXE_URL . '/plugins/dompurify/dompurify.min.js', array(), PIXE_VERSION, true);
                     
                     // for script translation

@@ -216,6 +216,11 @@
                     case 'scroll-motion':
                     case 'tablet-scroll-motion':
                     case 'mobile-scroll-motion':
+                        // on / off moves the element in or out of the flow : its position css follows ( kept in place when turned on )
+                        if( type == 'scroll-motion' ){
+                            $.pixeScrollMotionKeepPlace(column);
+                            t.setDefaultCss(column);
+                        }
                         $.pixeSetScrollMotionStyle(column);
                         break;
                     case 'hover-animation':
@@ -308,6 +313,9 @@
 
             function getCss(deviceSlug = ''){
                 var css = '';
+                // a device without its own position inherits it (mobile > tablet > desktop)
+                var position = settings[deviceSlug + 'position'] ||
+                    (deviceSlug == 'mobile-' && settings['tablet-position']) || settings['position'];
 
                 // wrap area
                 var wrapCss = {
@@ -338,9 +346,7 @@
                     }
 
                     $.pixeSetScrollMotionStyle(column);
-                }else if( settings[deviceSlug + 'position'] == 'absolute' || 
-                          settings[deviceSlug + 'position'] == 'fixed' || 
-                          settings[deviceSlug + 'position'] == 'relative' ){
+                }else if( position == 'absolute' || position == 'fixed' || position == 'relative' ){
                     wrapCss['top'] = settings[deviceSlug + 'top'];
                     wrapCss['right'] = settings[deviceSlug + 'right'];
                     wrapCss['bottom'] = settings[deviceSlug + 'bottom'];

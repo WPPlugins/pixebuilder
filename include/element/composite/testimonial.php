@@ -23,7 +23,7 @@
         }
 
         static function get_title(){
-            return esc_html__('Testimonial', 'pixebuilder');
+            return esc_html__('Testimonial Carousel', 'pixebuilder');
         }
 
         static function get_icon(){

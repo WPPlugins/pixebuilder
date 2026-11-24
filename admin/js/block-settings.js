@@ -641,6 +641,9 @@
                 }
             });
 
+            // demo media notice under the import button
+            popup.find('.pixe-button-wrap').after('<div class="pixe-caption" >' + pixei18n.alert.importSiteDemoMedia + '</div>');
+
             // templates (header, footer) only render with pro
             if( typeof(pixePP) === 'undefined' ){
                 var templateInput = popup.find('input[value="template"]');

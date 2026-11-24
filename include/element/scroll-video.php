@@ -341,47 +341,60 @@ Pixe.initScrollVideo = function(element){
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     var state = {
-        device: '', loading: '', unlocked: false, visible: false,
+        device: '', loading: '', soft: 0, hard: 0, seekAt: 0, stuck: 0, visible: false, snap: true,
         current: 0, map: Pixe.scrollVideoMap(config, config.duration),
         smooth: (config.smooth === 0 || config.smooth)? Math.min(Math.max(config.smooth, 0), 1): 0.085,
         breathe: (config.breathe === 0 || config.breathe)? config.breathe / 100: 0.06
     };
 
-    // ios safari only decodes frames once the video has played
-    function unlock(){
-        if( state.unlocked || !video.src ) return;
+    function reveal(){ stage.classList.add('pixe-sv-ready'); }
+
+    // ios only decodes frames once the file has played. play() + pause() in the same breath, on the first
+    // touches / scrolls of the visitor and never while the page loads : a play() left pending at load,
+    // with the frame loop seeking next to it, is what made ios play the file by itself or freeze it.
+    // The same path in every browser, whatever its autoplay rule is.
+    function kick(){
+        if( !video.src || video.readyState < 1 ) return false;
         var promise = video.play();
-        if( promise && promise.then ){
-            promise.then(function(){
-                video.pause();
-                state.unlocked = true;
-            }).catch(function(){});
-        }else{
-            video.pause();
-            state.unlocked = true;
+        video.pause();
+        if( promise && promise.catch ){ promise.catch(function(){}); }
+        // nothing decoded yet ( ios ) : show the video once the kick had time to load a frame
+        setTimeout(reveal, 1200);
+        return true;
+    }
+    // a few tries of each kind : touchend / click count as a user gesture where autoplay is blocked,
+    // the others ( soft ) are enough where it is not
+    function arm(){ state.soft = 4; state.hard = 4; }
+    var gestures = ['touchstart', 'touchend', 'click', 'pointerdown', 'wheel', 'keydown', 'scroll'];
+    function onGesture(event){
+        var hard = event.type == 'touchend' || event.type == 'click';
+        if( (hard? state.hard: state.soft) <= 0 ) return;
+        if( kick() ){
+            if( hard ){ state.hard--; }else{ state.soft--; }
         }
     }
-    function onFirstGesture(){
-        unlock();
-        if( state.unlocked ){
-            window.removeEventListener('touchstart', onFirstGesture);
-            window.removeEventListener('scroll', onFirstGesture);
-        }
+    gestures.forEach(function(type){ window.addEventListener(type, onGesture, { passive: true }); });
+    // back on the page ( tab switch, app switch, back / forward cache ) : start on the right frame,
+    // and ios may have dropped the decoder meanwhile
+    function onResume(event){
+        if( document.hidden || (event.type == 'pageshow' && !event.persisted) ) return;
+        state.snap = true;
+        arm();
     }
-    window.addEventListener('touchstart', onFirstGesture, { passive: true });
-    window.addEventListener('scroll', onFirstGesture, { passive: true });
+    document.addEventListener('visibilitychange', onResume);
+    window.addEventListener('pageshow', onResume);
     var observers = [];
 
     video.addEventListener('loadedmetadata', function(){
         state.map = Pixe.scrollVideoMap(config, video.duration);
-        unlock();
     });
-    video.addEventListener('loadeddata', function(){ stage.classList.add('pixe-sv-ready'); });
+    video.addEventListener('loadeddata', reveal);
+    video.addEventListener('seeked', reveal);
 
     function setSource(url){
         if( state.loading == url ) return;
         state.loading = url;
-        state.unlocked = false;
+        arm();
 
         var time = video.currentTime || 0;
         var apply = function(objectUrl){
@@ -451,7 +464,11 @@ Pixe.initScrollVideo = function(element){
         }, getObserverOptions({ rootMargin: '150% 0px 150% 0px' })));
 
         observers.push(new IntersectionObserver(function(entries){
-            entries.forEach(function(entry){ state.visible = entry.isIntersecting; });
+            entries.forEach(function(entry){
+                // back in view ( or a page opened part way down ) : start on the right frame, no catching up
+                if( entry.isIntersecting && !state.visible ){ state.snap = true; }
+                state.visible = entry.isIntersecting;
+            });
         }));
         observers.forEach(function(observer){ observer.observe(track); });
     }else{
@@ -476,8 +493,9 @@ Pixe.initScrollVideo = function(element){
         state.loading = '';
         if( video.dataset.objectUrl ){ URL.revokeObjectURL(video.dataset.objectUrl); video.dataset.objectUrl = ''; }
         video.removeAttribute('src');
-        window.removeEventListener('touchstart', onFirstGesture);
-        window.removeEventListener('scroll', onFirstGesture);
+        gestures.forEach(function(type){ window.removeEventListener(type, onGesture); });
+        document.removeEventListener('visibilitychange', onResume);
+        window.removeEventListener('pageshow', onResume);
         window.removeEventListener('resize', onResize);
         clearTimeout(resizeTimer);
         observers.forEach(function(observer){ observer.disconnect(); });
@@ -489,13 +507,23 @@ Pixe.initScrollVideo = function(element){
             destroy();
             return false;
         }
+        // the scroll position sets the frame, the file itself never plays
+        if( !video.paused ){ video.pause(); }
         if( !state.visible ) return;
 
         var rect = track.getBoundingClientRect();
         var range = rect.height - window.innerHeight;
         var progress = range > 0? Math.min(Math.max(-rect.top / range, 0), 1): 0;
 
-        if( state.smooth > 0 && state.smooth < 1 ){
+        // editor timeline : the container is frozen at the playhead %
+        if( typeof track.pixeScrollMotionFreeze == 'number' ){
+            progress = Math.min(Math.max(track.pixeScrollMotionFreeze / 100, 0), 1);
+        }
+
+        if( state.snap ){
+            state.snap = false;
+            state.current = progress;
+        }else if( state.smooth > 0 && state.smooth < 1 ){
             state.current += (progress - state.current) * state.smooth;
             if( Math.abs(progress - state.current) < 0.0005 ){ state.current = progress; }
         }else{
@@ -505,9 +533,24 @@ Pixe.initScrollVideo = function(element){
         var frame = Pixe.scrollVideoTime(state.map, state.current, config.easing);
         video.style.transform = (frame.hold >= 0 && state.breathe)? 'scale(' + (1 + state.breathe * Math.sin(Math.PI * frame.hold)) + ')': '';
 
-        if( video.readyState >= 1 && video.duration && !video.seeking ){
-            var time = Math.min(Math.max(frame.time, 0), video.duration - 0.05);
-            if( Math.abs(video.currentTime - time) > 0.01 ){
+        if( video.readyState < 1 || !video.duration ) return;
+
+        var time = Math.min(Math.max(frame.time, 0), video.duration - 0.05);
+        if( !video.seeking ){
+            state.seekAt = 0;
+            state.stuck = 0;
+            if( Math.abs(video.currentTime - time) > 0.01 ){ video.currentTime = time; }
+        }else if( !state.seekAt ){
+            state.seekAt = Date.now();
+        }else if( Date.now() - state.seekAt > 400 ){
+            // a seek that never ends freezes the scene : ask again, the third time wake the file again
+            state.seekAt = 0;
+            state.stuck++;
+            if( state.stuck >= 3 ){
+                state.stuck = 0;
+                arm();
+                kick();
+            }else{
                 video.currentTime = time;
             }
         }
