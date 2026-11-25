@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,10 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.3.1 =
+* New: 16 Scroll Video prebuilt websites in the website importer (62 websites in total)
+* Fix: Duplicate element IDs in the editor
+
 = 1.3.0 =
 * New: Scroll Video Library to pick a ready-made clip for a container's Scroll background (free clips included; more clips with Pro)
 * New: Scroll Video scene length per device
@@ -396,8 +400,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.3.0 =
-Scroll Video Library, free Contact Form, Icon List, Social Icons and Testimonial Grid, plus Scroll Video fixes.
+= 1.3.1 =
+16 new Scroll Video prebuilt websites and an editor fix for duplicate element IDs.
 
 == Third Party / External Services ==
 

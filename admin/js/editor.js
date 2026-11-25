@@ -785,34 +785,41 @@
             
         },
         setUniqueIdData: function(settings, nested = true, replace = true){
-            var t = this;
+            var seen = new Set();
 
-            if( Array.isArray(settings) ){
-                for( var i in settings ){
-                    if( settings[i].type == 'block' || settings[i].type == 'block-dragging' ) continue;
-                    t.setUniqueIdData(settings[i], nested, replace);
+            function walk(data, callback){
+                if( Array.isArray(data) ){
+                    for( var i in data ){
+                        if( data[i].type == 'block' || data[i].type == 'block-dragging' ) continue;
+                        walk(data[i], callback);
+                    }
+                    return;
                 }
-            }else{
-                if( replace || !settings._id ){
-                    var uniqueId = $.pixeGetUniqueId();
-                    settings._id = 'pixe-' + window.pixeEditor.attr('data-area') + '-' + uniqueId;
+
+                callback(data);
+                if( !nested ) return;
+
+                if( data._elements ){
+                    walk(data._elements, callback);
                 }
-                
-                if( nested ){
-                    if( settings._elements ){
-                        for( var i in settings._elements ){
-                            t.setUniqueIdData(settings._elements[i], nested, replace);
-                        }
-                    }else if( settings._tab ){
-                        for( var i in settings._tab ){
-                            var currentTab = settings._tab[i];
-                            for( var j in currentTab.content ){
-                                t.setUniqueIdData(currentTab.content[j], nested, replace);
-                            }
-                        }
+                if( data._tab ){
+                    for( var i in data._tab ){
+                        walk(data._tab[i].content, callback);
                     }
                 }
             }
+
+            // Keep the first occurrence unless all IDs should be replaced.
+            walk(settings, function(data){
+                if( replace || !data._id || seen.has(data._id) ){
+                    var id;
+                    do{
+                        id = 'pixe-' + window.pixeEditor.attr('data-area') + '-' + $.pixeGetUniqueId();
+                    }while( seen.has(id) );
+                    data._id = id;
+                }
+                seen.add(data._id);
+            });
         },
         clearIdData: function(settings){
             var t = this;
