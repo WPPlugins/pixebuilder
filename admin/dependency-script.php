@@ -1146,12 +1146,20 @@ Pixe.ready(function(){
         var repeat = location && location.repeat;
         var startHidden = getComputedStyle(item).opacity == 0;
         var observer;
-        item.addEventListener('animationstart', function(){ item.classList.add('pixe-animating'); });
+        // own animation only: these events bubble, and a child that animates forever (form spinner, rotating text) would lock the guard below
+        item.addEventListener('animationstart', function(e){ if( e.target === item ){ item.classList.add('pixe-animating'); } });
         // re-check once the fade ends: a scroll back across the trigger during the fade is skipped by the guard below
-        function end(){ item.classList.remove('pixe-animating'); animate(); }
+        function end(e){ if( e.target !== item ) return; item.classList.remove('pixe-animating'); animate(); }
         item.addEventListener('animationend', end);
         item.addEventListener('animationcancel', end);
-        function stop(){ window.removeEventListener('scroll', animate); observer.disconnect(); }
+        function recheck(){ if( !document.hidden ){ animate(); } }
+        function stop(){
+            window.removeEventListener('scroll', animate);
+            document.removeEventListener('visibilitychange', recheck);
+            window.removeEventListener('pageshow', recheck);
+            window.removeEventListener('focus', recheck);
+            observer.disconnect();
+        }
         function animate(){
             if( item.classList.contains('pixe-animating') ) return;
             var l = 1;
@@ -1171,17 +1179,21 @@ Pixe.ready(function(){
                 item.classList.remove('pixe-animated');
             }
         }
-        // one-shot items listen only while in view; also check on entering, so an item that lands in view after a jump (anchor, End key, reload) shows without another scroll
-        // repeat items keep listening on every scroll: a jump can move a trigger past the whole viewport between two checks, and its state must still follow
+        // every item checks on every scroll until it has shown (one-shot) or for good (repeat)
+        // the scroll listener is never dropped while an item is out of view: the observer only reports on rendered frames,
+        // so in a hidden, covered or long-idle tab it can miss an item scrolling in and the item would stay invisible
+        // the observer still checks on entering, so an item that lands in view after a jump or a layout shift shows without another scroll
         observer = new IntersectionObserver(function(entries){
             entries.forEach(function(entry){
-                if( entry.isIntersecting ){ window.addEventListener('scroll', animate); animate(); }
-                else if( !repeat ){ window.removeEventListener('scroll', animate); }
-                else{ animate(); }
+                if( entry.isIntersecting || repeat ){ animate(); }
             });
         });
         observer.observe(item);
         window.addEventListener('scroll', animate);
+        // the tab comes back (shown again, restored from back/forward cache, window focused): show what is already in view
+        document.addEventListener('visibilitychange', recheck);
+        window.addEventListener('pageshow', recheck);
+        window.addEventListener('focus', recheck);
         animate();
     });
 });

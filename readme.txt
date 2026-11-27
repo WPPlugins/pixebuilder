@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -228,6 +228,9 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.3.2 =
+* Fix: Entrance animations no longer stall — they keep checking on scroll while out of view, re-check when the tab comes back, and ignore child animation events
+
 = 1.3.1 =
 * New: 16 Scroll Video prebuilt websites in the website importer (62 websites in total)
 * Fix: Duplicate element IDs in the editor
@@ -400,8 +403,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.3.1 =
-16 new Scroll Video prebuilt websites and an editor fix for duplicate element IDs.
+= 1.3.2 =
+Entrance animation fix.
 
 == Third Party / External Services ==
 
