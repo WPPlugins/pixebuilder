@@ -1174,7 +1174,9 @@ Pixe.ready(function(){
                     item.classList.add('pixe-animated');
                     if( !repeat ){ stop(); }
                 }
-            }else if( item.classList.contains('pixe-animated') ){
+            // only repeat items hide again: a one-shot item stopped listening when it started, so if the screen got shorter
+            // or the page bounced during the fade (mobile toolbar, in-app browser), hiding it here would leave it blank for good
+            }else if( repeat && item.classList.contains('pixe-animated') ){
                 if( startHidden ){ Pixe.animate(item, {opacity: 0}, 150, function(){ item.style.opacity = ''; }); }
                 item.classList.remove('pixe-animated');
             }
