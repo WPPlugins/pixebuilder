@@ -788,9 +788,11 @@
             var seen = new Set();
 
             function walk(data, callback){
+                if( !data || typeof data !== 'object' ) return;
+
                 if( Array.isArray(data) ){
                     for( var i in data ){
-                        if( data[i].type == 'block' || data[i].type == 'block-dragging' ) continue;
+                        if( data[i] && (data[i].type == 'block' || data[i].type == 'block-dragging') ) continue;
                         walk(data[i], callback);
                     }
                     return;
@@ -804,7 +806,7 @@
                 }
                 if( data._tab ){
                     for( var i in data._tab ){
-                        walk(data._tab[i].content, callback);
+                        if( data._tab[i] ) walk(data._tab[i].content, callback);
                     }
                 }
             }

@@ -4,11 +4,11 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
-Free drag & drop page builder. Edit in place or in a side panel, add scroll-driven video with no add-on, and keep pages clean.
+Free drag & drop page builder. Edit in place or in a side panel, and add scroll video from a ready-made clip library. No add-on.
 
 == Description ==
 
@@ -25,7 +25,7 @@ Built by a team with 14+ years of WordPress theme and plugin development.
 = Why PixeBuilder =
 
 **Scroll Video, built in**
-Turn a video into a scroll story. Set it as the background of a container and it plays forward as visitors scroll down, rewinds as they scroll up, and holds still while your text scrolls past. Plan the scenes on a simple timeline of Play and Hold rows, and add separate files for tablets and phones if you like. No add-on, no code. Visitors who prefer reduced motion see a still image instead. Want text and cards to animate over the video? That's Scroll Motion, part of PixeBuilder Pro.
+Turn a video into a scroll story. Set it as the background of a container and it plays forward as visitors scroll down, rewinds as they scroll up, and holds still while your text scrolls past. Plan the scenes on a simple timeline of Play and Hold rows, and add separate files for tablets and phones if you like. No add-on, no code. Visitors who prefer reduced motion see a still image instead. No video of your own? Pick a ready-made clip from the Scroll Video Library: it comes with its timeline already set, 4 clips are free and 12 more come with Pro. Want text and cards to animate over the video? That's Scroll Motion, part of PixeBuilder Pro.
 
 **Two ways to edit, one click apart**
 Click any element to open a compact settings popup right on the canvas, or switch to the Side Panel when you want every setting in view. Change modes at any time.
@@ -41,13 +41,14 @@ Add Google Fonts or upload your own in the Font Library, then save typography an
 The free plugin is a complete page builder, not a demo: no time limit, no credit card, unlimited sites.
 
 * Drag & drop visual editor with On-Click Popup and Side Panel editing modes
-* 14 core elements for text, images, video, buttons, icons, tabs, accordions, tables, maps and more
+* 35 free elements: text, images, video, buttons, icons, tabs, accordions, tables, maps, a contact form, testimonials, plus dynamic post and archive elements for templates
 * Multi-level nested columns
 * Desktop, tablet and mobile preview
 * Font Library: Google Fonts or your own uploaded fonts
 * Typography presets and color presets, reused site-wide
 * Parallax backgrounds
 * Scroll Video: a container background that plays as visitors scroll, with Play and Hold timeline rows, per-device video files and a still image for reduced motion
+* Scroll Video Library: ready-made scroll clips with the timeline already set (4 free, 16 with Pro)
 * Page transitions
 * Clean HTML output that loads only the CSS and JavaScript a page uses
 * Adds no jQuery to your pages: its scripts are plain JavaScript
@@ -59,8 +60,8 @@ Upgrade to a Pro plan to unlock the complete toolkit for professional and agency
 
 **Full Element Library (100+ elements)**
 
-* 43 standard elements for flexible content layouts
-* 10 composite elements for advanced, pre-combined content sections
+* 49 standard elements for flexible content layouts
+* 12 composite elements for advanced, pre-combined content sections
 * 22 query elements for dynamic post, taxonomy, and archive displays
 * 16 WooCommerce elements for shop, cart, and checkout pages
 * 15 single WooCommerce elements for individual product page design
@@ -109,7 +110,7 @@ Upgrade to a Pro plan to unlock the complete toolkit for professional and agency
 
 = Free vs Pro =
 
-The **free version is free, forever.** No time limit, no credit card required. It includes the full drag-and-drop editor and 14 core elements — everything you need to explore PixeBuilder and start building.
+The **free version is free, forever.** No time limit, no credit card required. It includes the full drag-and-drop editor and 35 elements — everything you need to explore PixeBuilder and start building.
 
 **Upgrade to Pro** to unlock the complete element library, prebuilt templates, AI tools, WooCommerce support, site-wide design tools, and multi-site licensing. Pro plans include a money-back guarantee.
 
@@ -151,7 +152,11 @@ The **free version is free, forever.** No time limit, no credit card required. I
 
 = Is PixeBuilder really free? =
 
-Yes. The free version is free forever — no trial period, no expiration, no credit card required. It includes the core drag-and-drop editor and 14 elements with no limitations on how long you can use it.
+Yes. The free version is free forever — no trial period, no expiration, no credit card required. It includes the core drag-and-drop editor and 35 elements with no limitations on how long you can use it.
+
+= Do I need my own video for Scroll Video? =
+
+No. Open a container's Background > Scroll, click Browse Scroll Video Library and pick a ready-made clip. It is added with its Play and Hold timeline already set, so it works right away. 4 clips are free and the other 12 come with PixeBuilder Pro. You can also upload your own MP4 at any time.
 
 = How is PixeBuilder different from other page builders? =
 
@@ -159,7 +164,7 @@ Two things you'll notice first. You can edit any element in place with the on-cl
 
 = What is the difference between the free and Pro versions? =
 
-The free version gives you the core builder and 14 elements. Pro unlocks the full element library (100+ elements across standard, composite, query, and WooCommerce categories), 400+ prebuilt blocks, 200+ full prebuilt pages, AI Writing and Image Generation, the Header & Footer Builder, Popup Builder, Synced Blocks, WooCommerce layouts, Variable Presets, and priority support. See the full comparison at [pixebuilder.com/pricing/](https://pixebuilder.com/pricing/?utm_source=wordpress.org&utm_medium=plugin-readme&utm_campaign=upgrade-to-pro&utm_content=faq-difference).
+The free version gives you the core builder and 35 elements. Pro unlocks the full element library (100+ elements across standard, composite, query, and WooCommerce categories), 400+ prebuilt blocks, 200+ full prebuilt pages, AI Writing and Image Generation, the Header & Footer Builder, Popup Builder, Synced Blocks, WooCommerce layouts, Variable Presets, and priority support. See the full comparison at [pixebuilder.com/pricing/](https://pixebuilder.com/pricing/?utm_source=wordpress.org&utm_medium=plugin-readme&utm_campaign=upgrade-to-pro&utm_content=faq-difference).
 
 = Does PixeBuilder work with my theme? =
 
@@ -224,9 +229,12 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 7. Color Presets: save your brand colors once and pick them in any color setting instead of pasting hex codes. Change a preset and every element that uses it updates. (Free)
 8. Switch between desktop, tablet and mobile views and set values per device, like a smaller heading on phones. (Free)
 9. Design header, footer and popup templates in the same editor (a footer template is shown). (Pro)
-10. Scroll Video: pick a container, open Background > Scroll and add an MP4. The video plays as visitors scroll, rewinds when they scroll back, and holds where you add Hold rows in the Timeline. (Free; text animated over the video uses Scroll Motion, Pro)
+10. Scroll Video: pick a container, open Background > Scroll and add an MP4. The video plays as visitors scroll, rewinds when they scroll back, and holds where you add Hold rows in the Timeline. No clip of your own? Pick one from the Scroll Video Library. (Free; 12 of the 16 library clips are Pro, and text animated over the video uses Scroll Motion, Pro)
 
 == Changelog ==
+
+= 1.3.4 =
+* Fix: The editor no longer throws a render error on Tab elements with empty or invalid tab data
 
 = 1.3.3 =
 * Fix: Entrance animations no longer leave a column blank on mobile when the page bounces or the browser toolbar reappears during the fade
@@ -406,8 +414,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.3.3 =
-Entrance animation fix for mobile.
+= 1.3.4 =
+Tab element fix in the editor.
 
 == Third Party / External Services ==
 
