@@ -396,9 +396,9 @@
                 }
                 css += $.pixeSetCss(id + ' > .pixe-column-content', contentCss);
 
-                // content item
+                // content item, :where() keeps it at (0,1,0) so an item's own width setting still wins
                 if( settings[deviceSlug + 'flex-direction'] == 'row' || settings[deviceSlug + 'flex-direction'] == 'row-reverse' ){
-                    css += $.pixeSetCss(id + ' > .pixe-column-content > .pixe-item', {'width': 'auto'});
+                    css += $.pixeSetCss(':where(' + id + ' > .pixe-column-content) > .pixe-item', {'width': 'auto'});
                 }
 
                 return css;

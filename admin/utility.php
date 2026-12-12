@@ -246,18 +246,18 @@
         return $value;
     }
     function pixe_get_allowed_content(){
-        return array(
-            'h1' => array('class' => array(),'style' => array()),
-            'h2' => array('class' => array(),'style' => array()),
-            'h3' => array('class' => array(),'style' => array()),
-            'h4' => array('class' => array(),'style' => array()),
-            'h5' => array('class' => array(),'style' => array()),
-            'h6' => array('class' => array(),'style' => array()),
+        $allowed = array(
+            'h1' => array('class' => array(),'style' => array(),'id' => array()),
+            'h2' => array('class' => array(),'style' => array(),'id' => array()),
+            'h3' => array('class' => array(),'style' => array(),'id' => array()),
+            'h4' => array('class' => array(),'style' => array(),'id' => array()),
+            'h5' => array('class' => array(),'style' => array(),'id' => array()),
+            'h6' => array('class' => array(),'style' => array(),'id' => array()),
             'p' => array('class' => array(),'style' => array()),
             'div' => array('class' => array(),'style' => array()),
             'span' => array('class' => array(),'style' => array()),
             'ul' => array('class' => array(),'style' => array()),
-            'ol' => array('class' => array(),'style' => array()),
+            'ol' => array('class' => array(),'style' => array(),'start' => array(),'reversed' => array(),'type' => array()),
             'li' => array('class' => array(),'style' => array()),
             'pre' => array('class' => array(),'style' => array()),
             'code' => array('class' => array(),'style' => array()),
@@ -266,7 +266,8 @@
                 'title' => array(),
                 'class' => array(),
                 'style' => array(),
-                'target' => array()
+                'target' => array(),
+                'rel' => array()
             ),
             'img'    => array(
                 'src'    => array(),
@@ -277,6 +278,8 @@
                 'style'  => array(),
                 'srcset' => array(),
                 'sizes' => array(),
+                'loading' => array(),
+                'decoding' => array(),
             ),
             'video' => array(
                 'autoplay' => array(), 
@@ -298,15 +301,37 @@
             'em'     => array(),
             'u'      => array(),
             'del'    => array(),
+            'small'  => array('class' => array(),'style' => array()),
+            'sup'    => array('class' => array(),'style' => array()),
+            'sub'    => array('class' => array(),'style' => array()),
+            'mark'   => array('class' => array(),'style' => array()),
+            's'      => array('class' => array(),'style' => array()),
+            'abbr'   => array('class' => array(),'style' => array(),'title' => array()),
+            'kbd'    => array('class' => array(),'style' => array()),
+            'time'   => array('class' => array(),'style' => array(),'datetime' => array()),
+            'cite'   => array('class' => array(),'style' => array()),
+            'q'      => array('class' => array(),'style' => array(),'cite' => array()),
+            'blockquote' => array('class' => array(),'style' => array(),'cite' => array()),
+            'hr'     => array('class' => array(),'style' => array()),
+            'figure' => array('class' => array(),'style' => array()),
+            'figcaption' => array('class' => array(),'style' => array()),
+            'details' => array('class' => array(),'style' => array(),'open' => array()),
+            'summary' => array('class' => array(),'style' => array()),
+            'dl'     => array('class' => array(),'style' => array()),
+            'dt'     => array('class' => array(),'style' => array()),
+            'dd'     => array('class' => array(),'style' => array()),
 
             // table
-            'table'    => array(),
-            'thead'    => array(),
-            'tbody'    => array(),
-            'tfoot'    => array(),
-            'tr'    => array(),
-            'td'    => array(),
-            'th'    => array(),
+            'table'    => array('class' => array(),'style' => array()),
+            'caption'  => array('class' => array(),'style' => array()),
+            'colgroup' => array('class' => array(),'style' => array(),'span' => array()),
+            'col'      => array('class' => array(),'style' => array(),'span' => array()),
+            'thead'    => array('class' => array(),'style' => array()),
+            'tbody'    => array('class' => array(),'style' => array()),
+            'tfoot'    => array('class' => array(),'style' => array()),
+            'tr'    => array('class' => array(),'style' => array()),
+            'td'    => array('class' => array(),'style' => array(),'colspan' => array(),'rowspan' => array()),
+            'th'    => array('class' => array(),'style' => array(),'colspan' => array(),'rowspan' => array(),'scope' => array()),
 
             // for svg
             'svg'  => array(
@@ -392,6 +417,19 @@
             //     'xlink:href' => array(),
             // ),
         );
+
+        // data-* / aria-label / role on the html tags ( kses needs true, not array(), for the data-* wildcard )
+        $html_tags = array(
+            'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span', 'ul', 'ol', 'li', 'pre', 'code', 'a', 'img',
+            'small', 'sup', 'sub', 'mark', 's', 'abbr', 'kbd', 'time', 'cite', 'q', 'blockquote', 'hr',
+            'figure', 'figcaption', 'details', 'summary', 'dl', 'dt', 'dd',
+            'table', 'caption', 'colgroup', 'col', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th'
+        );
+        foreach( $html_tags as $tag ){
+            $allowed[$tag] = array_merge($allowed[$tag], array('data-*' => true, 'aria-label' => array(), 'role' => array()));
+        }
+
+        return $allowed;
     }
     add_filter('safe_style_css', 'pixe_safe_style_css');
     function pixe_safe_style_css($styles) {

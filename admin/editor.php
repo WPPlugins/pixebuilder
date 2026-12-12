@@ -28,8 +28,16 @@
             add_action('init', array(&$this, 'initialize'));
         }
 
-        function initialize(){
+        // Keep preview content and URLs out of caches, indexes, and referrers.
+        public static function preview_headers(){
+            nocache_headers();
+            header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+            header('X-Robots-Tag: noindex, nofollow, noarchive');
+            header('Referrer-Policy: no-referrer');
+        }
 
+        function initialize(){
+            
             // check if it's an editor request
             // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Nonce not required: request performs read-only query.
             if( current_user_can('edit_posts') ){
@@ -60,7 +68,16 @@
             
             // for front end content display
             if( !self::is_editor() ){
-                $this->is_preview = empty($_GET['pixe_preview'])? false: true;
+
+                $this->is_preview = !empty($_GET['pixe_preview']); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only preview flag.
+                if( $this->is_preview ){
+                    if( !defined('DONOTCACHEPAGE') ){
+                        define('DONOTCACHEPAGE', true);
+                    }
+
+                    add_action('send_headers', array(__CLASS__, 'preview_headers'), PHP_INT_MAX);
+                }
+
                 add_filter('the_content', array(&$this, 'the_content_display'), 30);
 
             // for back end editor

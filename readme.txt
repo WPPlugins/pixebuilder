@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -233,6 +233,14 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.3.5 =
+* New: 3 prebuilt websites in the website importer: Varrow and Hessmoor (free) and Wexhold (66 websites in total)
+* Improved: Text content keeps figure, figcaption, details, summary, blockquote, small, mark, hr, definition lists, table captions/colspan and data-* attributes after saving
+* Improved: Preview pages are no longer cached or indexed by search engines
+* Fix: An item's own width now works inside a row column (it no longer falls back to its content size)
+* Removed: The temporary in-editor update prompt; outdated add-ons are now flagged by the wp-admin notice
+* Removed: The unused "Edit Template" button on the "Editing Unavailable" screen
+
 = 1.3.4 =
 * Fix: The editor no longer throws a render error on Tab elements with empty or invalid tab data
 
@@ -414,8 +422,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.3.4 =
-Tab element fix in the editor.
+= 1.3.5 =
+3 new prebuilt websites, layout fix and preview improvements.
 
 == Third Party / External Services ==
 

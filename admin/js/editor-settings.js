@@ -79,11 +79,11 @@
             if( $(document.body).hasClass('post-type-archive-product') ){
                 html += '<h3 class="pixe-admin-title" >Editing Unavailable</h3>';
                 html += '<div class="pixe-admin-text" >Please note that this page is currently set as the <strong>Shop page</strong> in your WooCommerce settings. Therefore, it cannot be edited directly here. To modify its layout, create a <strong>WooCommerce Shop template</strong> in the <strong>PixeBuilder Templates</strong> section, then assign it under <strong>Assign Template → Archives → Shop (WooCommerce)</strong>. For more details, please refer to the documentation.</div>';
-                html += '<a class="pixe-admin-button" href="#" >Edit Template</a>';
+                // html += '<a class="pixe-admin-button" href="#" >Edit Template</a>';
             }else{
                 html += '<h3 class="pixe-admin-title" >Editing Unavailable</h3>';
                 html += '<div class="pixe-admin-text" >This page\'s template doesn\'t include the "<strong>Post Content</strong>" item, so the page builder cannot be used here. Please add the "<strong>Post Content</strong>" item to the template first to enable editing.</div>';
-                html += '<a class="pixe-admin-button" href="#" >Edit Template</a>';
+                /// html += '<a class="pixe-admin-button" href="#" >Edit Template</a>';
             }
             html += '</div>';
             html += '</div>';
