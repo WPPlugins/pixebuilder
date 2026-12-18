@@ -4,7 +4,7 @@ Tags: page builder, drag and drop, website builder, landing page, scroll animati
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -233,6 +233,10 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Changelog ==
 
+= 1.3.6 =
+* Improved: Prebuilt website import no longer hangs on a slow image host: each media download stops after 30 seconds and a host that fails is skipped
+* Improved: Errors from the PixeBuilder server now carry the HTTP status, so PixeBuilder Pro can tell a server outage from a license problem
+
 = 1.3.5 =
 * New: 3 prebuilt websites in the website importer: Varrow and Hessmoor (free) and Wexhold (66 websites in total)
 * Improved: Text content keeps figure, figcaption, details, summary, blockquote, small, mark, hr, definition lists, table captions/colspan and data-* attributes after saving
@@ -422,8 +426,8 @@ Documentation is available at [docs.pixebuilder.com](https://docs.pixebuilder.co
 
 == Upgrade Notice ==
 
-= 1.3.5 =
-3 new prebuilt websites, layout fix and preview improvements.
+= 1.3.6 =
+Faster, more reliable prebuilt website import.
 
 == Third Party / External Services ==
 
@@ -488,7 +492,7 @@ Privacy: https://pixebuilder.com/privacy-policy/
 **PixeBuilder Pro license verification (Pro only)**
 Used to verify the active Pro license with account.pixebuilder.com.
 Data sent: License key, site domain, request timestamp and signature, and the verification request type.
-When: On Pro activation or manual verification, and daily through WP-Cron. Connection failures retain the last verification result for up to 14 days.
+When: Shortly after Pro activation, on manual verification, and daily through WP-Cron. If the license server can't be reached or returns a server error, the last verification result is kept as is; other failed checks keep it for up to 14 days.
 Terms: https://pixebuilder.com/terms-and-conditions/
 Privacy: https://pixebuilder.com/privacy-policy/
 

@@ -86,13 +86,15 @@
         $data = json_decode($body_raw, true);
 
         // handle error
+        // the HTTP status goes into the error data, so callers can tell a server outage (5xx)
+        // from a real rejection (4xx); a transport failure keeps WP's 'http_request_failed' code
         if( $code !== 200 ){
             $message = empty($data['message'])? 'Unknown Error : ' . $code: $data['message'];
-            return new WP_Error('request_error', $message);
+            return new WP_Error('request_error', $message, array('status' => intval($code)));
         }
 
         if( !is_array($data) ){
-            return new WP_Error('request_error', esc_html__('Invalid import data.', 'pixebuilder'));
+            return new WP_Error('request_error', esc_html__('Invalid import data.', 'pixebuilder'), array('status' => intval($code)));
         }
 
         return $data;
@@ -289,9 +291,19 @@
         // disable size generation
         add_filter('intermediate_image_sizes_advanced', '__return_empty_array');
         
-        // prepare files
-        $tmp = download_url($url);
-        if( is_wp_error($tmp) ) return;
+        // skip a media host that already failed to connect during this request, so a
+        // hanging CDN cannot stall the whole import one image at a time
+        global $pixe_download_failed_hosts;
+        if( empty($pixe_download_failed_hosts) ) $pixe_download_failed_hosts = array();
+        $host = wp_parse_url($url, PHP_URL_HOST);
+        if( !empty($pixe_download_failed_hosts[$host]) ) return;
+
+        // prepare files (30s per file instead of the 300s download_url() default)
+        $tmp = download_url($url, 30);
+        if( is_wp_error($tmp) ){
+            if( $tmp->get_error_code() === 'http_request_failed' ) $pixe_download_failed_hosts[$host] = true;
+            return;
+        }
         $file_array = [
             'name' => basename(wp_parse_url($url, PHP_URL_PATH)),
             'tmp_name' => $tmp
